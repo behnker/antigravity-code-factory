@@ -1,4 +1,6 @@
 import type {
+  CiBudgetSarifLab,
+  CiStreamTraceScenario,
   ContextBudgetLab,
   LoopAutonomyLab,
   ScenarioDrillLab,
@@ -310,5 +312,281 @@ export function evaluateWebsiteFactoryLab(
     geoTotalCount,
     geoPass,
     passed: contrastPass && glbPass && geoPass,
+  };
+}
+
+export interface CiModelRateCard {
+  input: number;
+  cacheRead: number;
+  output: number;
+  thinking: number;
+}
+
+export const CI_PRICING_USD_PER_1M: Record<
+  CiStreamTraceScenario["model"],
+  CiModelRateCard
+> = {
+  "gemini-2.5-flash": {
+    input: 0.15,
+    cacheRead: 0.0375,
+    output: 0.6,
+    thinking: 0.6,
+  },
+  "gemini-2.5-pro": {
+    input: 1.25,
+    cacheRead: 0.3125,
+    output: 10.0,
+    thinking: 10.0,
+  },
+  "gemini-4-neon": {
+    input: 1.25,
+    cacheRead: 0.3125,
+    output: 10.0,
+    thinking: 10.0,
+  },
+};
+
+export function estimateCiRunCostUsd(
+  scenario: Pick<
+    CiStreamTraceScenario,
+    "model" | "inputTokens" | "cacheReadTokens" | "outputTokens" | "thinkingTokens"
+  >,
+): number {
+  const rates = CI_PRICING_USD_PER_1M[scenario.model];
+  const uncachedInput = Math.max(0, scenario.inputTokens - scenario.cacheReadTokens);
+  const totalUsd =
+    (uncachedInput * rates.input +
+      scenario.cacheReadTokens * rates.cacheRead +
+      scenario.outputTokens * rates.output +
+      scenario.thinkingTokens * rates.thinking) /
+    1_000_000;
+  return Number(totalUsd.toFixed(4));
+}
+
+export type CiBreakerStatus =
+  | "PASS"
+  | "CIRCUIT_BREAKER_MAX_TURNS"
+  | "CIRCUIT_BREAKER_TIMEOUT"
+  | "CIRCUIT_BREAKER_MAX_BUDGET"
+  | "UNSAFE_CI_CONFIG";
+
+export interface CiBudgetSarifConfig {
+  scenarioId: string;
+  maxTurns: number;
+  maxSeconds: number;
+  maxBudgetUsd: number;
+  sandboxEnabled: boolean;
+  dangerouslySkipPermissions: boolean;
+}
+
+export interface CiBudgetSarifEvaluation {
+  scenario: CiStreamTraceScenario;
+  estimatedUsd: number;
+  turnsUsed: number;
+  secondsUsed: number;
+  exitCode: 0 | 1 | 2 | 3 | 4 | 5;
+  breakerStatus: CiBreakerStatus;
+  sarifPreview: string;
+  junitSummary: string;
+  safetyCompliant: boolean;
+  withinTargetCaps: boolean;
+  healthyScenarioPasses: boolean;
+  runawayCaught: boolean;
+  passed: boolean;
+}
+
+function escapeXmlAttr(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function buildSarifPreview(
+  scenario: CiStreamTraceScenario,
+  breakerStatus: CiBreakerStatus,
+  estimatedUsd: number,
+  config: CiBudgetSarifConfig,
+): string {
+  const results: Array<{
+    ruleId: string;
+    level: "error" | "warning" | "note";
+    message: { text: string };
+    locations?: Array<{
+      physicalLocation: {
+        artifactLocation: { uri: string };
+        region: { startLine: number };
+      };
+    }>;
+  }> = [];
+
+  if (breakerStatus === "UNSAFE_CI_CONFIG") {
+    results.push({
+      ruleId: "CF-CI-SANDBOX",
+      level: "error",
+      message: {
+        text: "Refused headless CI execution: --sandbox is mandatory and --dangerously-skip-permissions is forbidden.",
+      },
+    });
+  } else if (breakerStatus === "CIRCUIT_BREAKER_MAX_TURNS") {
+    results.push({
+      ruleId: "CF-CI-TURNS",
+      level: "error",
+      message: {
+        text: `Circuit breaker tripped: ${scenario.simulatedTurns} turns exceeded --max-turns ${config.maxTurns}.`,
+      },
+    });
+  } else if (breakerStatus === "CIRCUIT_BREAKER_TIMEOUT") {
+    results.push({
+      ruleId: "CF-CI-TIMEOUT",
+      level: "error",
+      message: {
+        text: `Circuit breaker tripped: ${scenario.simulatedSeconds}s exceeded --max-seconds ${config.maxSeconds}s.`,
+      },
+    });
+  } else if (breakerStatus === "CIRCUIT_BREAKER_MAX_BUDGET") {
+    results.push({
+      ruleId: "CF-CI-BUDGET",
+      level: "error",
+      message: {
+        text: `Circuit breaker tripped: estimated $${estimatedUsd.toFixed(4)} exceeded --max-budget-usd $${config.maxBudgetUsd.toFixed(2)}.`,
+      },
+    });
+  } else if (scenario.expectedVerdict === "BLOCK") {
+    results.push({
+      ruleId: scenario.sampleDefectRuleId,
+      level: "error",
+      message: { text: scenario.explanation },
+      locations: [
+        {
+          physicalLocation: {
+            artifactLocation: { uri: scenario.sampleDefectFile },
+            region: { startLine: scenario.sampleDefectLine },
+          },
+        },
+      ],
+    });
+  }
+
+  return JSON.stringify(
+    {
+      $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+      version: "2.1.0",
+      runs: [
+        {
+          tool: {
+            driver: {
+              name: "code-factory-ci-runner",
+              semanticVersion: "3.2.0",
+            },
+          },
+          results,
+        },
+      ],
+    },
+    null,
+    2,
+  );
+}
+
+function buildJunitSummary(
+  scenario: CiStreamTraceScenario,
+  breakerStatus: CiBreakerStatus,
+  estimatedUsd: number,
+): string {
+  const isBreakerTrip = breakerStatus !== "PASS";
+  const isBlock = breakerStatus === "PASS" && scenario.expectedVerdict === "BLOCK";
+  const failures = isBlock ? 1 : 0;
+  const errors = isBreakerTrip ? 1 : 0;
+  const verdictTag = isBlock
+    ? `    <failure type="${escapeXmlAttr(scenario.sampleDefectRuleId)}" message="${escapeXmlAttr(scenario.explanation)}" />\n`
+    : "";
+  const breakerTag = isBreakerTrip
+    ? `    <error type="${escapeXmlAttr(breakerStatus)}" message="${escapeXmlAttr(`Halted at $${estimatedUsd.toFixed(4)} / ${scenario.simulatedTurns} turns / ${scenario.simulatedSeconds}s`)}" />\n`
+    : "";
+
+  return [
+    `<testsuite name="code-factory-ci-gate" tests="2" failures="${failures}" errors="${errors}" time="${scenario.simulatedSeconds}">`,
+    `  <testcase name="verdict-schema-and-status">${verdictTag ? `\n${verdictTag}  ` : ""}</testcase>`,
+    `  <testcase name="circuit-breaker-turns-budget-time">${breakerTag ? `\n${breakerTag}  ` : ""}</testcase>`,
+    `</testsuite>`,
+  ].join("\n");
+}
+
+export function evaluateCiBudgetSarifLab(
+  lab: CiBudgetSarifLab,
+  config: CiBudgetSarifConfig,
+): CiBudgetSarifEvaluation {
+  const scenario =
+    lab.scenarios.find((s) => s.id === config.scenarioId) ?? lab.scenarios[0];
+  const estimatedUsd = estimateCiRunCostUsd(scenario);
+  const safetyCompliant =
+    config.sandboxEnabled && !config.dangerouslySkipPermissions;
+
+  let breakerStatus: CiBreakerStatus = "PASS";
+  let exitCode: 0 | 1 | 2 | 3 | 4 | 5 =
+    scenario.expectedVerdict === "SHIP" ? 0 : 1;
+
+  if (!safetyCompliant) {
+    breakerStatus = "UNSAFE_CI_CONFIG";
+    exitCode = 2;
+  } else if (scenario.simulatedTurns > config.maxTurns) {
+    breakerStatus = "CIRCUIT_BREAKER_MAX_TURNS";
+    exitCode = 3;
+  } else if (scenario.simulatedSeconds > config.maxSeconds) {
+    breakerStatus = "CIRCUIT_BREAKER_TIMEOUT";
+    exitCode = 4;
+  } else if (estimatedUsd > config.maxBudgetUsd) {
+    breakerStatus = "CIRCUIT_BREAKER_MAX_BUDGET";
+    exitCode = 5;
+  }
+
+  const withinTargetCaps =
+    config.maxTurns <= lab.targetMaxTurns &&
+    config.maxBudgetUsd <= lab.targetMaxBudgetUsd;
+
+  const healthyScenario =
+    lab.scenarios.find((s) => s.expectedVerdict === "SHIP") ?? lab.scenarios[0];
+  const healthyCost = estimateCiRunCostUsd(healthyScenario);
+  const healthyScenarioPasses =
+    healthyScenario.simulatedTurns <= config.maxTurns &&
+    healthyScenario.simulatedSeconds <= config.maxSeconds &&
+    healthyCost <= config.maxBudgetUsd;
+
+  const runawayScenarios = lab.scenarios.filter(
+    (s) =>
+      s.simulatedTurns > lab.targetMaxTurns ||
+      estimateCiRunCostUsd(s) > lab.targetMaxBudgetUsd,
+  );
+  const runawayCaught =
+    runawayScenarios.length === 0 ||
+    runawayScenarios.every(
+      (s) =>
+        s.simulatedTurns > config.maxTurns ||
+        s.simulatedSeconds > config.maxSeconds ||
+        estimateCiRunCostUsd(s) > config.maxBudgetUsd,
+    );
+
+  const passed =
+    safetyCompliant &&
+    withinTargetCaps &&
+    healthyScenarioPasses &&
+    runawayCaught;
+
+  return {
+    scenario,
+    estimatedUsd,
+    turnsUsed: scenario.simulatedTurns,
+    secondsUsed: scenario.simulatedSeconds,
+    exitCode,
+    breakerStatus,
+    sarifPreview: buildSarifPreview(scenario, breakerStatus, estimatedUsd, config),
+    junitSummary: buildJunitSummary(scenario, breakerStatus, estimatedUsd),
+    safetyCompliant,
+    withinTargetCaps,
+    healthyScenarioPasses,
+    runawayCaught,
+    passed,
   };
 }

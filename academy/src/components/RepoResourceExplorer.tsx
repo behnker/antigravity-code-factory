@@ -28,6 +28,9 @@ const CATEGORY_TABS: readonly { id: CategoryTab; label: string }[] = [
   { id: "hook", label: "Hooks" },
   { id: "sidecar", label: "Sidecars" },
   { id: "workflow", label: "Workflows" },
+  { id: "mcp-app", label: "MCP Apps" },
+  { id: "companion-plugin", label: "Companion LSP" },
+  { id: "ci-runner", label: "CI Runner" },
   { id: "memory", label: "Memory" },
   { id: "plan", label: "Plans" },
   { id: "manifest", label: "Manifest" },
@@ -94,6 +97,9 @@ export function RepoResourceExplorer({
       hook: 0,
       sidecar: 0,
       workflow: 0,
+      "mcp-app": 0,
+      "companion-plugin": 0,
+      "ci-runner": 0,
       memory: 0,
       plan: 0,
       manifest: 0,
@@ -150,7 +156,8 @@ export function RepoResourceExplorer({
           </h3>
           <p className="mt-1 text-xs text-ink-secondary">
             Browse every rule, skill, agent persona, Python hook, sidecar,
-            workflow pipeline, ADR, and spec file synced directly from this
+            workflow pipeline, Mission Control MCP App, companion LSP plugin,
+            headless CI runner, ADR, and spec file synced directly from this
             repository.
           </p>
         </div>
@@ -177,7 +184,7 @@ export function RepoResourceExplorer({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search AGENTS.md, hitl-gate.py, cf-plan, ADR..."
+              placeholder="Search AGENTS.md, hitl-gate.py, mcp_config.json, cf-ci-runner.py..."
               className="w-full rounded-xl border border-glass-border bg-void-950/80 py-2 pr-3 pl-9 text-sm text-ink-primary placeholder:text-ink-muted focus:border-cyan-glow"
             />
           </div>

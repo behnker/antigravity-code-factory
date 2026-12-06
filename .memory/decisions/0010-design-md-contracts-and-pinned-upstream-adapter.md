@@ -1,6 +1,6 @@
 # ADR-0010: DESIGN.md Design Contracts via a Pinned Upstream Adapter
 
-**Status:** Proposed (becomes Accepted when `plans/design-md-integration-spec.md` is locked)
+**Status:** Accepted (2026-12-06, with spec lock; release `v3.3.0`)
 **Date:** 2026-12-06
 
 ## Context

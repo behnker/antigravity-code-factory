@@ -1,10 +1,10 @@
 # Feature Spec: DESIGN.md Design Contracts — Translucent-Surface Contrast Gate, Design-Regression Gate, Skills Lock & Academy Course 10 (`code-factory` v3.3.0)
 
-**Status:** Draft — Awaiting Stage 2 Senior Engineer Sign-Off (§9). *(Roadmap updated 2026-12-06: Phase 3 ships first as `v3.2.0` / Course 09 / ADR-0013; this spec shifts to `v3.3.0` / Course 10 `design-contracts` / ADR-0010.)*
+**Status:** Locked (Approved 2026-12-06 by Ralph). **Implementation starts after:** `v3.2.0` Phase 3 (`plans/code-factory-v3-2-phase3-spec.md`, Course 09, ADR-0013) merges. *(Renumbered 2026-12-06 to the current roadmap: Phase 3 = `v3.2.0` / Course 09; **this spec = `v3.3.0` / Course 10 `design-contracts`**; `cf-visual-assets` = `v3.4.0` / Course 11; Frontend Craft = `v3.5.0` / Course 12. Only numbering changed.)*
 **Date:** 2026-12-06
 **Research Input:** [`design-md-evaluation.md`](file:///Users/ralphb/.gemini/antigravity/brain/8c5d80c9-878c-4a22-8796-62b715d5a5d2/design-md-evaluation.md) (Stage 1 evaluation of `google-labs-code/design.md` @ `main`, CLI `@google/design.md@0.4.0`)
 **Related ADR:** [`0010-design-md-contracts-and-pinned-upstream-adapter.md`](file:///Users/ralphb/Projects_Personal/Project_Antigravity/.memory/decisions/0010-design-md-contracts-and-pinned-upstream-adapter.md)
-**Baseline:** `main` @ `07e8ea5` (`code-factory` v3.1.0, 20 skills, 185/185 tests)
+**Baseline:** `code-factory` v3.2.0 (Phase 3; 20 base skills, 10 courses `00–09`). Originally drafted against `main` @ `07e8ea5` (v3.1.0, 185/185 tests); Task 0 rebases onto the v3.2.0 merge commit.
 
 ---
 
@@ -26,7 +26,7 @@
 - **G6 Design-regression gate:** add an optional design check to the `cf-qa-gate` workflow, driven by `design.md diff`.
 - **G7 `skills-lock.json` + verifier:** hash-pin vendored skill content and fail on drift in either direction.
 - **G8 Vendored references:** add three references with attribution. The skill count stays **20/20**.
-- **G9 Academy Course 09 `design-contracts`:** 7 steps, 5 prompts, and a new `glass-contrast-lab` micro-lab.
+- **G9 Academy Course 10 `design-contracts`:** 7 steps, 5 prompts, and a new `glass-contrast-lab` micro-lab.
 
 ### 1.3 Explicit Non-Goals
 - Not reimplementing the DESIGN.md YAML parser, linter, diff or exporters (upstream owns these).
@@ -35,7 +35,7 @@
 - No new npm or PyPI dependency in the plugin root or in `academy/` (`package.json` and `pnpm-lock.yaml` unchanged).
 - No auth, database or server state in `academy/`. It stays stateless.
 - No upstream PR during this phase (possible follow-up once G4 is stable).
-- The Phase 3 items previously labelled v3.2.0 (`code-factory-lsp`, Mission Control MCP App, `agy -p` CI runner) move to **v3.3.0**.
+- The Phase 3 items (`code-factory-lsp`, Mission Control MCP App, `agy -p` CI runner) are out of scope; they ship first as **v3.2.0** (ADR-0013).
 
 ### 1.4 Success Criteria (Machine Oracles)
 | # | Oracle | Pass condition |
@@ -48,7 +48,7 @@
 | S6 | `python3 hooks/verify_skills_lock.py --json` | exit `0` on the clean tree; exit `1` on a tampered fixture |
 | S7 | `python3 workflows/validate_workflows.py --json` | 2/2 valid, including the new `design_md_base_ref` argument |
 | S8 | `cd academy && pnpm run sync:resources && bash ../skills/cf-next-verify/scripts/verify-stack.sh . --coverage` | Green; `micro-lab-engine.ts` coverage ≥ 95% |
-| S9 | `cd academy && pnpm run verify:map` | 10/10 (adds Course 09) at 375/768/1440 |
+| S9 | `cd academy && pnpm run verify:map` | 11/11 (adds Course 10) at 375/768/1440 |
 | S10 | `wc -c rules/AGENTS.md` | ≤ 10,240 B |
 | S11 | Before/after compile of `resources/tokens.template.json` | Byte-identical CSS output (regression guard) |
 
@@ -190,7 +190,7 @@ node design-bridge.mjs --file DESIGN.md --out design/tokens.json [--check]
 - **Threshold:** 4.5. Use 3.0 only when the component's resolved typography is `fontSizePx ≥ 24`, or `≥ 18.66` with `fontWeight ≥ 700`. Text-shadow earns no credit.
 - **Fail closed:** a translucent fill with no `backdrop` → exit 1 `MISSING_BACKDROP`. A component with a translucent fill and no `textColor` is skipped. Add a `textColor` if you want it checked.
 - **Labels on glass:** component pairs declared with `onSurface: "<component>"` (an `x-cf` component property) are checked against that component's blended background. In the fixture, `metric-label.onSurface: glass-card-elevated` produces the S2 silver failure.
-- **No backdrop and no translucent fills → output identical to v3.1.0 (S11).** `--skip-contrast` skips both checks.
+- **No backdrop and no translucent fills → output identical to pre-v3.3.0 output (S11).** `--skip-contrast` skips both checks.
 - **Report:** add `compositeResults: {component, minRatio, threshold, worstBackdropHex, pass}[]` to the `--json` output and the PASS line.
 
 ### 3.5 `validate-tokens.mjs --design-md <file>`
@@ -248,10 +248,10 @@ Each file starts with `<!-- vendored-from: <repo>@<commit>:<path> | license: <SP
 
 ---
 
-## 5. UI/UX & Accessibility — Academy Course 09 `design-contracts`
+## 5. UI/UX & Accessibility — Academy Course 10 `design-contracts`
 
 ### 5.1 Course Bundle `academy/content/courses/design-contracts/course.json`
-- `number: 9`, `level: "intermediate"`, `estimatedMinutes: 55`, `accentTone` reuses an existing tone token (no new colors). `video` is omitted; the existing `VideoStage` empty state applies.
+- `number: 10`, `level: "intermediate"`, `estimatedMinutes: 55`, `accentTone` reuses an existing tone token (no new colors). `video` is omitted; the existing `VideoStage` empty state applies.
 - **Steps (7):**
   1. Why design contracts: tokens are the values, prose is the reasoning
   2. Anatomy of DESIGN.md: section order, token types, `{refs}`
@@ -261,7 +261,7 @@ Each file starts with `<!-- vendored-from: <repo>@<commit>:<path> | license: <SP
   6. Diff as review: predicting `regression` before running the checker
   7. Supply-chain hygiene for skills: hunting `skills-lock.json` drift
 - **Prompts (5):** `dc-prompt-author-design-md`, `dc-prompt-bridge-and-gate`, `dc-prompt-tokenize-prose`, `dc-prompt-design-diff-review`, `dc-prompt-agent-dx-score`. Each `skillRef` is `cf-design-tokens`, `cf-qa-review` or `cf-eval`.
-- **Cross-link:** `vibe-website-factory` step 2 gains one `keyTakeaways` line pointing to Course 09. No other edits to that course.
+- **Cross-link:** `vibe-website-factory` step 2 gains one `keyTakeaways` line pointing to Course 10. No other edits to that course.
 
 ### 5.2 New Micro-Lab Kind `glass-contrast-lab`
 ```ts
@@ -283,7 +283,7 @@ export const GlassContrastLabSchema = MicroLabBaseSchema.extend({
   - A row of per-stop swatches, each showing its ratio.
   - A "Linter says 1.00:1 vs. reality" comparison callout.
   - A Complete button that's enabled once the learner reaches `pass` with fill alpha ≥ 0.1.
-- **States:** the lab is static and Zod-validated at build time. Invalid lab JSON fails `sync:resources` (build-time error), and Course 09 shows the existing "lab unavailable" empty state if `microLab` is absent. No runtime fetch, so there's no loading state.
+- **States:** the lab is static and Zod-validated at build time. Invalid lab JSON fails `sync:resources` (build-time error), and Course 10 shows the existing "lab unavailable" empty state if `microLab` is absent. No runtime fetch, so there's no loading state.
 - **Accessibility (WCAG 2.1 AA):**
   - Radios and slider are native inputs with `<label>`.
   - The slider has `aria-valuetext="alpha 0.20, minimum contrast 3.58 to 1"`.
@@ -328,10 +328,10 @@ export const GlassContrastLabSchema = MicroLabBaseSchema.extend({
 | Adapter `setup` execution (installs a package) | **Human-Lit** | Dependency install / supply chain | HITL prompt + integrity + audit |
 | `skills-lock.json` initial hashes, license allowlist | **Human-Lit** | Supply-chain policy | S5, S6 + human review of lock diff |
 | `cf-qa-gate` workflow edits | **Human-Lit** | Changes the ship/block contract | S7 + `cf-reviewer` |
-| ADR-0010, `plugin.json` 3.2.0, `rules/AGENTS.md` line | **Human-Lit** | Architecture / always-on context | S10 + sign-off |
+| ADR-0010, `plugin.json` 3.3.0, `rules/AGENTS.md` line | **Human-Lit** | Architecture / always-on context | S10 + sign-off |
 | Bridge, composite contrast, prose lint | Lights-Out | Crisp golden-vector oracles | S1–S4, S11 |
 | Vendored references + attribution | Lights-Out | Text with a lock-verifier oracle | S6 |
-| Course 09 JSON, micro-lab engine and component | Lights-Out | Zod + Vitest + verify:map | S8, S9 |
+| Course 10 JSON, micro-lab engine and component | Lights-Out | Zod + Vitest + verify:map | S8, S9 |
 
 **Pre-merge command (sequential, per handover lesson):**
 ```bash
@@ -363,12 +363,12 @@ Then a decoupled `cf-reviewer` (`cf-eval` dual-axis) plus a `browser` pass at 37
 | **P2 — `cf-backend` (Supply Chain & Gate)** | `hooks/{verify_skills_lock.py,test_verify_skills_lock.py}`; `workflows/cf-qa-gate/{workflow.json,workflow.py}`; `workflows/cf-qa-gate/test_*.py` (new or existing) | `skills-lock.json` (Coordinator), `skills/**`, `academy/**`, `hooks.json` |
 | **P3 — Docs & References** | `skills/cf-implement/references/typed-service-contracts.md`; `skills/cf-eval/references/{tdd-red-green-evidence,agent-dx-cli-scale}.md`; one link line each in `skills/cf-implement/SKILL.md`, `skills/cf-eval/SKILL.md`, `agents/cf-backend.md`; `skills/cf-design-tokens/SKILL.md` (DESIGN.md workflow section); `skills/cf-qa-review/SKILL.md` (design-gate line) | Scripts, hooks, workflows, academy, `rules/**`, `plugin.json`, `README.md` |
 | **P4 — `cf-frontend` (Academy)** | `academy/content/courses/design-contracts/course.json`; `academy/content/courses/vibe-website-factory/course.json` (one takeaway line); `academy/src/lib/micro-lab-engine.ts`; `academy/src/components/InteractiveMicroLab.tsx` | `academy/src/lib/schemas.ts`, `academy/tests/**`, generated manifests, all plugin files |
-| **Coordinator Synthesis** | `skills-lock.json`; `plugin.json` (3.2.0, description); `README.md`; `rules/AGENTS.md` (≤ 200 B line under §5: "When `DESIGN.md` exists it is the design contract; translucent surfaces require `x-cf-backdrop`"); `.memory/{architecture,feature-map,tasks}.md`; runs `sync:resources` | — |
+| **Coordinator Synthesis** | `skills-lock.json`; `plugin.json` (3.3.0, description); `README.md`; `rules/AGENTS.md` (≤ 200 B line under §5: "When `DESIGN.md` exists it is the design contract; translucent surfaces require `x-cf-backdrop`"); `.memory/{architecture,feature-map,tasks}.md`; runs `sync:resources` | — |
 | **P5 — `cf-tester`** | `academy/tests/design-contracts.test.tsx` | All source (reports defects, doesn't fix silently) |
 | **Stage 4 — `cf-reviewer` + `browser`** | `.memory/qa-report.md` | Everything else |
 
 ### Rollback
-- Pre-merge: `cf-rewind --dry-run`, then restore. Post-merge: `git revert <sha>` back to `07e8ea5`.
+- Pre-merge: `cf-rewind --dry-run`, then restore. Post-merge: `git revert <sha>` back to the v3.2.0 merge commit.
 - Runtime kill switches: omit `design_md_base_ref` (the design gate is opt-in); delete the adapter cache (every DESIGN.md feature degrades to exit 2 with guidance; existing tokens.json flows are untouched).
 
 ---
@@ -377,13 +377,15 @@ Then a decoupled `cf-reviewer` (`cf-eval` dual-axis) plus a `browser` pass at 37
 **Decisions locked by this spec (change any before approving):**
 - **D1** Extend `cf-design-tokens` instead of adding a new skill (keeps 20/20 traceability and context economics).
 - **D2** Reach upstream through a pinned, integrity-checked, out-of-repo cache installed by a human-approved `setup`. **Approving this spec approves adding `@google/design.md@0.4.0` under these constraints.**
-- **D3** Academy delivery is a **standalone Course 09** rather than a module in Vibe Website Factory. Reason: `CourseSchema.microLab` is singular, and that course's slot is already taken by `website-factory-lab`.
-- **D4** Version **3.2.0**; the earlier Phase 3 items move to 3.3.0.
+- **D3** Academy delivery is a **standalone Course 10** rather than a module in Vibe Website Factory. Reason: `CourseSchema.microLab` is singular, and that course's slot is already taken by `website-factory-lab`.
+- **D4** Version **3.3.0** (renumbered 2026-12-06: Phase 3 ships first as 3.2.0).
 - **D5** `x-cf-` prefix for all extension keys; upstream `unknown-key` findings for them are allowlisted.
 
 **Checklist:**
-- [ ] Spec is self-contained with zero implicit assumptions.
-- [ ] Contracts include validation rules and explicit error codes (§3).
-- [ ] Task 0 + P1–P5 are disjoint, with no concurrent file overlap (§8).
-- [ ] D1–D5 accepted.
-- [ ] Approved to launch Stage 3 (`cf-implement` / `/teamwork`) against this locked spec.
+- [x] Spec is self-contained with zero implicit assumptions.
+- [x] Contracts include validation rules and explicit error codes (§3).
+- [x] Task 0 + P1–P5 are disjoint, with no concurrent file overlap (§8).
+- [x] D1–D5 accepted.
+- [x] Approved to launch Stage 3 (`cf-implement` / `/teamwork`) against this locked spec.
+
+- [x] **Senior engineer approval to lock: Ralph — 2026-12-06 (locked).** D2 approval covers the pinned `@google/design.md@0.4.0` out-of-repo cache; the `setup` install itself still prompts via the `PreToolUse` HITL gate.

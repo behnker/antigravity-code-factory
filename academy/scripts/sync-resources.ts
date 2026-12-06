@@ -27,10 +27,13 @@ const CATEGORY_ORDER: Record<RepoResourceCategory, number> = {
   hook: 2,
   sidecar: 3,
   workflow: 4,
-  agent: 5,
-  skill: 6,
-  memory: 7,
-  plan: 8,
+  "mcp-app": 5,
+  "companion-plugin": 6,
+  "ci-runner": 7,
+  agent: 8,
+  skill: 9,
+  memory: 10,
+  plan: 11,
 };
 
 const SKILL_STAGE_MAP: Record<string, string> = {
@@ -115,7 +118,13 @@ function extractSummary(relativePath: string, content: string): string {
         return parsed.description.trim();
       }
       if (relativePath === "hooks.json") {
-        return "Declarative Antigravity v3.1.0 Core Hooks registry binding 7 named hooks across SessionStart, PreToolUse (HITL, secret-guard, checkpoint), PostToolUse, PreInvocation, and Stop.";
+        return "Declarative Antigravity v3.2.0 Core Hooks registry binding 7 named hooks across SessionStart, PreToolUse (HITL, secret-guard, checkpoint), PostToolUse, PreInvocation, and Stop.";
+      }
+      if (relativePath === "mcp_config.json") {
+        return "Root Antigravity MCP server config launching the zero-variable Mission Control MCP App via ${PLUGIN_ROOT}.";
+      }
+      if (relativePath === "plugins/code-factory-lsp/mcp_config.json") {
+        return "Companion code-factory-lsp MCP config scoping WORKSPACE_ROOT per server for vtsls, pyright, gopls, and ast-grep.";
       }
       if (relativePath.endsWith("/sidecar.json")) {
         return "Declarative Antigravity sidecar manifest for 0600 Unix-socket telemetry and bounded .memory/auto-memory.md distillation.";
@@ -125,6 +134,20 @@ function extractSummary(relativePath: string, content: string): string {
       }
     } catch {
       // Fallback below
+    }
+  }
+
+  if (relativePath === "templates/github/cf-pr-gate.yml") {
+    return "Least-privilege read-only GitHub Actions PR gate running scripts/cf-ci-runner.py with SARIF 2.1.0 and JUnit XML uploads.";
+  }
+
+  if (relativePath.endsWith(".sh")) {
+    const commentLine = content
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line.startsWith("#") && !line.startsWith("#!") && line.length > 2);
+    if (commentLine) {
+      return commentLine.replace(/^#+\s*/, "").trim();
     }
   }
 
@@ -377,6 +400,84 @@ function collectResources(): RepoResource[] {
     }
   }
 
+  // 3d. MCP Apps (compact text sources only — never node_modules/ or dist/app.html)
+  pushIfPresent(
+    readAllowlistedResource(
+      "mcp_config.json",
+      "mcp-app",
+      "mcp_config.json (Mission Control MCP Entrypoint)",
+      "Phase 3: Mission Control MCP App",
+    ),
+  );
+  pushIfPresent(
+    readAllowlistedResource(
+      path.join("mcp-apps", "mission-control", "package.json"),
+      "mcp-app",
+      "mission-control/package.json (MCP App Package)",
+      "Phase 3: Mission Control MCP App",
+    ),
+  );
+  pushIfPresent(
+    readAllowlistedResource(
+      path.join("mcp-apps", "mission-control", "src", "server.ts"),
+      "mcp-app",
+      "mission-control/src/server.ts (MCP App Server)",
+      "Phase 3: Mission Control MCP App",
+    ),
+  );
+
+  // 3e. Companion Plugin: plugins/code-factory-lsp/ (allowlisted text files only)
+  pushIfPresent(
+    readAllowlistedResource(
+      path.join("plugins", "code-factory-lsp", "plugin.json"),
+      "companion-plugin",
+      "code-factory-lsp/plugin.json (Companion Manifest)",
+      "Phase 3: Companion LSP & AST",
+    ),
+  );
+  pushIfPresent(
+    readAllowlistedResource(
+      path.join("plugins", "code-factory-lsp", "mcp_config.json"),
+      "companion-plugin",
+      "code-factory-lsp/mcp_config.json (Scoped LSP Config)",
+      "Phase 3: Companion LSP & AST",
+    ),
+  );
+  pushIfPresent(
+    readAllowlistedResource(
+      path.join("plugins", "code-factory-lsp", "skills", "cf-code-intel", "SKILL.md"),
+      "companion-plugin",
+      "code-factory-lsp/cf-code-intel (Semantic LSP Skill)",
+      "Phase 3: Companion LSP & AST",
+    ),
+  );
+  pushIfPresent(
+    readAllowlistedResource(
+      path.join("plugins", "code-factory-lsp", "scripts", "check-lsp-prereqs.sh"),
+      "companion-plugin",
+      "code-factory-lsp/check-lsp-prereqs.sh (LSP Prereq Doctor)",
+      "Phase 3: Companion LSP & AST",
+    ),
+  );
+
+  // 3f. Headless CI Runner & GitHub PR Gate Template
+  pushIfPresent(
+    readAllowlistedResource(
+      path.join("scripts", "cf-ci-runner.py"),
+      "ci-runner",
+      "cf-ci-runner.py (Budget-Capped Headless CI Runner)",
+      "Phase 3: Headless CI & SARIF Gate",
+    ),
+  );
+  pushIfPresent(
+    readAllowlistedResource(
+      path.join("templates", "github", "cf-pr-gate.yml"),
+      "ci-runner",
+      "cf-pr-gate.yml (Read-Only GitHub PR Gate)",
+      "Phase 3: Headless CI & SARIF Gate",
+    ),
+  );
+
   // 4. Memory: .memory/*.md and .memory/decisions/*.md
   const memoryDir = assertSafeRepoFile(REPO_ROOT, path.join(REPO_ROOT, ".memory"));
   if (fs.existsSync(memoryDir)) {
@@ -589,6 +690,9 @@ function main(): void {
       hooks: countByCategory("hook"),
       sidecars: countByCategory("sidecar"),
       workflows: countByCategory("workflow"),
+      mcpApps: countByCategory("mcp-app"),
+      companionPlugins: countByCategory("companion-plugin"),
+      ciRunners: countByCategory("ci-runner"),
       memory: countByCategory("memory"),
       plans: countByCategory("plan"),
       courses: courses.length,

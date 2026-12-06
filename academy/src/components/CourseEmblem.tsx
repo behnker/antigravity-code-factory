@@ -28,7 +28,8 @@ type CanonicalCourseKey =
   | "notebooklm-antigravity"
   | "enterprise-product-video-studio"
   | "orchestration-showcase"
-  | "vibe-website-factory";
+  | "vibe-website-factory"
+  | "mission-control-and-ci";
 
 const COURSE_KEYS_BY_NUMBER: readonly CanonicalCourseKey[] = [
   "zero-to-one-foundations",
@@ -40,6 +41,7 @@ const COURSE_KEYS_BY_NUMBER: readonly CanonicalCourseKey[] = [
   "enterprise-product-video-studio",
   "orchestration-showcase",
   "vibe-website-factory",
+  "mission-control-and-ci",
 ];
 
 const COURSE_THEMES: Record<CanonicalCourseKey, CourseVisualTheme> = {
@@ -127,6 +129,16 @@ const COURSE_THEMES: Record<CanonicalCourseKey, CourseVisualTheme> = {
       "border-amber-glow/45 bg-gradient-to-br from-amber-glow/15 via-emerald-glow/10 to-cyan-glow/15",
     iconColorClass: "text-amber-glow",
     themeLabel: "Website Factory · Amber & Emerald",
+  },
+  "mission-control-and-ci": {
+    borderClass: "border-cyan-glow/45 hover:border-emerald-glow/85",
+    activeBorderClass: "border-2 border-cyan-glow",
+    topBarClass: "bg-gradient-to-r from-cyan-glow via-violet-glow to-emerald-glow",
+    badgeClass: "border-cyan-glow/45 bg-cyan-glow/15 text-cyan-glow",
+    emblemContainerClass:
+      "border-cyan-glow/45 bg-gradient-to-br from-cyan-glow/15 via-violet-glow/12 to-emerald-glow/15",
+    iconColorClass: "text-cyan-glow",
+    themeLabel: "Mission Control & CI · Cyan & Emerald",
   },
 };
 
@@ -638,6 +650,65 @@ function EmblemArtwork({
             strokeLinecap="round"
           />
           <circle cx="22.5" cy="25" r="1.5" fill="var(--color-emerald-glow)" />
+        </svg>
+      );
+
+    case "mission-control-and-ci":
+      // Course 09 (Cyan / Violet / Emerald):
+      // Control-plane radar arcs (Cyan) + LSP symbol brackets (Violet) + CI budget shield (Emerald)
+      return (
+        <svg
+          viewBox="0 0 32 32"
+          className={svgClass}
+          fill="none"
+          aria-hidden="true"
+        >
+          {/* Control-plane radar sweep (top-left) */}
+          <path
+            d="M4.5 14C4.5 8.75 8.75 4.5 14 4.5"
+            stroke="var(--color-cyan-glow)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M8 14C8 10.69 10.69 8 14 8"
+            stroke="var(--color-cyan-glow)"
+            strokeOpacity="0.7"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+          <circle cx="14" cy="14" r="2.2" fill="var(--color-cyan-glow)" />
+          {/* LSP symbol brackets (bottom-left) */}
+          <path
+            d="M7.5 19.5C6 19.5 6 21 6 22C6 22.8 5 23.2 4.5 23.5C5 23.8 6 24.2 6 25C6 26 6 27.5 7.5 27.5"
+            stroke="var(--color-violet-glow)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M12.5 19.5C14 19.5 14 21 14 22C14 22.8 15 23.2 15.5 23.5C15 23.8 14 24.2 14 25C14 26 14 27.5 12.5 27.5"
+            stroke="var(--color-violet-glow)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* CI budget & SARIF shield (right) */}
+          <path
+            d="M23 11L28.5 13.4V18.8C28.5 23.1 26 26.2 23 28C20 26.2 17.5 23.1 17.5 18.8V13.4L23 11Z"
+            fill="var(--color-emerald-glow)"
+            fillOpacity="0.22"
+            stroke="var(--color-emerald-glow)"
+            strokeWidth="1.9"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M20.5 19.4L22.3 21.2L25.7 17.4"
+            stroke="var(--color-ink-primary)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
   }

@@ -29,14 +29,15 @@
 - **Directory:** `academy/src/components/CourseCurriculumStudio.tsx`, `CourseEmblem.tsx`, `Eli5MicrolearningCard.tsx`, `VideoStage.tsx`, `InteractiveMicroLab.tsx`, `MermaidDiagram.tsx`, `ProofGalleryPanel.tsx`
 - **Routes:** `/#courses`
 - **API Endpoints:**
-  - `GET /api/courses?limit=20&offset=0` -> `200 { items[9], total: 9, limit, offset }`
+  - `GET /api/courses?limit=20&offset=0` -> `200 { items[10], total: 10, limit, offset }` (Courses `00–09`, including Course `09` `mission-control-and-ci` for `v3.2.0`)
 - **Key DOM Selectors:**
   - Courses section: `#courses`, `#courses-heading`
   - Video player stage: `[data-testid="video-stage"]`, `[data-testid="video-player"]`
   - Interactive micro-lab: `[data-testid="interactive-micro-lab"]`
+  - Course 09 CI Budget & SARIF micro-lab (when `mission-control-and-ci` is active): `[data-testid="ci-budget-sarif-lab"]`, `[data-testid="ci-breaker-status-badge"]`, `[data-testid="ci-report-preview"]`, `[data-testid="ci-budget-sarif-verdict"]`
 - **Golden Happy Path:**
   1. Scroll to `#courses`
-  2. Switch between Courses `00–08` and verify all 9 courses render native `<video>` MP4 players with allowlisted posters + chapter timelines, Courses `00–05`, `07`, and `08` render `[data-testid="interactive-micro-lab"]`, Course `08` renders `ProofGalleryPanel`, and Mermaid SVGs render without `parsererror` or console errors
+  2. Switch between Courses `00–09` and verify all 10 courses render native `<video>` MP4 players with allowlisted posters + chapter timelines, Courses `00–05`, `07`, `08`, and `09` render `[data-testid="interactive-micro-lab"]`, Course `08` renders `ProofGalleryPanel`, Course `09` (`mission-control-and-ci`) renders `[data-testid="ci-budget-sarif-lab"]`, and Mermaid SVGs render without `parsererror` or console errors
 
 ### 3. Parameterized Prompt Vault (`prompt-vault`)
 - **Directory:** `academy/src/components/PromptVault.tsx`
@@ -47,13 +48,13 @@
   - Difficulty selector: `#prompt-difficulty-select`
 - **Golden Happy Path:**
   1. Type a query in `#prompt-vault-search`
-  2. Assert prompt cards filter deterministically and zero console errors occur
+  2. Assert prompt cards filter deterministically (including `cf-prompt-code-intel` for `cf-code-intel`) and zero console errors occur
 
 ### 4. SDLC Loop, Comparison Lab, Repo Explorer & HITL Simulator (`academy-labs`)
 - **Directory:** `academy/src/components/SdlcReferenceShowcase.tsx`, `HarnessComparisonLab.tsx`, `RepoResourceExplorer.tsx`, `HitlGateSimulator.tsx`
 - **Routes:** `/#repo-hitl`
 - **API Endpoints:**
-  - `GET /api/resources?limit=20&offset=0` -> `200 { items, total, syncedAt }` (supports `category=rule|skill|agent|hook|sidecar|workflow|memory|plan|manifest` and `q` query filtering across `v3.1.0` synced artifacts)
+  - `GET /api/resources?limit=20&offset=0` -> `200 { items, total, syncedAt }` (supports `category=rule|skill|agent|hook|sidecar|workflow|mcp-app|companion-plugin|ci-runner|memory|plan|manifest` and `q` query filtering across `v3.2.0` synced artifacts)
   - `POST /api/hitl/simulate` (Body: `{ commandLine, bypassSandbox }`) -> `200 { decision, matchedRule, reason, overwrite? }` (400 on invalid input, 415 on non-JSON)
 - **Key DOM Selectors:**
   - SDLC section: `#sdlc-loop`, `#sdlc-heading`
@@ -71,7 +72,7 @@
   - Showcase section: `#four-domains`, `#four-domains-heading`
 - **Golden Happy Path:**
   1. Scroll to `#four-domains` directly below `#sdlc-loop` and above `#courses`
-  2. Assert all 4 shipped/verified domain case study cards (Website, Mobile/Web 3D Game, Video Generation, App & Harness Engineering) render with ELI5/Pro copy and clicking `Open Course 08 →` selects Course `08` (`vibe-website-factory`) in `#courses`
+  2. Assert all 4 shipped/verified domain case study cards (Website, Mobile/Web 3D Game, Video Generation, App & Harness Engineering `v3.2.0`) render with ELI5/Pro copy, clicking `Open Course 08 →` selects Course `08` (`vibe-website-factory`), and clicking `Open Course 09 →` selects Course `09` (`mission-control-and-ci`) in `#courses`
 
 ---
 
@@ -121,7 +122,7 @@
     },
     {
       "feature": "api-courses",
-      "route": "/api/courses?limit=10&offset=0",
+      "route": "/api/courses?limit=20&offset=0",
       "expectedStatus": 200,
       "waitUntil": "domcontentloaded",
       "selectors": [],
@@ -131,6 +132,33 @@
     {
       "feature": "api-resources",
       "route": "/api/resources?limit=10&offset=0",
+      "expectedStatus": 200,
+      "waitUntil": "domcontentloaded",
+      "selectors": [],
+      "checkOverflow": false,
+      "timeoutMs": 10000
+    },
+    {
+      "feature": "api-resources-phase3-mcp-app",
+      "route": "/api/resources?category=mcp-app&limit=10&offset=0",
+      "expectedStatus": 200,
+      "waitUntil": "domcontentloaded",
+      "selectors": [],
+      "checkOverflow": false,
+      "timeoutMs": 10000
+    },
+    {
+      "feature": "api-resources-phase3-companion-plugin",
+      "route": "/api/resources?category=companion-plugin&limit=10&offset=0",
+      "expectedStatus": 200,
+      "waitUntil": "domcontentloaded",
+      "selectors": [],
+      "checkOverflow": false,
+      "timeoutMs": 10000
+    },
+    {
+      "feature": "api-resources-phase3-ci-runner",
+      "route": "/api/resources?category=ci-runner&limit=10&offset=0",
       "expectedStatus": 200,
       "waitUntil": "domcontentloaded",
       "selectors": [],

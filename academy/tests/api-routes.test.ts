@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 import { GET as getCourses } from "@/app/api/courses/route";
 import { GET as getResources } from "@/app/api/resources/route";
 import { POST as postHitlSimulate } from "@/app/api/hitl/simulate/route";
+import { getRepoManifest } from "@/lib/repository";
 import {
   CourseSchema,
   isAllowedImageUrl,
@@ -23,32 +24,33 @@ const EXPECTED_COURSE_SLUGS = [
   "enterprise-product-video-studio",
   "orchestration-showcase",
   "vibe-website-factory",
+  "mission-control-and-ci",
 ] as const;
 
 const ACADEMY_PUBLIC_DIR = path.resolve(__dirname, "..", "public");
 
 describe("Next.js API Route Handlers", () => {
   describe("GET /api/courses", () => {
-    it("returns all 9 validated courses sorted strictly in ascending order 0..8", async () => {
+    it("returns all 10 validated courses sorted strictly in ascending order 0..9", async () => {
       const req = new NextRequest("http://localhost:3000/api/courses?limit=10&offset=0");
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data = await res.json();
-      expect(data.items).toHaveLength(9);
-      expect(data.total).toBe(9);
-      expect(data.items.map((c: Course) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      expect(data.items).toHaveLength(10);
+      expect(data.total).toBe(10);
+      expect(data.items.map((c: Course) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
       expect(data.items.map((c: Course) => c.slug)).toEqual([...EXPECTED_COURSE_SLUGS]);
       expect(data.limit).toBe(10);
       expect(data.offset).toBe(0);
     });
 
-    it("enforces 100% ELI5, allowlisted illustration on disk, mermaidDiagram, proofGallery safety, and prompt metadata coverage across courses 0..8", async () => {
+    it("enforces 100% ELI5, allowlisted illustration on disk, mermaidDiagram, proofGallery safety, and prompt metadata coverage across courses 0..9", async () => {
       const req = new NextRequest("http://localhost:3000/api/courses?limit=20&offset=0");
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data: { items: Course[]; total: number } = await res.json();
-      expect(data.total).toBe(9);
-      expect(data.items).toHaveLength(9);
+      expect(data.total).toBe(10);
+      expect(data.items).toHaveLength(10);
 
       for (const course of data.items) {
         const parsed = CourseSchema.safeParse(course);
@@ -205,7 +207,7 @@ describe("Next.js API Route Handlers", () => {
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data: { items: Course[]; total: number } = await res.json();
-      expect(data.total).toBe(9);
+      expect(data.total).toBe(10);
 
       const course08 = data.items.find((c) => c.slug === "vibe-website-factory");
       expect(course08).toBeDefined();
@@ -238,6 +240,36 @@ describe("Next.js API Route Handlers", () => {
       expect(learnPrompt!.eli5Title?.trim().length ?? 0).toBeGreaterThan(0);
       expect(learnPrompt!.whenToUse?.trim().length ?? 0).toBeGreaterThan(0);
     });
+
+    it("serves Course 09 (mission-control-and-ci) with 6 steps, 4 prompts (including cf-prompt-code-intel), MP4 video, and ci-budget-sarif microLab", async () => {
+      const req = new NextRequest("http://localhost:3000/api/courses?limit=20&offset=0");
+      const res = await getCourses(req);
+      expect(res.status).toBe(200);
+      const data: { items: Course[]; total: number } = await res.json();
+      expect(data.total).toBe(10);
+
+      const course09 = data.items.find((c) => c.slug === "mission-control-and-ci");
+      expect(course09).toBeDefined();
+      expect(course09!.number).toBe(9);
+      expect(course09!.steps).toHaveLength(6);
+      expect(course09!.prompts).toHaveLength(4);
+      expect(course09!.video.provider).toBe("mp4");
+      expect(course09!.video.embedUrl).toBe("/media/mission-control-and-ci-explainer.mp4");
+      expect(course09!.video.posterSrc).toBe("/media/illustrations/mission-control-and-ci-studio.jpg");
+      expect(course09!.microLab?.kind).toBe("ci-budget-sarif");
+
+      const promptIds = course09!.prompts.map((p) => p.id);
+      expect(promptIds).toEqual(
+        expect.arrayContaining([
+          "cf-prompt-mission-control",
+          "cf-prompt-code-intel",
+          "cf-prompt-ci-gate",
+          "cf-prompt-sarif-triage",
+        ]),
+      );
+      const codeIntelPrompt = course09!.prompts.find((p) => p.id === "cf-prompt-code-intel");
+      expect(codeIntelPrompt?.skillRef).toBe("cf-code-intel");
+    });
   });
 
   describe("GET /api/resources", () => {
@@ -260,7 +292,21 @@ describe("Next.js API Route Handlers", () => {
       expect(skillData.items.length).toBeGreaterThanOrEqual(1);
     });
 
-    it("reflects v3.1.0 plugin manifest, all 9 hook resources, 2 sidecar resources, 4 workflow resources, and all 20 mapped skills", async () => {
+    it("reflects v3.2.0 plugin manifest, all 9 hook resources, 2 sidecar resources, 4 workflow resources, Phase 3 mcp-app/companion-plugin/ci-runner resources, and all 20 mapped skills", async () => {
+      const manifest = getRepoManifest();
+      expect(manifest.pluginVersion).toBe("3.2.0");
+      expect(manifest.counts.courses).toBe(10);
+      expect(manifest.counts.skills).toBe(20);
+      expect(manifest.counts.mcpApps).toBeGreaterThanOrEqual(1);
+      expect(manifest.counts.companionPlugins).toBeGreaterThanOrEqual(1);
+      expect(manifest.counts.ciRunners).toBeGreaterThanOrEqual(1);
+
+      // Security boundary check: never ingest node_modules or compiled dist/app.html
+      for (const res of manifest.resources) {
+        expect(res.relativePath).not.toContain("node_modules/");
+        expect(res.relativePath).not.toBe("mcp-apps/mission-control/dist/app.html");
+      }
+
       const manifestReq = new NextRequest(
         "http://localhost:3000/api/resources?category=manifest&limit=10&offset=0",
       );
@@ -271,8 +317,8 @@ describe("Next.js API Route Handlers", () => {
         (item: { relativePath: string }) => item.relativePath === "plugin.json",
       );
       expect(pluginJson).toBeDefined();
-      expect(JSON.parse(pluginJson.content).version).toMatch(/^3\.1\.\d+$/);
-      expect(JSON.parse(pluginJson.content).version).toBe("3.1.0");
+      expect(JSON.parse(pluginJson.content).version).toMatch(/^3\.2\.\d+$/);
+      expect(JSON.parse(pluginJson.content).version).toBe("3.2.0");
 
       const hookReq = new NextRequest(
         "http://localhost:3000/api/resources?category=hook&limit=20&offset=0",
@@ -332,6 +378,57 @@ describe("Next.js API Route Handlers", () => {
           "workflows/cf-qa-gate/workflow.py",
           "workflows/cf-implement-spec/workflow.json",
           "workflows/cf-implement-spec/workflow.py",
+        ]),
+      );
+
+      const mcpAppReq = new NextRequest(
+        "http://localhost:3000/api/resources?category=mcp-app&limit=10&offset=0",
+      );
+      const mcpAppRes = await getResources(mcpAppReq);
+      expect(mcpAppRes.status).toBe(200);
+      const mcpAppData = await mcpAppRes.json();
+      expect(mcpAppData.total).toBeGreaterThanOrEqual(3);
+      expect(
+        mcpAppData.items.map((item: { relativePath: string }) => item.relativePath),
+      ).toEqual(
+        expect.arrayContaining([
+          "mcp_config.json",
+          "mcp-apps/mission-control/package.json",
+          "mcp-apps/mission-control/src/server.ts",
+        ]),
+      );
+
+      const companionReq = new NextRequest(
+        "http://localhost:3000/api/resources?category=companion-plugin&limit=10&offset=0",
+      );
+      const companionRes = await getResources(companionReq);
+      expect(companionRes.status).toBe(200);
+      const companionData = await companionRes.json();
+      expect(companionData.total).toBeGreaterThanOrEqual(4);
+      expect(
+        companionData.items.map((item: { relativePath: string }) => item.relativePath),
+      ).toEqual(
+        expect.arrayContaining([
+          "plugins/code-factory-lsp/plugin.json",
+          "plugins/code-factory-lsp/mcp_config.json",
+          "plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md",
+          "plugins/code-factory-lsp/scripts/check-lsp-prereqs.sh",
+        ]),
+      );
+
+      const ciRunnerReq = new NextRequest(
+        "http://localhost:3000/api/resources?category=ci-runner&limit=10&offset=0",
+      );
+      const ciRunnerRes = await getResources(ciRunnerReq);
+      expect(ciRunnerRes.status).toBe(200);
+      const ciRunnerData = await ciRunnerRes.json();
+      expect(ciRunnerData.total).toBeGreaterThanOrEqual(2);
+      expect(
+        ciRunnerData.items.map((item: { relativePath: string }) => item.relativePath),
+      ).toEqual(
+        expect.arrayContaining([
+          "scripts/cf-ci-runner.py",
+          "templates/github/cf-pr-gate.yml",
         ]),
       );
 

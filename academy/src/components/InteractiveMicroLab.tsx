@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  FileCode2,
   FlaskConical,
   Gauge,
   GitFork,
@@ -11,8 +12,11 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Terminal,
 } from "lucide-react";
 import {
+  estimateCiRunCostUsd,
+  evaluateCiBudgetSarifLab,
   evaluateContextBudget,
   evaluateLoopAutonomy,
   evaluateScenarioDrill,
@@ -20,6 +24,7 @@ import {
   evaluateWebsiteFactoryLab,
 } from "@/lib/micro-lab-engine";
 import type {
+  CiBudgetSarifLab,
   ContextBudgetLab,
   LearningDepthMode,
   LoopAutonomyLab,
@@ -967,6 +972,377 @@ function WebsiteFactoryLabView({
   );
 }
 
+function CiBudgetSarifLabView({
+  lab,
+  learningDepthMode,
+  isCompleted,
+  onMarkComplete,
+}: {
+  lab: CiBudgetSarifLab;
+  learningDepthMode: LearningDepthMode;
+  isCompleted: boolean;
+  onMarkComplete: (labId: string) => void;
+}) {
+  const [scenarioId, setScenarioId] = useState<string>(lab.defaultScenarioId);
+  const [maxTurns, setMaxTurns] = useState<number>(lab.defaultMaxTurns);
+  const [maxSeconds, setMaxSeconds] = useState<number>(lab.defaultMaxSeconds);
+  const [maxBudgetUsd, setMaxBudgetUsd] = useState<number>(
+    lab.defaultMaxBudgetUsd,
+  );
+  const [sandboxEnabled, setSandboxEnabled] = useState<boolean>(true);
+  const [dangerouslySkipPermissions, setDangerouslySkipPermissions] =
+    useState<boolean>(false);
+  const [activeReportTab, setActiveReportTab] = useState<"sarif" | "junit">(
+    "sarif",
+  );
+
+  const evalResult = useMemo(
+    () =>
+      evaluateCiBudgetSarifLab(lab, {
+        scenarioId,
+        maxTurns,
+        maxSeconds,
+        maxBudgetUsd,
+        sandboxEnabled,
+        dangerouslySkipPermissions,
+      }),
+    [
+      lab,
+      scenarioId,
+      maxTurns,
+      maxSeconds,
+      maxBudgetUsd,
+      sandboxEnabled,
+      dangerouslySkipPermissions,
+    ],
+  );
+
+  useEdgeTriggeredLabCompletion(evalResult.passed, lab.id, onMarkComplete);
+
+  const handleReset = () => {
+    setScenarioId(lab.defaultScenarioId);
+    setMaxTurns(lab.defaultMaxTurns);
+    setMaxSeconds(lab.defaultMaxSeconds);
+    setMaxBudgetUsd(lab.defaultMaxBudgetUsd);
+    setSandboxEnabled(true);
+    setDangerouslySkipPermissions(false);
+    setActiveReportTab("sarif");
+  };
+
+  const breakerToneClass =
+    evalResult.breakerStatus === "PASS"
+      ? evalResult.scenario.expectedVerdict === "SHIP"
+        ? "border-emerald-glow/50 bg-emerald-glow/15 text-emerald-glow"
+        : "border-amber-glow/50 bg-amber-glow/15 text-amber-glow"
+      : "border-rose-glow/50 bg-rose-glow/15 text-rose-glow";
+
+  return (
+    <div data-testid="ci-budget-sarif-lab">
+      <LabHeader
+        lab={lab}
+        learningDepthMode={learningDepthMode}
+        isCompleted={isCompleted}
+        passed={evalResult.passed}
+        onReset={handleReset}
+      />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Column 1: Stream Trace Scenarios & Safety Flags */}
+        <div className="space-y-4 lg:col-span-5">
+          <div className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-cyan-glow">
+                <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                Stream-JSON Trace Replay
+              </span>
+              <span className="font-mono text-xs text-ink-muted">
+                agy -p --output-format stream-json
+              </span>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Simulated CI stream-json scenarios"
+              className="space-y-2"
+            >
+              {lab.scenarios.map((scenario) => {
+                const active = scenario.id === evalResult.scenario.id;
+                const estUsd = estimateCiRunCostUsd(scenario);
+                return (
+                  <button
+                    key={scenario.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setScenarioId(scenario.id)}
+                    className={`w-full rounded-xl border px-3 py-2.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow ${
+                      active
+                        ? "border-cyan-glow/75 bg-cyan-glow/15 text-ink-primary"
+                        : "border-glass-border bg-void-900/70 text-ink-secondary hover:border-cyan-glow/45 hover:text-ink-primary"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                      <span>
+                        {learningDepthMode === "eli5"
+                          ? scenario.eli5Label
+                          : scenario.label}
+                      </span>
+                      <span className="font-mono text-xs text-cyan-glow">
+                        ${estUsd.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+                      <span>{scenario.model}</span>
+                      <span>·</span>
+                      <span>{scenario.simulatedTurns} turns</span>
+                      <span>·</span>
+                      <span>{scenario.simulatedSeconds}s</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-emerald-glow">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Mandatory Sandbox Guardrails
+            </span>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                aria-pressed={sandboxEnabled}
+                onClick={() => setSandboxEnabled((prev) => !prev)}
+                className={`rounded-xl border px-3 py-2 text-left font-mono text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow ${
+                  sandboxEnabled
+                    ? "border-emerald-glow/65 bg-emerald-glow/15 text-emerald-glow"
+                    : "border-rose-glow/65 bg-rose-glow/15 text-rose-glow"
+                }`}
+              >
+                --sandbox: {sandboxEnabled ? "ON" : "OFF"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={dangerouslySkipPermissions}
+                onClick={() => setDangerouslySkipPermissions((prev) => !prev)}
+                className={`rounded-xl border px-3 py-2 text-left font-mono text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow ${
+                  dangerouslySkipPermissions
+                    ? "border-rose-glow/65 bg-rose-glow/15 text-rose-glow"
+                    : "border-emerald-glow/65 bg-emerald-glow/15 text-emerald-glow"
+                }`}
+              >
+                skip-perms: {dangerouslySkipPermissions ? "DANGER" : "OFF"}
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-ink-muted">
+              Headless CI must always pass --sandbox and never enable
+              --dangerously-skip-permissions.
+            </p>
+          </div>
+        </div>
+
+        {/* Column 2: Circuit Breaker Caps + Live SARIF 2.1.0 & JUnit XML Output */}
+        <div className="space-y-4 lg:col-span-7">
+          <div className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-violet-glow">
+                <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+                Client-Side Circuit Breaker Caps
+              </span>
+              <span
+                data-testid="ci-breaker-status-badge"
+                className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold ${breakerToneClass}`}
+              >
+                {evalResult.breakerStatus} · EXIT {evalResult.exitCode}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <div className="flex items-center justify-between gap-1 text-xs">
+                  <label
+                    htmlFor={`${lab.id}-max-turns`}
+                    className="font-semibold text-ink-primary"
+                  >
+                    --max-turns
+                  </label>
+                  <span className="font-mono text-cyan-glow">
+                    {maxTurns} ({"<="} {lab.targetMaxTurns})
+                  </span>
+                </div>
+                <input
+                  id={`${lab.id}-max-turns`}
+                  type="range"
+                  min={4}
+                  max={25}
+                  step={1}
+                  value={maxTurns}
+                  onChange={(e) => setMaxTurns(Number(e.target.value))}
+                  className="mt-2 w-full accent-cyan-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-1 text-xs">
+                  <label
+                    htmlFor={`${lab.id}-max-seconds`}
+                    className="font-semibold text-ink-primary"
+                  >
+                    --max-seconds
+                  </label>
+                  <span className="font-mono text-cyan-glow">
+                    {maxSeconds}s
+                  </span>
+                </div>
+                <input
+                  id={`${lab.id}-max-seconds`}
+                  type="range"
+                  min={60}
+                  max={600}
+                  step={30}
+                  value={maxSeconds}
+                  onChange={(e) => setMaxSeconds(Number(e.target.value))}
+                  className="mt-2 w-full accent-cyan-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-1 text-xs">
+                  <label
+                    htmlFor={`${lab.id}-max-budget`}
+                    className="font-semibold text-ink-primary"
+                  >
+                    --max-budget-usd
+                  </label>
+                  <span className="font-mono text-cyan-glow">
+                    ${maxBudgetUsd.toFixed(2)} ({"<="} $
+                    {lab.targetMaxBudgetUsd.toFixed(2)})
+                  </span>
+                </div>
+                <input
+                  id={`${lab.id}-max-budget`}
+                  type="range"
+                  min={0.25}
+                  max={5}
+                  step={0.25}
+                  value={maxBudgetUsd}
+                  onChange={(e) => setMaxBudgetUsd(Number(e.target.value))}
+                  className="mt-2 w-full accent-cyan-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                />
+              </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg border border-glass-border bg-void-900/75 p-2.5 text-center font-mono text-xs">
+              <div>
+                <div className="text-ink-muted">Turns Used</div>
+                <div className="font-bold text-ink-primary">
+                  {evalResult.turnsUsed} / {maxTurns}
+                </div>
+              </div>
+              <div>
+                <div className="text-ink-muted">Wall Clock</div>
+                <div className="font-bold text-ink-primary">
+                  {evalResult.secondsUsed}s / {maxSeconds}s
+                </div>
+              </div>
+              <div>
+                <div className="text-ink-muted">Est. Spend</div>
+                <div className="font-bold text-ink-primary">
+                  ${evalResult.estimatedUsd.toFixed(4)} / $
+                  {maxBudgetUsd.toFixed(2)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-cyan-glow">
+                <FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Generated CI Gate Report Preview
+              </span>
+              <div
+                role="group"
+                aria-label="CI report output format"
+                className="flex items-center gap-1.5"
+              >
+                <button
+                  type="button"
+                  aria-pressed={activeReportTab === "sarif"}
+                  onClick={() => setActiveReportTab("sarif")}
+                  className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow ${
+                    activeReportTab === "sarif"
+                      ? "border-cyan-glow/75 bg-cyan-glow/15 text-ink-primary"
+                      : "border-glass-border bg-void-900 text-ink-secondary hover:text-ink-primary"
+                  }`}
+                >
+                  SARIF 2.1.0
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={activeReportTab === "junit"}
+                  onClick={() => setActiveReportTab("junit")}
+                  className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow ${
+                    activeReportTab === "junit"
+                      ? "border-violet-glow/75 bg-violet-glow/15 text-ink-primary"
+                      : "border-glass-border bg-void-900 text-ink-secondary hover:text-ink-primary"
+                  }`}
+                >
+                  JUnit XML
+                </button>
+              </div>
+            </div>
+
+            <pre
+              data-testid="ci-report-preview"
+              className="max-h-48 overflow-auto rounded-lg border border-glass-border bg-void-950 p-3 font-mono text-xs leading-relaxed text-ink-secondary"
+            >
+              <code>
+                {activeReportTab === "sarif"
+                  ? evalResult.sarifPreview
+                  : evalResult.junitSummary}
+              </code>
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <div
+        aria-live="polite"
+        data-testid="ci-budget-sarif-verdict"
+        className={`mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs ${
+          evalResult.passed
+            ? "border-emerald-glow/50 bg-emerald-glow/10 text-ink-primary"
+            : "border-amber-glow/50 bg-amber-glow/10 text-ink-primary"
+        }`}
+      >
+        <span className="inline-flex items-center gap-2 font-mono font-bold">
+          {evalResult.passed ? (
+            <ShieldCheck
+              className="h-4 w-4 text-emerald-glow"
+              aria-hidden="true"
+            />
+          ) : (
+            <AlertTriangle
+              className="h-4 w-4 text-amber-glow"
+              aria-hidden="true"
+            />
+          )}
+          {evalResult.passed
+            ? "PR GATE ARMED · SANDBOXED, BUDGET-CAPPED & RUNAWAY-PROOF"
+            : !evalResult.safetyCompliant
+              ? "UNSAFE CI CONFIG — Enable --sandbox and keep --dangerously-skip-permissions OFF"
+              : !evalResult.withinTargetCaps
+                ? `Tighten caps to <= ${lab.targetMaxTurns} turns and <= $${lab.targetMaxBudgetUsd.toFixed(2)} USD to catch runaway PR spikes`
+                : !evalResult.healthyScenarioPasses
+                  ? "Caps are too tight for healthy PR reviews — allow enough turns/time/budget for clean SHIP runs"
+                  : "Tune circuit breakers so runaway spikes halt automatically"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function InteractiveMicroLab({
   lab,
   learningDepthMode,
@@ -1014,6 +1390,14 @@ export function InteractiveMicroLab({
       )}
       {lab.kind === "website-factory-lab" && (
         <WebsiteFactoryLabView
+          lab={lab}
+          learningDepthMode={learningDepthMode}
+          isCompleted={isCompleted}
+          onMarkComplete={onMarkComplete}
+        />
+      )}
+      {lab.kind === "ci-budget-sarif" && (
+        <CiBudgetSarifLabView
           lab={lab}
           learningDepthMode={learningDepthMode}
           isCompleted={isCompleted}

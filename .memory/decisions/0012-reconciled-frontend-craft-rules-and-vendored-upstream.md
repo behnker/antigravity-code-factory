@@ -1,6 +1,6 @@
 # ADR-0012: Reconciled Frontend Craft Rules with a Vendored, Pinned Upstream Reference
 
-**Status:** Proposed (pending Stage 2 sign-off of `plans/frontend-craft-spec.md`)
+**Status:** Accepted (2026-12-06; spec locked, execution gated on v3.3.0 + v3.4.0 merging)
 **Date:** 2026-12-06
 **Deciders:** Ralph B (human, outer loop), `cf-architect`
 
@@ -18,11 +18,11 @@
 ## Decision
 Option 4.
 - `vibe-design-and-ux-rules.md` stays **normative** and is rewritten to adopt upstream's six resolutions, with four documented deviations (GEO FAQ, glass only over media with composite contrast, em-dash as a warning, status chips in data tables).
-- The upstream file is vendored byte-identical at `skills/cf-design-tokens/references/upstream/gemini-frontend-design.md` with a `vendored-from:` header, pinned in `skills-lock.json` (v3.2.0 mechanism), at commit `6a5e364114af46a31afd64f833a41e3d83271da6`, body sha256 `ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23`. It lives under `references/`, so it can never trigger as a skill.
+- The upstream file is vendored byte-identical at `skills/cf-design-tokens/references/upstream/gemini-frontend-design.md` with a `vendored-from:` header, pinned in `skills-lock.json` (v3.3.0 `design-md` mechanism), at commit `6a5e364114af46a31afd64f833a41e3d83271da6`, body sha256 `ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23`. It lives under `references/`, so it can never trigger as a skill.
 - We own enforcement: typography tokens, `cf.placeholder` primitives, `generate-tokens --strict` craft checks, and `audit-frontend-craft.mjs`. Judgment items go to a rendered critique rubric run by the `browser` subagent.
 - Upstream changes are picked up by a human-reviewed diff against the pinned SHA, never applied automatically.
 
 ## Consequences
 - **Positive:** a single source of truth; vendor-tuned craft depth for free; machine oracles for the checkable half of the rules; clear attribution; zero new dependencies.
-- **Negative:** the template's primary color changes (a one-line test update); v3.2.0's byte-identical template guard needs a regenerated golden; the upstream numbers are Gemini-4-specific, so we run our own blind A/B (spec S12) before claiming improvement.
+- **Negative:** the template's primary color changes (a one-line test update); the v3.3.0 `design-md` byte-identical template guard needs a regenerated golden; the upstream numbers are Gemini-4-specific, so we run our own blind A/B (spec S12) before claiming improvement.
 - **Neutral:** existing sites (Academy, GT-Alpaca, herd_and_co) are untouched until they opt in.

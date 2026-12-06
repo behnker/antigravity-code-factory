@@ -1,11 +1,11 @@
 # Feature Spec: `cf-visual-assets` — Image Briefs, Provenance Gate & Academy Course 11 (`code-factory` v3.4.0)
 
-**Status:** Draft — Awaiting Stage 2 Senior Engineer Sign-Off (§9). **Blocked on:** `plans/design-md-integration-spec.md` (`v3.3.0` / Course 10) shipping first. *(Roadmap updated 2026-12-06: Phase 3 ships first as `v3.2.0` / Course 09; this spec shifts to `v3.4.0` / Course 11 `creative-direction` / ADR-0011.)*
+**Status:** Locked (Approved 2026-12-06 by Ralph). **Implementation blocked on:** `plans/design-md-integration-spec.md` (`v3.3.0` / Course 10 `design-contracts`) shipping first. *(Renumbered 2026-12-06 to the current roadmap: Phase 3 = `v3.2.0` / Course 09; DESIGN.md = `v3.3.0` / Course 10; **this spec = `v3.4.0` / Course 11**; Frontend Craft = `v3.5.0` / Course 12. Only numbering changed; scope and contracts are unchanged since the lock.)*
 **Date:** 2026-12-06
 **Research Input:** [`nano-banana-evaluation.md`](file:///Users/ralphb/.gemini/antigravity/brain/c46242a8-7306-4485-9358-967a6cfff318/nano-banana-evaluation.md) (Stage 1 evaluation of Google Cloud's *Ultimate Nano Banana prompting guide*, 2026-03-05) plus the Gemini API docs `gemini-api-guides/image-generation.md` (Nano Banana 2.1 aspect ratio / size table, read 2026-12-06)
 **Related ADR:** [`0011-visual-asset-briefs-and-provenance-gate.md`](file:///Users/ralphb/Projects_Personal/Project_Antigravity/.memory/decisions/0011-visual-asset-briefs-and-provenance-gate.md)
-**Baseline:** `code-factory` v3.2.0 (20 skills, Course 09 `design-contracts`)
-**Grill-Me Answers (2026-12-06):** A1 the skill never calls the model · A2 C2PA presence check only, fail closed for `origin: ai` · A3 five asset tags always need human sign-off · A4 hard limits are errors, style rules are warnings (`--strict` promotes them) · A5 v3.3.0; Phase 3 moves to v3.4.0; Course 10 ships real committed Nano Banana images
+**Baseline:** `code-factory` v3.3.0 (20 skills, 11 courses `00–10`, incl. Course 10 `design-contracts`)
+**Grill-Me Answers (2026-12-06):** A1 the skill never calls the model · A2 C2PA presence check only, fail closed for `origin: ai` · A3 five asset tags always need human sign-off · A4 hard limits are errors, style rules are warnings (`--strict` promotes them) · A5 real committed Nano Banana images in the dedicated course (the release number originally chosen in A5 was superseded by the renumbered roadmap: v3.4.0 / Course 11)
 
 ---
 
@@ -22,17 +22,17 @@
 - **G1 Brief contract:** a versioned `ImageBrief` JSON contract. It's a discriminated union over the guide's 5 operations: `generate | reference-composite | edit | grounded | typographic`.
 - **G2 Linter:** `lint-image-brief.mjs`. Hard limits are errors; style rules are warnings, promoted to errors with `--strict`.
 - **G3 Prompt composer:** `brief-to-prompt.mjs`. Deterministic: builds the prompt text and a ready `gemini-api image` argv, and **never runs it** (A1).
-- **G4 Token style bridge:** `style-from-tokens.mjs`. Turns `design/tokens.json` (and therefore DESIGN.md, via the v3.2.0 bridge) into a reusable `[Style]` block.
+- **G4 Token style bridge:** `style-from-tokens.mjs`. Turns `design/tokens.json` (and therefore DESIGN.md, via the v3.3.0 bridge) into a reusable `[Style]` block.
 - **G5 Asset ledger:** `record-asset.mjs`. Records a generated or sourced file into `design/assets/assets.manifest.json` with its sha256, brief hash, model, response id, dimensions and C2PA status.
 - **G6 Asset gate:** `audit-visual-assets.mjs`. Checks provenance, C2PA, sign-off, exact dimensions, alt text, size budgets and licences. Plugged into `cf-qa-gate`, `cf-qa-review` and `cf-website-factory`.
 - **G7 Sign-off can't be faked:** `record-asset.mjs approve` is classified `force_ask` in `hooks/hitl-gate.py`, so an agent can't approve its own work.
-- **G8 Academy Course 10 `creative-direction`:** 7 steps, 6 prompt cards, a new `image-brief-lab` micro-lab, a 24 s explainer MP4, and 3 committed real Nano Banana before/after pairs that pass the gate as dogfood.
-- **G9:** Skill count becomes **21**. Traceability goes 21/21. `plugin.json` → `3.3.0`.
+- **G8 Academy Course 11 `creative-direction`:** 7 steps, 6 prompt cards, a new `image-brief-lab` micro-lab, a 24 s explainer MP4, and 3 committed real Nano Banana before/after pairs that pass the gate as dogfood.
+- **G9:** Skill count becomes **21**. Traceability goes 21/21. `plugin.json` → `3.4.0`.
 
 ### 1.3 Explicit Non-Goals
 - **No model calls from the plugin.** No API keys, no network access, no `fetch`. Generation goes through the installed **Gemini API plugin** (`gemini-api image`) or the built-in `image-generator` subagent.
 - No SynthID detection. It's a pixel-level watermark that can't be checked locally. No C2PA signature or cryptographic validation (needs a dependency; deferred).
-- No video or music pipeline (Nano Banana keyframes → Omni/Veo → Lyria). Backlog for v3.4.0+.
+- No video or music pipeline (Nano Banana keyframes → Omni/Veo → Lyria). Backlog for v3.6.0+.
 - No new npm or PyPI dependencies, in the plugin root or in `academy/` (`package.json` and lock files unchanged).
 - No runtime API calls, secrets, auth or server state in `academy/`. Labs grade text structure deterministically.
 - No real people, likenesses, logos or trademarks in the dogfood images.
@@ -51,9 +51,9 @@
 | S8 | `python3 workflows/validate_workflows.py --json` | 2/2 valid, including the new optional `visual_assets_manifest` arg |
 | S9 | `cd academy && pnpm run sync:resources && bash ../skills/cf-next-verify/scripts/verify-stack.sh . --coverage` | Green; `micro-lab-engine.ts` ≥ 95%; 21/21 skill traceability |
 | S10 | `node skills/cf-visual-assets/scripts/audit-visual-assets.mjs --root academy --json` | exit `0` on the 6 committed dogfood images (3 pairs), every one with `c2pa.present: true` (or covered by the R1 fallback, §6.3) |
-| S11 | `cd academy && pnpm run verify:map` | 11/11 courses at 375/768/1440; Course 10 renders `[data-testid="image-brief-lab"]` |
+| S11 | `cd academy && pnpm run verify:map` | 12/12 courses at 375/768/1440; Course 11 renders `[data-testid="image-brief-lab"]` |
 | S12 | `wc -c rules/AGENTS.md` | ≤ 10,240 B |
-| S13 | `python3 hooks/verify_skills_lock.py --json` (from v3.2.0) | exit `0` after the lock is regenerated with `cf-visual-assets` |
+| S13 | `python3 hooks/verify_skills_lock.py --json` (from v3.3.0) | exit `0` after the lock is regenerated with `cf-visual-assets` |
 
 ---
 
@@ -62,7 +62,7 @@
 ### 2.1 Component Diagram
 ```mermaid
 flowchart LR
-  TJ["design/tokens.json (v3.2.0 bridge output)"] --> SFT["style-from-tokens.mjs"]
+  TJ["design/tokens.json (v3.3.0 bridge output)"] --> SFT["style-from-tokens.mjs"]
   BR["design/assets/briefs/*.brief.json"] --> LINT["lint-image-brief.mjs"]
   CAP["resources/model-capabilities.json (dated, pinned)"] --> LINT
   BR --> B2P["brief-to-prompt.mjs"]
@@ -301,10 +301,10 @@ Output: `{ verdict: "PASS" | "FAIL", counts: { assets, errors, warnings }, findi
 
 ---
 
-## 5. UI/UX & Accessibility — Academy Course 10 `creative-direction`
+## 5. UI/UX & Accessibility — Academy Course 11 `creative-direction`
 
 ### 5.1 Course Bundle `academy/content/courses/creative-direction/course.json`
-- `number: 10`, `level: "all-levels"`, `estimatedMinutes: 75`, `threeScenePreset: "harness-constellation"`, `accentTone: "violet"`, tags `["nano-banana","image-generation","provenance","cf-visual-assets"]`.
+- `number: 11`, `level: "all-levels"`, `estimatedMinutes: 75`, `threeScenePreset: "harness-constellation"`, `accentTone: "violet"`, tags `["nano-banana","image-generation","provenance","cf-visual-assets"]`.
 - `illustration`: a dogfood hero image (pair 1, "after") with alt text.
 - `video`: `provider: "mp4"`, `/media/creative-direction-explainer.mp4` (24 s, 720p, H.264 `+faststart`, poster, 4 chapters), rendered through the existing `product-video-studio` Remotion pipeline (ADR-0009 pattern).
 - **Steps (7):**
@@ -362,12 +362,12 @@ export const ImageBriefLabSchema = z.object({
   - **Rewrite:** a `<textarea>` with `<label>`; findings in an `aria-live="polite"` list, each with its code and a fix hint
   - **Sign-off:** a radio group per case
   - Score summary; completion persists to `completedLabIds` (existing store).
-- **States:** content is static and Zod-validated at build time. Invalid lab JSON fails `sync:resources`. If `microLab` is missing, the existing "lab unavailable" empty state shows. No runtime fetch, so there's no loading or error-retry state (same rule as Course 09).
+- **States:** content is static and Zod-validated at build time. Invalid lab JSON fails `sync:resources`. If `microLab` is missing, the existing "lab unavailable" empty state shows. No runtime fetch, so there's no loading or error-retry state (same rule as Course 10 `design-contracts`).
 - **Tokens and accessibility:** only existing theme classes, no new colours. Visible `:focus-visible` rings. Contrast ≥ 4.5:1 is inherited from tokens. Images keep `width`/`height` (no layout shift). `prefers-reduced-motion` is respected for tab transitions. Responsive: tabs stack vertically at 375 px; anatomy is a single column at 375, two columns at 768+.
 
 ### 5.3 `data-testid` Contract (added to `.memory/feature-map.md` §2 Curriculum Studio)
 `image-brief-lab`, `image-brief-lab-tab-{anatomy|rewrite|signoff}`, `image-brief-lab-fragment-<fragmentId>`, `image-brief-lab-rewrite-input`, `image-brief-lab-findings`, `image-brief-lab-signoff-<caseId>`, `image-brief-lab-score`, `course-before-after-<pairId>`.
-**Golden Happy Path addition:** open Course 10 → the video plays its poster → complete Anatomy (5/5) → paste the seed "A busy street with no cars, 4k" → see `NEGATIVE_FRAMING` + `QUALITY_TAG_ONLY` → rewrite until zero findings → finish Sign-off → the lab shows as completed after reload.
+**Golden Happy Path addition:** open Course 11 → the video plays its poster → complete Anatomy (5/5) → paste the seed "A busy street with no cars, 4k" → see `NEGATIVE_FRAMING` + `QUALITY_TAG_ONLY` → rewrite until zero findings → finish Sign-off → the lab shows as completed after reload.
 
 `FourDomainShowcase.tsx` label → `21/21 Skills Mapped`.
 
@@ -406,7 +406,7 @@ export const ImageBriefLabSchema = z.object({
 | R1 | Gemini API output bytes may **not** carry an embedded C2PA manifest (SynthID is pixel-level only) | **Task 0 probe:** generate one JPEG and one PNG per pinned model through `gemini-api image` (human-approved spend) and run `readImageInfo`. Set `c2paEmbedded` to `true`/`false` per model, with `verifiedAt`. If `false`: the gate still fails whenever `atIngest === true` and the marker later disappears (catches stripping), and ADR-0011 records the gap. `"unverified"` never ships. |
 | R2 | Model ids or limits change (the guide lists Nano Banana 2 = `gemini-3.1-flash-image`; the docs now show 2.1) | Dated `model-capabilities.json`; `UNKNOWN_MODEL` is a hard error; a quarterly `/schedule` hygiene loop (read-only) can diff it against the docs |
 | R3 | Optimizers strip metadata on derivatives | `derivedFrom` entries are checked for C2PA like originals. SKILL.md documents that derivatives must keep metadata, or ship the original. |
-| R4 | Overlap with v3.2.0 files (`cf-qa-gate`, `skills-lock.json`, `AGENTS.md`) | Hard sequencing: this spec starts only after v3.2.0 is merged; Task 0 rebases on it |
+| R4 | Overlap with v3.3.0 files (`cf-qa-gate`, `skills-lock.json`, `AGENTS.md`) | Hard sequencing: this spec starts only after v3.3.0 is merged; Task 0 rebases on it |
 
 ---
 
@@ -418,7 +418,7 @@ export const ImageBriefLabSchema = z.object({
 | `hitl-gate.py` rule + manifest write guard | **Human-Lit** | Security hook (sign-off integrity) | S7 + `cf-reviewer` |
 | `cf-qa-gate` workflow arg | Lights-Out | Schema-validated | S8 |
 | Task 0 capability pinning + C2PA probe | **Human-Lit** | API spend; sets security policy | Docs citation + probe log in ADR-0011 |
-| Course 10 JSON, engine, component, tests | Lights-Out | Zod + Vitest + verify:map | S9, S11 |
+| Course 11 JSON, engine, component, tests | Lights-Out | Zod + Vitest + verify:map | S9, S11 |
 | Dogfood image generation + explainer render | **Human-Lit** | API spend; content judgement; `hero` tag → approval | S10 |
 | `AGENTS.md` line, `plugin.json`, skills lock | **Human-Lit** | Core contract | S12, S13 |
 
@@ -455,10 +455,10 @@ Then an independent `cf-reviewer` dual-axis eval (`cf-eval`), written to `.memor
 | **P3 — Coordinator + `cf-reviewer` (Human-Lit)** | `hooks/hitl-gate.py`; `hooks/test_hitl_visual_assets_approve.py`; `workflows/cf-qa-gate/*`; `workflows/validate_workflows.py` | All skills/, `academy/**` |
 | **P4 — `cf-frontend` + `cf-tester` (Academy)** | `academy/content/courses/creative-direction/course.json`; `academy/src/lib/micro-lab-engine.ts`; `academy/src/components/InteractiveMicroLab.tsx`; `academy/src/components/FourDomainShowcase.tsx` (label only); `academy/tests/creative-direction.test.tsx`; `academy/tests/schemas-and-prompts.test.ts` (traceability minimum → 21, title strings) | `schemas.ts`, data copies, generated manifests, `public/media/**`, all plugin files |
 | **P5 — Coordinator (Human-Lit dogfood)** | `academy/public/media/creative-direction/*` (6 images); `academy/design/assets/{briefs,prompts}/**`; `academy/design/assets/assets.manifest.json` (written only through `record-asset.mjs`; `approve` with human confirm); `academy/public/media/creative-direction-explainer.mp4` + poster (rendered in `product-video-studio`) | Code files |
-| **Coordinator Synthesis** | `skills/cf-website-factory/SKILL.md` (insert "Asset Brief" stage after tokens); `skills/cf-qa-review/SKILL.md` (asset gate line); `rules/AGENTS.md` (≤ 200 B under §5: "AI-generated images need a brief + `assets.manifest.json` entry and must pass `audit-visual-assets` before shipping."); `plugin.json` (3.3.0, description, 21 skills); `README.md`; `skills-lock.json` (regenerate); `.memory/{architecture,feature-map,tasks}.md`; runs `pnpm run sync:resources` | — |
+| **Coordinator Synthesis** | `skills/cf-website-factory/SKILL.md` (insert "Asset Brief" stage after tokens); `skills/cf-qa-review/SKILL.md` (asset gate line); `rules/AGENTS.md` (≤ 200 B under §5: "AI-generated images need a brief + `assets.manifest.json` entry and must pass `audit-visual-assets` before shipping."); `plugin.json` (3.4.0, description, 21 skills); `README.md`; `skills-lock.json` (regenerate); `.memory/{architecture,feature-map,tasks}.md`; runs `pnpm run sync:resources` | — |
 
 ### Rollback
-- Everything is additive. Revert the v3.3.0 merge commit. Projects without `assets.manifest.json` or images in the scan dirs get `NO_ASSETS` → PASS, so adopting projects aren't affected if the gate is removed.
+- Everything is additive. Revert the v3.4.0 merge commit. Projects without `assets.manifest.json` or images in the scan dirs get `NO_ASSETS` → PASS, so adopting projects aren't affected if the gate is removed.
 - The `hitl-gate.py` rule can be turned off on its own with the existing `CF_*` kill switch pattern (`CF_DISABLE_VISUAL_ASSET_GATE=1`, documented, defaults to off).
 
 ---
@@ -466,17 +466,17 @@ Then an independent `cf-reviewer` dual-axis eval (`cf-eval`), written to `.memor
 ## 9. Stage 2 Senior Engineer Sign-Off
 **Decisions recorded:**
 - **D1** New 21st skill `cf-visual-assets` (user, 2026-12-06), not an extension of `cf-design-tokens`.
-- **D2** Starts after v3.2.0 ships (user). `style-from-tokens` relies on the v3.2.0 bridge output.
-- **D3** Dedicated Academy Course 10 (user). One `microLab` slot per course, so the three drills are rounds of a single `image-brief-lab`.
+- **D2** Starts after v3.3.0 ships (user). `style-from-tokens` relies on the v3.3.0 bridge output.
+- **D3** Dedicated Academy Course 11 (user). One `microLab` slot per course, so the three drills are rounds of a single `image-brief-lab`.
 - **D4** The plugin never calls the model (A1); generation goes through the Gemini API plugin.
 - **D5** C2PA presence check only, fail closed, with the R1 probe fallback (A2).
 - **D6** Five human-review tags; approval is `force_ask` and tied to the file's hash (A3).
 - **D7** Errors vs warnings, `--strict`, and the dated capabilities file (A4).
-- **D8** Release v3.3.0; Phase 3 → v3.4.0; real dogfood images in Course 10 (A5).
+- **D8** Release v3.4.0 (renumbered 2026-12-06: Phase 3 = v3.2.0, DESIGN.md = v3.3.0); real dogfood images in Course 11 (A5).
 
 **Checklist:**
-- [ ] Spec is self-contained with zero implicit assumptions.
-- [ ] Contracts include validation rules, bounds and explicit error codes (§3).
-- [ ] Task 0 + P1–P5 are disjoint, with no concurrent file overlap (§8).
-- [ ] Human-Lit tasks are flagged and gated (§7).
-- [ ] Senior engineer approval to lock: ____________________
+- [x] Spec is self-contained with zero implicit assumptions.
+- [x] Contracts include validation rules, bounds and explicit error codes (§3).
+- [x] Task 0 + P1–P5 are disjoint, with no concurrent file overlap (§8).
+- [x] Human-Lit tasks are flagged and gated (§7).
+- [x] Senior engineer approval to lock: **Ralph — 2026-12-06 (locked)**

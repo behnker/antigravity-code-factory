@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Enterprise Code Factory — Mission Control</title>
+    <style>/* __INLINE_CSS__ */</style>
+  </head>
+  <body>
+    <div id="app-root" class="mc-shell">
+      <header class="mc-header">
+        <div class="mc-title-group">
+          <div class="mc-title-row">
+            <h1 class="mc-title">Code Factory Mission Control</h1>
+            <span id="mc-version-badge" class="mc-badge mc-badge--info">v3.2.0</span>
+            <span id="mc-surface-badge" class="mc-badge">Connecting…</span>
+          </div>
+          <p id="mc-workspace-path" class="mc-subtitle">Waiting for workspace context…</p>
+        </div>
+        <div class="mc-actions">
+          <button id="btn-refresh" type="button" class="mc-btn">Refresh</button>
+          <button id="btn-send-summary" type="button" class="mc-btn mc-btn--primary mc-hidden">
+            Send Summary to Chat
+          </button>
+          <button id="btn-attach-qa" type="button" class="mc-btn mc-hidden">
+            Attach QA Context
+          </button>
+        </div>
+      </header>
+
+      <div id="mc-notice" class="mc-notice mc-hidden" role="status" aria-live="polite">
+        <span id="mc-notice-text"></span>
+        <button id="btn-notice-dismiss" type="button" class="mc-btn">Dismiss</button>
+      </div>
+
+      <nav class="mc-tabs" role="tablist" aria-label="Mission Control sections">
+        <button id="tab-overview" type="button" class="mc-tab" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
+          SDLC Overview
+        </button>
+        <button id="tab-qa" type="button" class="mc-tab" role="tab" aria-selected="false" aria-controls="panel-qa" data-tab="qa">
+          QA &amp; Feature Map
+        </button>
+        <button id="tab-checkpoints" type="button" class="mc-tab" role="tab" aria-selected="false" aria-controls="panel-checkpoints" data-tab="checkpoints">
+          Git-Shadow Rewind
+        </button>
+        <button id="tab-telemetry" type="button" class="mc-tab" role="tab" aria-selected="false" aria-controls="panel-telemetry" data-tab="telemetry">
+          Sidecar &amp; Auto-Memory
+        </button>
+      </nav>
+
+      <main id="mc-main">
+        <section id="panel-overview" class="mc-panel-stack" role="tabpanel" aria-labelledby="tab-overview"></section>
+        <section id="panel-qa" class="mc-panel-stack mc-hidden" role="tabpanel" aria-labelledby="tab-qa"></section>
+        <section id="panel-checkpoints" class="mc-panel-stack mc-hidden" role="tabpanel" aria-labelledby="tab-checkpoints"></section>
+        <section id="panel-telemetry" class="mc-panel-stack mc-hidden" role="tabpanel" aria-labelledby="tab-telemetry"></section>
+      </main>
+    </div>
+    <script type="module">/* __INLINE_JS__ */</script>
+  </body>
+</html>

@@ -1,0 +1,537 @@
+{
+  "id": "mission-control-and-ci",
+  "slug": "mission-control-and-ci",
+  "number": 9,
+  "title": "Mission Control MCP App, Companion LSP & Budget-Capped Headless CI",
+  "eli5Title": "Command Center Dashboards, Smart Code Maps & Budget-Safe PR Robots",
+  "subtitle": "Master Code Factory v3.2.0 Phase 3: ship an isolated default-src 'none' Mission Control MCP App with two-phase cf-rewind, opt-in semantic LSP/AST intelligence via code-factory-lsp, and budget-capped agy -p headless CI emitting SARIF 2.1.0 and JUnit XML.",
+  "eli5Tagline": "Open a live cockpit right inside Antigravity to inspect memory and safely rewind mistakes, plug in a compiler-powered code map when you need it, and put strict turn, time, and dollar speed limits on automated PR reviews.",
+  "illustration": {
+    "src": "/media/illustrations/mission-control-and-ci-studio.jpg",
+    "alt": "Editorial architectural cutaway of the Code Factory v3.2.0 Mission Control studio showing a glass MCP App control deck, semantic LSP symbol bridges, and a budget-capped headless CI pipeline emitting SARIF and JUnit reports.",
+    "caption": "Inside Code Factory v3.2.0 Phase 3: an isolated Mission Control MCP App, opt-in semantic LSP/AST intelligence, and a budget-capped headless CI PR gate.",
+    "visualAnalogy": "An Air-Traffic Control Tower with Safe Undo Switches, X-Ray Code Blueprints & Hard Fuel Gauges"
+  },
+  "level": "all-levels",
+  "estimatedMinutes": 55,
+  "threeScenePreset": "hook-pipeline",
+  "accentTone": "cyan",
+  "tags": [
+    "mission-control",
+    "mcp-app",
+    "code-factory-lsp",
+    "cf-code-intel",
+    "ast-grep",
+    "cf-ci-runner",
+    "sarif",
+    "junit",
+    "headless-ci",
+    "v3.2.0"
+  ],
+  "video": {
+    "title": "Code Factory v3.2.0 Phase 3: Mission Control MCP App, Companion LSP & Budget-Capped CI",
+    "durationLabel": "00:24",
+    "provider": "mp4",
+    "embedUrl": "/media/mission-control-and-ci-explainer.mp4",
+    "posterSrc": "/media/illustrations/mission-control-and-ci-studio.jpg",
+    "posterLabel": "Code Factory v3.2.0 Phase 3 Studio Walkthrough (24s 720p H.264)",
+    "chapters": [
+      {
+        "id": "mc-ch1-mcp-app-csp",
+        "title": "Mission Control MCP App & Strict CSP Sandbox",
+        "timestampSeconds": 0,
+        "summary": "Launching ui://mission-control/app.html from root mcp_config.json with zero user variables and default-src 'none' single-file isolation."
+      },
+      {
+        "id": "mc-ch2-memory-rewind",
+        "title": "Live .memory/ & Two-Phase Confirmed cf-rewind",
+        "timestampSeconds": 4,
+        "summary": "Previewing diffs via visibility: ['app'] tools and requiring a single-use 120s confirmationToken before applying any Git-Shadow restore."
+      },
+      {
+        "id": "mc-ch3-sidecar-telemetry",
+        "title": "0600 Sidecar Telemetry & Auto-Memory Budget",
+        "timestampSeconds": 8,
+        "summary": "Monitoring rotated redacted audit feeds and the <= 200-line / <= 3 KB .memory/auto-memory.md meter directly inside Mission Control."
+      },
+      {
+        "id": "mc-ch4-companion-lsp",
+        "title": "Opt-In Companion Plugin: code-factory-lsp",
+        "timestampSeconds": 12,
+        "summary": "Wiring mcp-language-server (vtsls, pyright, gopls) and ast-grep with scoped variables plus the read-only check-lsp-prereqs.sh doctor."
+      },
+      {
+        "id": "mc-ch5-ci-circuit-breakers",
+        "title": "Budget-Capped agy -p Headless CI Circuit Breakers",
+        "timestampSeconds": 16,
+        "summary": "Wrapping agy -p --output-format stream-json --sandbox with deterministic --max-turns, --max-seconds, and --max-budget-usd kill switches."
+      },
+      {
+        "id": "mc-ch6-sarif-junit-gate",
+        "title": "SARIF 2.1.0, JUnit XML & Read-Only GitHub PR Gate",
+        "timestampSeconds": 20,
+        "summary": "Validating strict SHIP/BLOCK JSON verdicts, redacting secrets, and uploading SARIF 2.1.0 + JUnit XML with contents: read permissions."
+      }
+    ],
+    "transcriptSummary": "Welcome to Code Factory v3.2.0 Phase 3. First, root mcp_config.json launches the Mission Control MCP App with zero setup variables and serves a single-file default-src 'none' HTML bundle across both aux_pane and global views. Second, app-only visibility tools inspect .memory/ files and enforce two-phase dry-run plus single-use token confirmation before running cf-rewind restore. Third, the telemetry pane streams redacted audit entries and tracks the bounded auto-memory budget from the 0600 Unix-socket sidecar. Fourth, the opt-in code-factory-lsp companion plugin adds compiler-backed LSP symbols and ast-grep structural search without bloating base code-factory. Fifth, pure-stdlib scripts/cf-ci-runner.py wraps sandboxed agy -p stream-json runs with hard turn, wall-clock, and USD circuit breakers. Finally, strict SHIP or BLOCK verdicts export redacted SARIF 2.1.0 and JUnit XML reports inside a least-privilege GitHub Pull Request gate."
+  },
+  "microLab": {
+    "id": "lab-ci-budget-sarif",
+    "kind": "ci-budget-sarif",
+    "title": "Headless CI Circuit Breaker & SARIF 2.1.0 Simulator",
+    "eli5Title": "Test the Budget Speed-Limiters on an Automated PR Robot",
+    "subtitle": "Replay real agy -p stream-json traces, enforce --sandbox with --dangerously-skip-permissions OFF, and tune --max-turns and --max-budget-usd so healthy PRs SHIP while runaway token spikes trip cleanly with SARIF 2.1.0 and JUnit XML.",
+    "eli5Subtitle": "Pick a simulated pull-request run, keep the safety sandbox switched on, and set turn and dollar caps tight enough to stop runaway bills without blocking normal healthy pull requests.",
+    "badgeLabel": "Phase 3 · CI Budget & SARIF Lab",
+    "estimatedMinutes": 5,
+    "defaultScenarioId": "healthy-pr-ship",
+    "defaultMaxTurns": 20,
+    "defaultMaxSeconds": 450,
+    "defaultMaxBudgetUsd": 4,
+    "targetMaxTurns": 12,
+    "targetMaxBudgetUsd": 1.5,
+    "scenarios": [
+      {
+        "id": "healthy-pr-ship",
+        "label": "Healthy PR Review (Flash · 7 turns · SHIP)",
+        "eli5Label": "Normal Clean Pull Request (Fast & Cheap)",
+        "model": "gemini-2.5-flash",
+        "simulatedTurns": 7,
+        "simulatedSeconds": 95,
+        "inputTokens": 420000,
+        "cacheReadTokens": 280000,
+        "outputTokens": 18000,
+        "thinkingTokens": 12000,
+        "expectedVerdict": "SHIP",
+        "sampleDefectRuleId": "CF-QA-000",
+        "sampleDefectFile": "src/lib/checkout.ts",
+        "sampleDefectLine": 18,
+        "explanation": "Clean PR passes schema validation, tests, and invariants within 7 turns and ~$0.05 USD."
+      },
+      {
+        "id": "security-defect-block",
+        "label": "Secret Leak Caught (Flash · 9 turns · BLOCK)",
+        "eli5Label": "Pull Request With a Security Bug (Caught & Blocked)",
+        "model": "gemini-2.5-flash",
+        "simulatedTurns": 9,
+        "simulatedSeconds": 145,
+        "inputTokens": 640000,
+        "cacheReadTokens": 320000,
+        "outputTokens": 32000,
+        "thinkingTokens": 24000,
+        "expectedVerdict": "BLOCK",
+        "sampleDefectRuleId": "CF-SEC-001",
+        "sampleDefectFile": "src/app/api/orders/route.ts",
+        "sampleDefectLine": 42,
+        "explanation": "Unvalidated request payload and client-exposed secret flagged cleanly as BLOCK with SARIF location."
+      },
+      {
+        "id": "runaway-budget-spike",
+        "label": "Runaway Retry Loop (Pro · 18 turns · $3.01 Spike)",
+        "eli5Label": "Stuck Robot Burning Too Many Turns & Dollars",
+        "model": "gemini-2.5-pro",
+        "simulatedTurns": 18,
+        "simulatedSeconds": 360,
+        "inputTokens": 960000,
+        "cacheReadTokens": 200000,
+        "outputTokens": 110000,
+        "thinkingTokens": 90000,
+        "expectedVerdict": "BLOCK",
+        "sampleDefectRuleId": "CF-CI-BUDGET",
+        "sampleDefectFile": "scripts/cf-ci-runner.py",
+        "sampleDefectLine": 188,
+        "explanation": "Runaway pro-model retry loop exceeds <= 12 turns and <= $1.50 USD caps and must be halted by circuit breakers."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "mc-step-1-mcp-app-architecture",
+      "order": 1,
+      "title": "Mission Control MCP App, Entrypoints & Zero-Network CSP",
+      "stageTag": "Pillar 1 · MCP App",
+      "summary": "Root `mcp_config.json` launches `mcp-apps/mission-control/dist/server.mjs` via `${PLUGIN_ROOT}` with zero user variables so base `code-factory` activates immediately. `open_mission_control` declares both `aux_pane` and `global` entrypoints, caps trajectory results at `<= 64 KiB`, and serves `ui://mission-control/app.html` (`text/html;profile=mcp-app`) under strict `default-src 'none'` CSP with zero external scripts or network calls.",
+      "eli5": {
+        "plainTitle": "Open a Built-In Control Deck Without Any Setup Prompts",
+        "oneLineHook": "Plug a sealed, offline-safe Mission Control dashboard straight into Antigravity's side pane and global view.",
+        "everydayAnalogy": "A sealed glass cockpit instrument panel bolted into the dashboard—no loose wires, no internet downloads, and instant power-on.",
+        "simpleExplanation": "Before v3.2.0, checking project memory, undo snapshots, or hook logs meant running terminal commands by hand. Now, Mission Control opens right inside Antigravity as a native MCP App panel. Because its entire screen is bundled into one self-contained HTML file with zero external scripts and zero setup variables, it starts instantly, adapts to light or dark themes, and safely hides chat-only buttons when opened in global mode.",
+        "whyItMatters": "An MCP App that asks for setup variables disables the whole plugin on install, and external CDN scripts are blocked by Antigravity's strict iframe sandbox. Shipping a single-file zero-network bundle guarantees reliable activation everywhere.",
+        "roleInProtocol": "Pillar 1 wires root `mcp_config.json` to `mcp-apps/mission-control/dist/{server.mjs,app.html}`, keeping `open_mission_control({})` compact (`<= 64 KiB`) while routing heavy reads through `visibility: [\"app\"]` tools.",
+        "howToUseGoingForward": "Open Mission Control from the Antigravity side pane or global menu whenever starting a session, reviewing QA status, or inspecting workspace memory before handing work off.",
+        "whenToUse": "Use Mission Control across every Code Factory workspace to inspect `.memory/`, checkpoints, and sidecar telemetry visually without cluttering the conversation trajectory.",
+        "realWorldExample": "Calling `open_mission_control({})` returns a `<= 64 KiB` summary of `pluginVersion: \"3.2.0\"`, task completion counts, sidecar health, and top 10 checkpoint headers—leaving full diffs and docs to app-only tools.",
+        "audioScript": "Imagine flying an airplane where you had to type commands into a black terminal window just to check your fuel gauge. Pillar one of Code Factory version three point two replaces that guesswork with Mission Control, a native Antigravity MCP App. Root mcp config launches the server automatically using plugin root with zero required setup variables, so your plugin never stalls in a disabled state. The entire user interface lives inside one self-contained HTML file under a strict default-src none content security policy—meaning zero external scripts, zero hidden network calls, and automatic theme syncing in both the side pane and global views.",
+        "estimatedMinutes": 9,
+        "diagramCaption": "How root mcp_config.json launches the Mission Control MCP server and serves the sealed single-file ui:// bundle to Antigravity."
+      },
+      "keyTakeaways": [
+        "Zero-Variable Root Activation: `mcp_config.json` uses `${PLUGIN_ROOT}` only (`cwd: \"${PLUGIN_ROOT}\"`) and omits `variables` and redundant `env` entries so base `code-factory` never enters a disabled state.",
+        "Dual Surface Entrypoints & Capability Gating: `open_mission_control` declares `aux_pane` and `global` entrypoints under `com.google.antigravity/ui` with all inputs optional (`{}`), while the UI checks `app.getHostCapabilities()` so `global` view hides chat-only actions gracefully.",
+        "Strict Single-File CSP (`default-src 'none'`): `ui://mission-control/app.html` (`MIME: text/html;profile=mcp-app`) inlines all JS/CSS (`< 500 KiB` target, `< 10 MiB` hard cap) with empty `_meta.ui.csp` domain arrays and `<= 4` concurrent `callServerTool` calls.",
+        "1 MiB Trajectory Protection: `open_mission_control` stays `<= 64 KiB` while heavy `.memory/*.md` documents, `git diff` slices, and audit logs load strictly via `_meta.ui.visibility: [\"app\"]` tools."
+      ],
+      "actionChecklist": [
+        "Verify root `mcp_config.json` uses `${PLUGIN_ROOT}` and declares zero user `variables`.",
+        "Confirm `mcp-apps/mission-control/dist/app.html` contains zero external `https://` `<script>` or `<link>` tags.",
+        "Open Mission Control in both `aux_pane` and `global` surfaces and confirm theme tokens sync cleanly."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "mcp_config.json (Zero-Variable Root Entrypoint)",
+        "code": "{\n  \"mcpServers\": {\n    \"mission-control\": {\n      \"command\": \"node\",\n      \"args\": [\"${PLUGIN_ROOT}/mcp-apps/mission-control/dist/server.mjs\"],\n      \"cwd\": \"${PLUGIN_ROOT}\"\n    }\n  }\n}"
+      },
+      "mermaidDiagram": "flowchart LR\n    Host[\"Antigravity Host (aux_pane / global)\"] -->|\"open_mission_control({})\"| MCP[\"mission-control server.mjs\"]\n    MCP -->|\"<= 64 KiB Summary\"| Host\n    Host -->|\"resources/read ui://\"| UI[\"Single-File dist/app.html (default-src none)\"]\n    UI -->|\"visibility: app tools\"| MCP",
+      "repoArtifactPath": "mcp_config.json",
+      "promptId": "cf-prompt-mission-control"
+    },
+    {
+      "id": "mc-step-2-memory-and-two-phase-rewind",
+      "order": 2,
+      "title": "Live .memory/ Inspection & Two-Phase Confirmed cf-rewind",
+      "stageTag": "Pillar 1 · Rewind",
+      "summary": "App-only tools (`mc_workspace_overview`, `mc_read_memory_doc`, `mc_checkpoints_list`, `mc_checkpoint_diff`, `mc_checkpoint_restore`, `mc_open_workspace_file`) enforce canonical `realpathSync` workspace containment, block `.git/` and `.env*` secrets, redact every diff, and require an unexpired single-use `confirmationToken` (`120s` TTL) before invoking `rewind.py restore --apply` via `spawn(..., { shell: false })`.",
+      "eli5": {
+        "plainTitle": "Inspect Project Memory & Preview Every Undo Before Touching Disk",
+        "oneLineHook": "Read handovers and diff Git-Shadow checkpoints inside one panel—with a mandatory two-key safety lock before any restore runs.",
+        "everydayAnalogy": "Previewing a time-machine jump on a monitor and turning a one-time safety key before rewinding the room.",
+        "simpleExplanation": "Rolling back files should never feel scary or accidental. In Mission Control, clicking any Git-Shadow checkpoint first fetches a redacted diff and runs a dry-run preview showing exactly which tracked files will change and which new files stay completely untouched. That dry run hands the screen a single-use safety token that expires in two minutes. Only when you explicitly click Confirm Apply does the server accept that exact token and create a fresh pre-restore safety snapshot before restoring.",
+        "whyItMatters": "One-click restores or raw shell strings can destroy work or invite prompt-injection abuse. A server-enforced single-use token bound to the exact workspace and checkpoint SHA guarantees fail-closed recovery.",
+        "roleInProtocol": "Connects `mcp-apps/mission-control/src/{workspace-guard,memory-reader,checkpoint-bridge,server}.ts` to `skills/cf-rewind/scripts/rewind.py` using `shell: false`, strict SHA/ID regex validation, and allowlisted `.memory/*.md` reads.",
+        "howToUseGoingForward": "Whenever an agent edit drifts off spec, open Mission Control's Git-Shadow Rewind tab, inspect the diff, run dry-run preview, and confirm apply with the generated token.",
+        "whenToUse": "Use two-phase rewind whenever recovering from a broken refactor, comparing current edits against a pre-turn snapshot, or reviewing `.memory/tasks.md` and `qa-report.md`.",
+        "realWorldExample": "Calling `mc_checkpoint_restore({ id: \"cp-42\", apply: true })` without a matching unexpired `confirmationToken` fails closed immediately—zero files change until a dry run issues a token for `(workspaceRoot, cp-42)`.",
+        "audioScript": "Undoing a messy edit should never feel like gambling with your hard drive. Mission Control wraps Git-Shadow rewind in a strict two-phase safety lock. First, you browse your checkpoints and inspect a redacted diff that never leaks secrets or bloats the chat history. Second, requesting a restore always runs a dry-run preview first, listing every tracked file that would change while proving untracked files remain safe. Only that dry run mints a single-use confirmation token that expires in one hundred twenty seconds. Without that exact token, apply fails closed every single time.",
+        "estimatedMinutes": 9,
+        "diagramCaption": "Two-phase fail-closed rewind flow from dry-run preview and 120s single-use confirmationToken to safe restore."
+      },
+      "keyTakeaways": [
+        "Canonical Path Containment (`workspace-guard.ts`): Resolves `realpathSync`, rejects `..` traversal, symlinks, `.git/`, and `.env*` secrets on both `mc_read_memory_doc` (strict 6-file allowlist) and `mc_open_workspace_file`.",
+        "Zero Shell Injection: Invokes `python3` for `skills/cf-rewind/scripts/rewind.py` strictly with `spawn(..., { shell: false, timeout: 5000 })` and regex-validated checkpoint IDs/SHAs.",
+        "Two-Phase Fail-Closed `mc_checkpoint_restore`: Defaults to `apply: false` (`--dry-run`) and mints a single-use `120s` TTL `confirmationToken` bound to `(workspaceRoot, checkpointId/targetSha)`; `apply: true` refuses execution without a valid unused token.",
+        "Bounded Redacted Diffs: `mc_checkpoint_diff` strips ANSI escape codes, applies `SECRET_REDACTION_PATTERNS`, and caps output at `512 KiB` strictly below Antigravity's `1 MiB` result ceiling."
+      ],
+      "actionChecklist": [
+        "Inspect `.memory/handover.md`, `tasks.md`, and `qa-report.md` through Mission Control's overview and QA tabs.",
+        "Run a dry-run preview on a checkpoint before confirming `apply: true` with the single-use `confirmationToken`.",
+        "Verify `mc_read_memory_doc` blocks `.env` and `../` traversal paths in automated tests."
+      ],
+      "codeSnippet": {
+        "language": "typescript",
+        "filename": "Two-Phase Rewind Contract (visibility: [\"app\"])",
+        "code": "// Phase 1: Dry-run preview mints a single-use 120s confirmationToken\nconst dryRun = await app.callServerTool({\n  name: \"mc_checkpoint_restore\",\n  arguments: { id: \"cp-001\", apply: false },\n});\n\n// Phase 2: Explicit user confirmation consumes token & creates pre-restore safety snapshot\nconst applied = await app.callServerTool({\n  name: \"mc_checkpoint_restore\",\n  arguments: { id: \"cp-001\", apply: true, confirmationToken: dryRun.structuredContent.confirmationToken },\n});"
+      },
+      "mermaidDiagram": "sequenceDiagram\n    participant UI as Mission Control UI\n    participant MCP as server.mjs\n    participant Rewind as rewind.py (shell:false)\n    UI->>MCP: mc_checkpoint_restore(id, apply: false)\n    MCP->>Rewind: restore --dry-run --json\n    Rewind-->>MCP: wouldRestoreFiles + untouchedFiles\n    MCP-->>UI: single-use confirmationToken (120s TTL)\n    UI->>MCP: mc_checkpoint_restore(id, apply: true, token)\n    MCP->>Rewind: restore --apply --json\n    Rewind-->>UI: safetyCheckpointId + restoredFiles",
+      "repoArtifactPath": "mcp-apps/mission-control/src/server.ts",
+      "promptId": "cf-prompt-mission-control"
+    },
+    {
+      "id": "mc-step-3-sidecar-and-auto-memory",
+      "order": 3,
+      "title": "Sidecar Health, Redacted Audit Feed & Auto-Memory Budget",
+      "stageTag": "Pillar 1 · Telemetry",
+      "summary": "`sidecar-bridge.ts` (paired with `memory-reader.ts` and `workspace-guard.ts`) resolves `$PLUGIN_DATA` via the exact `hooks/hook_state.py` fallback chain (`PLUGIN_DATA` -> `ANTIGRAVITY_EXECUTABLE_DATA_DIR` -> `0700` temp state dir), streaming bounded (`<= 100`) redacted entries from `telemetry-audit.jsonl` alongside `.memory/auto-memory.md` line/byte meters (`<= 200` lines / `<= 3072` B) and eager `mc_sidecar_distill` note commits.",
+      "eli5": {
+        "plainTitle": "Watch Your Quiet Sidecar & Keep Auto-Memory Lean",
+        "oneLineHook": "See every verified command in a clean redacted audit feed and watch the auto-memory meter stay comfortably under its 3 KB cap.",
+        "everydayAnalogy": "A tidy flight recorder screen with a fuel gauge showing how full your pocket notebook is—and a button to jot down one verified lesson.",
+        "simpleExplanation": "Code Factory's background sidecar quietly records verification wins and hook events through a private local socket. Mission Control's telemetry tab brings that hidden machinery into plain sight: you can see whether the sidecar is online, browse up to one hundred scrubbed audit lines with every secret automatically masked, monitor how close auto-memory is to its two-hundred-line / three-kilobyte ceiling, and save a new verified lesson immediately because iframe sessions have no teardown callback.",
+        "whyItMatters": "Antigravity iframes do not preserve localStorage reliably and never send teardown events. Eagerly committing distilled notes through `mc_sidecar_distill` guarantees zero lost insights while enforcing strict redaction and size limits.",
+        "roleInProtocol": "Bridges `mcp-apps/mission-control/src/{sidecar-bridge,memory-reader}.ts` with `sidecars/telemetry-memory/sidecar.py` (`status` and `distill --json`) while sharing identical `0700`/no-symlink `$PLUGIN_DATA` security checks.",
+        "howToUseGoingForward": "Check the Sidecar & Auto-Memory tab after major verification runs to confirm hooks fired cleanly, audit logs stay secret-free, and auto-memory stays concise.",
+        "whenToUse": "Use this tab whenever diagnosing why a PostToolUse lint or Stop gate triggered, verifying sidecar socket health, or recording a permanent verified debugging note.",
+        "realWorldExample": "Even when a repository is symlinked manually at `~/.gemini/config/plugins/code-factory` with `PLUGIN_DATA` unset, `sidecar-bridge.ts` falls back deterministically to the same `0700` directory used by `hooks/hook_state.py`.",
+        "audioScript": "Background tools only earn trust when you can inspect what they are doing. Mission Control's telemetry pane connects straight to Code Factory's zero-six-hundred Unix-socket sidecar using the exact same symlink-safe state directory chain as our Python hooks. You immediately see sidecar status, the newest redacted audit entries with zero raw tokens or secrets, and a live meter showing your auto-memory file against its two-hundred-line and three-kilobyte cap. Need to save a verified debugging note? Because iframe panes have no teardown hook, clicking distill commits it eagerly through the server right away.",
+        "estimatedMinutes": 8,
+        "diagramCaption": "How sidecar-bridge.ts and memory-reader.ts resolve $PLUGIN_DATA safely, read redacted audit logs, and commit eager distill notes via sidecar.py."
+      },
+      "keyTakeaways": [
+        "Symlink-Safe `$PLUGIN_DATA` Chain: Matches `hooks/hook_state.py` (`PLUGIN_DATA` -> `ANTIGRAVITY_EXECUTABLE_DATA_DIR` -> `${tmpdir}/code-factory-state-${uid}`), rejecting symlinks and non-`0700` directories.",
+        "Bounded Redacted Telemetry: `mc_sidecar_status` reads at most `100` newest-first `telemetry-audit.jsonl` entries (default `25`), scrubbing API keys, bearer tokens, and ANSI escapes before returning.",
+        "Auto-Memory Budget Meter: Tracks `.memory/auto-memory.md` live against its `<= 200`-line / `<= 3072`-byte ceiling so session hydration never bloats context.",
+        "Eager Persistence (`mc_sidecar_distill`): Validates `note` (`1..240` chars), redacts secrets, and writes immediately via `sidecar.py distill --json` because MCP App iframes receive no `ui/resource-teardown` event."
+      ],
+      "actionChecklist": [
+        "Verify `$PLUGIN_DATA` state directory permissions are `0700` and symlink-free.",
+        "Open Mission Control's Telemetry tab and confirm `auto-memory.md` stays `<= 200` lines and `<= 3072` bytes.",
+        "Test `mc_sidecar_distill` with a short verified note and confirm it appears cleanly in `.memory/auto-memory.md`."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "Verify Sidecar Status & Auto-Memory Budget via CLI",
+        "code": "# Inspect 0600 Unix-socket sidecar health & auto-memory budget JSON\npython3 sidecars/telemetry-memory/sidecar.py status --json\n\n# Record a concise verified lesson into bounded .memory/auto-memory.md\npython3 sidecars/telemetry-memory/sidecar.py distill \\\n  --project-dir . \\\n  --note \"Verified Mission Control CSP and two-phase rewind gates\" \\\n  --json"
+      },
+      "mermaidDiagram": "flowchart LR\n    Env[\"$PLUGIN_DATA Fallback Chain (0700, No Symlinks)\"] --> SB[\"sidecar-bridge.ts & memory-reader.ts\"]\n    SB --> Audit[\"Redacted telemetry-audit.jsonl (<= 100)\"]\n    SB --> Meter[\".memory/auto-memory.md (<= 200 lines / 3 KB)\"]\n    UI[\"Mission Control Telemetry Tab\"] -->|\"mc_sidecar_distill\"| Sidecar[\"sidecar.py distill --json\"]",
+      "repoArtifactPath": "sidecars/telemetry-memory/sidecar.py",
+      "promptId": "cf-prompt-mission-control"
+    },
+    {
+      "id": "mc-step-4-companion-code-factory-lsp",
+      "order": 4,
+      "title": "Opt-In Companion Plugin: code-factory-lsp & cf-code-intel",
+      "stageTag": "Pillar 2 · Companion LSP",
+      "summary": "Keep base `code-factory` zero-binary and always active by packaging compiler-backed LSP (`mcp-language-server` + `vtsls`/`pyright-langserver`/`gopls`) and structural AST search (`ast-grep`) inside opt-in `plugins/code-factory-lsp/` with server-scoped `mcpServers.<name>.variables`, `skills/cf-code-intel/SKILL.md`, and a strictly read-only `scripts/check-lsp-prereqs.sh --json` doctor.",
+      "eli5": {
+        "plainTitle": "Plug In Compiler-Accurate Code X-Ray Vision Only When You Want It",
+        "oneLineHook": "Add exact jump-to-definition, find-all-references, and syntax-tree search in a separate opt-in plugin so base Code Factory stays light.",
+        "everydayAnalogy": "Snapping a precision laser-level attachment onto your drill only when framing walls—without making your everyday toolbox heavy.",
+        "simpleExplanation": "Plain text search gets confused when ten files share a name like render or config. Language servers understand real syntax like an IDE compiler, while ast-grep searches code structure directly. Putting those tools in a separate opt-in companion plugin keeps base Code Factory light and active, while teams who symlink code-factory-lsp gain compiler navigation plus a read-only doctor script that checks installed binaries without silently downloading anything.",
+        "whyItMatters": "Any plugin declaring user variables starts disabled until configured. Isolating `WORKSPACE_ROOT` inside `plugins/code-factory-lsp/mcp_config.json` keeps base `code-factory` 100% active while closing the final App/CLI semantic LSP gap.",
+        "roleInProtocol": "Pillar 2 ships `plugins/code-factory-lsp/{plugin.json,mcp_config.json,README.md,skills/cf-code-intel/SKILL.md,scripts/check-lsp-prereqs.sh}` while keeping base `skills/` at exactly `20/20` root skills.",
+        "howToUseGoingForward": "Symlink `plugins/code-factory-lsp`, run `check-lsp-prereqs.sh --json` to inspect installed binaries, install only the language servers you need, and invoke `cf-code-intel` before large cross-file refactors.",
+        "whenToUse": "Enable `code-factory-lsp` whenever refactoring shared TypeScript, Python, or Go interfaces across many files from Antigravity App or headless `agy` CLI sessions.",
+        "realWorldExample": "Running `bash plugins/code-factory-lsp/scripts/check-lsp-prereqs.sh --json` checks `mcp-language-server`, `vtsls`, `pyright-langserver`, `gopls`, `ast-grep`, and `uvx` strictly via `command -v` and prints pinned BSD-3-Clause/MIT install hints without mutating your workstation.",
+        "audioScript": "Text grep works fine on tiny scripts, but on a real multi-file codebase, guessing which function calls what leads to broken imports and missed references. Pillar two solves this cleanly with code-factory-lsp, an opt-in companion plugin that lives beside base Code Factory so zero extra binaries or setup prompts ever slow down your core install. Inside it, each language server scopes its own workspace root variable for TypeScript, Python, and Go alongside structural ast-grep search. Better yet, its read-only prerequisite doctor inspects your PATH in milliseconds and prints pinned install hints without ever auto-installing software behind your back.",
+        "estimatedMinutes": 9,
+        "diagramCaption": "How opt-in plugins/code-factory-lsp isolates WORKSPACE_ROOT variables and pairs compiler-backed LSP with ast-grep structural queries."
+      },
+      "keyTakeaways": [
+        "Clean Companion Isolation: Keeping `code-factory-lsp` in `plugins/code-factory-lsp/` prevents `${WORKSPACE_ROOT}` prompts from disabling base `code-factory` and keeps base root `skills/` at exactly `20`.",
+        "Verified Scoped `variables`: `plugins/code-factory-lsp/mcp_config.json` scopes `WORKSPACE_ROOT` inside `mcpServers.<name>.variables` (never top-level `variables`, never raw OS `$WORKSPACE`), with `lsp-python` and `lsp-go` shipped `\"disabled\": true` until enabled.",
+        "Read-Only Zero-Install Doctor: `scripts/check-lsp-prereqs.sh --json` inspects 6 host binaries (`mcp-language-server`, `vtsls`, `pyright-langserver`, `gopls`, `ast-grep`/`sg`, `uvx`) via `command -v` and never runs `npm`, `go`, `pipx`, or `brew` installs.",
+        "Semantic + Structural Playbook (`cf-code-intel`): Guides agents to verify definitions, references, compiler diagnostics, and `ast-grep` patterns before editing shared contracts."
+      ],
+      "actionChecklist": [
+        "Symlink `plugins/code-factory-lsp` into `~/.gemini/config/plugins/code-factory-lsp` when working on large TypeScript, Python, or Go repos.",
+        "Run `bash plugins/code-factory-lsp/scripts/check-lsp-prereqs.sh --json` and install only the runtimes your project uses.",
+        "Use `cf-code-intel` to check all symbol references and diagnostics before renaming shared types."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "Enable Companion code-factory-lsp & Run Read-Only Doctor",
+        "code": "# 1. Opt-in symlink beside base code-factory plugin\nln -s \"$(pwd)/plugins/code-factory-lsp\" ~/.gemini/config/plugins/code-factory-lsp\n\n# 2. Read-only binary & version check (never auto-installs packages)\nbash plugins/code-factory-lsp/scripts/check-lsp-prereqs.sh --json"
+      },
+      "mermaidDiagram": "flowchart LR\n    Base[\"Base code-factory (0 Variables, Always Active)\"] -.->|\"Optional Symlink\"| Comp[\"plugins/code-factory-lsp\"]\n    Comp --> Doc[\"check-lsp-prereqs.sh --json (Read-Only)\"]\n    Comp --> LSP[\"mcp-language-server (vtsls / pyright / gopls)\"]\n    Comp --> AST[\"ast-grep-mcp (Structural AST Search)\"]\n    LSP --> Skill[\"cf-code-intel SKILL.md\"]\n    AST --> Skill",
+      "repoArtifactPath": "plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md",
+      "promptId": "cf-prompt-code-intel"
+    },
+    {
+      "id": "mc-step-5-budget-capped-ci-runner",
+      "order": 5,
+      "title": "Budget-Capped agy -p Headless CI Runner & Circuit Breakers",
+      "stageTag": "Pillar 3 · CI Runner",
+      "summary": "Because `agy -p` exposes `--output-format stream-json`, `--sandbox`, `--model`, and `--print-timeout` without native turn or dollar caps, pure Python 3 stdlib `scripts/cf-ci-runner.py` streams NDJSON telemetry (`init`, `step_update`, `result`) and enforces client-side `--max-turns`, `--max-seconds`, and `--max-budget-usd` circuit breakers (`SIGTERM` -> `2s` -> `SIGKILL`), forbidding `--dangerously-skip-permissions`.",
+      "eli5": {
+        "plainTitle": "Put Hard Turn, Time & Dollar Speed-Limiters on Headless PR Reviews",
+        "oneLineHook": "Wrap automated CLI runs in a pure-Python watchman that counts every turn, second, and penny in real time and pulls the plug if anything spikes.",
+        "everydayAnalogy": "A prepaid fuel card with an automatic pump shut-off—if a car tries to overflow the tank, the nozzle clicks off on the spot.",
+        "simpleExplanation": "Running an AI reviewer automatically on every pull request is great until a tricky failure sends it into a retry loop that burns twenty dollars and stalls CI. Code Factory's headless CI runner watches live `agy -p` stream events line by line, tracking turns, wall-clock seconds, and exact token dollars from a deterministic price sheet. The instant any limit is crossed, it stops the child process cleanly and exits with a dedicated code.",
+        "whyItMatters": "Unbounded headless agents turn cheap automated reviews into surprise bills and hung runners. Deterministic client-side circuit breakers plus `--dry-run` and `--mock-stream` replay make CI budgets testable offline.",
+        "roleInProtocol": "Pillar 3 ships pure-stdlib `scripts/cf-ci-runner.py` with exit codes `0` (`SHIP`), `1` (`BLOCK`), `2` (`INVALID`/malformed), `3` (`MAX_TURNS`), `4` (`TIMEOUT`), `5` (`MAX_BUDGET`), and `6` (`PROCESS_ERR`).",
+        "howToUseGoingForward": "Always run headless `agy -p` CI jobs through `scripts/cf-ci-runner.py` with explicit `--max-turns`, `--max-seconds`, and `--max-budget-usd` flags—test your prompt locally with `--dry-run` and `--mock-stream` first.",
+        "whenToUse": "Use `cf-ci-runner.py` for every unattended GitHub Actions PR review, nightly hygiene sweep, or release audit where cost predictability and `--sandbox` isolation are mandatory.",
+        "realWorldExample": "In the simulator below, a healthy `gemini-2.5-flash` PR finishes in 7 turns (~$0.05, exit `0`), while a stuck `gemini-2.5-pro` loop hitting 18 turns and $3.01 immediately trips exit `3` or `5` under `--max-turns 12 --max-budget-usd 1.50`.",
+        "audioScript": "Running an AI code reviewer automatically on pull requests is hugely productive, unless a stuck build loop burns through twenty dollars while nobody is watching. Because the raw CLI does not ship native turn or dollar caps, pillar three wraps sandboxed agy print mode inside a zero-dependency Python watchman called cf-ci-runner. As each JSON line streams in, the runner counts steps, wall-clock seconds, and exact token spend against a deterministic pricing table. Cross any ceiling and it sends SIGTERM, waits two seconds, and terminates the child cleanly with a dedicated exit code—while strictly forbidding dangerously-skip-permissions.",
+        "estimatedMinutes": 10,
+        "diagramCaption": "How scripts/cf-ci-runner.py monitors agy -p stream-json NDJSON events and enforces turn, wall-clock, and USD circuit breakers."
+      },
+      "keyTakeaways": [
+        "Verified `agy -p` Child Invocation: Uses `subprocess.Popen([\"agy\", \"-p\", prompt, \"--output-format\", \"stream-json\", \"--sandbox\", \"--print-timeout\", ...], shell=False)` and explicitly forbids `--dangerously-skip-permissions`.",
+        "Deterministic 7-Code Exit Contract: `0` (`SHIP`), `1` (`BLOCK`), `2` (`INVALID`/malformed verdict fail-closed), `3` (`MAX_TURNS`), `4` (`TIMEOUT`), `5` (`MAX_BUDGET`), `6` (`PROCESS_ERR`).",
+        "Exact Token-to-USD Pricing Table: Calculates `(uncached_input * in_rate + cache_read * cache_rate + output * out_rate + thinking * think_rate) / 1_000_000` with optional validated `--pricing-json` overrides.",
+        "Offline Reproducibility: `--dry-run` prints the validated child argv without spawning `agy`, and `--mock-stream` deterministically replays NDJSON fixtures in unit tests."
+      ],
+      "actionChecklist": [
+        "Run `python3 scripts/cf-ci-runner.py --dry-run --prompt \"Audit diff\" --max-turns 12 --max-budget-usd 1.50` to inspect the exact sandboxed argv.",
+        "Tune `--max-turns`, `--max-seconds`, and `--max-budget-usd` in the interactive micro-lab below until healthy PRs pass and runaway spikes trip.",
+        "Keep `--sandbox` enabled on every CI job and never supply `--dangerously-skip-permissions`."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "Run Budget-Capped Headless CI Gate (Dry-Run & Live)",
+        "code": "# 1. Dry-run verify exact sandboxed argv (zero network/LLM spend)\npython3 scripts/cf-ci-runner.py \\\n  --prompt \"Review PR diff against AGENTS.md and emit strict JSON verdict\" \\\n  --model gemini-2.5-flash \\\n  --max-turns 12 \\\n  --max-seconds 300 \\\n  --max-budget-usd 1.50 \\\n  --dry-run\n\n# 2. Live sandboxed PR gate emitting SARIF 2.1.0 + JUnit XML\npython3 scripts/cf-ci-runner.py \\\n  --prompt-file .agents/pr-review-prompt.md \\\n  --max-turns 12 --max-seconds 300 --max-budget-usd 1.50 \\\n  --junit reports/cf-junit.xml --sarif reports/cf-sarif.json"
+      },
+      "mermaidDiagram": "flowchart TD\n    Run[\"scripts/cf-ci-runner.py\"] -->|\"Popen shell=False + --sandbox\"| AGY[\"agy -p --output-format stream-json\"]\n    AGY -->|\"NDJSON init / step_update / result\"| Watch{\"Turns / Seconds / USD > Cap?\"}\n    Watch -->|\"Yes\"| Kill[\"SIGTERM -> 2s -> SIGKILL (Exit 3 / 4 / 5)\"]\n    Watch -->|\"No\"| Parse{\"Valid SHIP / BLOCK JSON?\"}\n    Parse -->|\"Malformed\"| Fail[\"Fail Closed (Exit 2)\"]\n    Parse -->|\"Valid\"| Out[\"Exit 0 (SHIP) or Exit 1 (BLOCK)\"]",
+      "repoArtifactPath": "scripts/cf-ci-runner.py",
+      "promptId": "cf-prompt-ci-gate"
+    },
+    {
+      "id": "mc-step-6-sarif-junit-and-pr-gate",
+      "order": 6,
+      "title": "Strict Verdict JSON, SARIF 2.1.0, JUnit XML & Read-Only PR Gate",
+      "stageTag": "Pillar 3 · SARIF & PR Gate",
+      "summary": "Every headless CI run validates the agent's final JSON against a strict fail-closed schema (downgrading `SHIP` to `BLOCK` if any `error` defect exists), scrubs all summaries and defect messages through `SECRET_REDACTION_PATTERNS`, emits GitHub Code Scanning SARIF `2.1.0` + `xml.etree.ElementTree` JUnit XML, and runs inside least-privilege `templates/github/cf-pr-gate.yml` (`contents: read`, `if: always()` uploads).",
+      "eli5": {
+        "plainTitle": "Turn AI Review Verdicts Into Native GitHub Security Annotations",
+        "oneLineHook": "Force the robot to answer in strict pass-or-block JSON, scrub any secrets, and post inline SARIF and JUnit reports with read-only permissions.",
+        "everydayAnalogy": "A building inspector filling out an official stamped checklist that clips directly onto the blueprint margins—with zero keys to alter the building.",
+        "simpleExplanation": "Free-form chat paragraphs are hard for CI pipelines to trust. The CI runner demands a strict JSON verdict saying SHIP or BLOCK with exact file and line numbers for each defect. Garbled JSON—or claiming SHIP alongside an error defect—fails closed automatically. Every message passes through secret redaction before writing SARIF and JUnit files, and the GitHub workflow runs read-only while uploading reports even on failure.",
+        "whyItMatters": "Fail-closed verdict parsing prevents hallucinated 'LGTM' passes, XML escaping via `ElementTree` prevents report corruption, and `contents: read` on `pull_request` (never `pull_request_target`) prevents untrusted forks from mutating your repo.",
+        "roleInProtocol": "Completes Pillar 3 via `scripts/cf-ci-runner.py` (`--sarif`, `--junit`, `--verdict-json`) and `templates/github/cf-pr-gate.yml`, feeding directly into Stage 6A triage (`cf-triage`) when PR gates flag defects.",
+        "howToUseGoingForward": "Copy `templates/github/cf-pr-gate.yml` into `.github/workflows/cf-pr-gate.yml`, keep `contents: read` and `if: always()` SARIF/JUnit uploads intact, and never wire auto-merge onto an AI PR gate.",
+        "whenToUse": "Deploy this PR gate template on any repository that wants deterministic, inline GitHub Code Scanning annotations and CI test summaries for every pull request.",
+        "realWorldExample": "Even when a runaway PR hits `--max-budget-usd` (exit `5`), `cf-ci-runner.py` emits an explicit `CF-CI-BUDGET` error in both `cf-sarif.json` and `cf-junit.xml`, and `if: always()` uploads them so engineers see exactly why the PR halted.",
+        "audioScript": "A chatty paragraph buried in CI logs is easy to miss, and a vague answer is impossible to gate safely. In our final step, cf-ci-runner enforces a fail-closed JSON contract: the agent must return SHIP or BLOCK with exact file paths and line numbers. Claiming SHIP while listing an error defect automatically downgrades to BLOCK, and malformed JSON fails closed with exit two. Every message is scrubbed for secrets, then exported as standard SARIF two-point-one for GitHub Code Scanning and ElementTree-escaped JUnit XML. Paired with our read-only GitHub Actions template, every pull request gets inline security annotations with zero write access to your branch.",
+        "estimatedMinutes": 10,
+        "diagramCaption": "How fail-closed verdict validation feeds secret-redacted SARIF 2.1.0 and JUnit XML into a read-only GitHub Actions PR gate."
+      },
+      "keyTakeaways": [
+        "Fail-Closed Verdict Gate: Rejects malformed/missing JSON (`exit 2`), downgrades `SHIP` to `BLOCK` (`exit 1`) if any `severity: error` defect is present, and runs every text field through `SECRET_REDACTION_PATTERNS`.",
+        "GitHub Code Scanning SARIF 2.1.0: Emits `version: \"2.1.0\"` with normalized relative POSIX `artifactLocation.uri` (rejecting `..` and leading `/`) plus explicit `CF-CI-TURNS` / `CF-CI-TIMEOUT` / `CF-CI-BUDGET` error entries on breaker trips.",
+        "Safe JUnit XML (`xml.etree.ElementTree`): Automatically escapes all XML attributes and messages with dedicated testcases for `verdict-schema-and-status`, `circuit-breaker-turns-budget-time`, and every reported defect.",
+        "Least-Privilege GitHub Workflow (`templates/github/cf-pr-gate.yml`): Triggers strictly on `pull_request` (never `pull_request_target`), sets `permissions: { contents: read, security-events: write, pull-requests: read }`, uses `if: always()` artifact uploads, and never auto-merges."
+      ],
+      "actionChecklist": [
+        "Copy `templates/github/cf-pr-gate.yml` to `.github/workflows/cf-pr-gate.yml` and verify `contents: read` permissions.",
+        "Confirm `if: always()` uploads `reports/cf-sarif.json` via `github/codeql-action/upload-sarif@v3` and `reports/cf-junit.xml` via `actions/upload-artifact@v4`.",
+        "Triage any PR gate SARIF findings with `cf-triage` before requesting human re-review."
+      ],
+      "codeSnippet": {
+        "language": "yaml",
+        "filename": "templates/github/cf-pr-gate.yml (Read-Only PR Gate Excerpt)",
+        "code": "on: [pull_request]\npermissions:\n  contents: read\n  security-events: write\n  pull-requests: read\njobs:\n  cf-pr-gate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: |\n          python3 scripts/cf-ci-runner.py \\\n            --prompt-file .agents/pr-review-prompt.md \\\n            --max-turns 12 --max-seconds 300 --max-budget-usd 1.50 \\\n            --junit reports/cf-junit.xml --sarif reports/cf-sarif.json\n      - if: always()\n        uses: github/codeql-action/upload-sarif@v3\n        with:\n          sarif_file: reports/cf-sarif.json"
+      },
+      "mermaidDiagram": "flowchart LR\n    Verdict[\"Strict JSON Verdict (SHIP / BLOCK)\"] --> Redact[\"Secret Redaction & Relative URI Check\"]\n    Redact --> SARIF[\"SARIF 2.1.0 (GitHub Code Scanning)\"]\n    Redact --> JUnit[\"JUnit XML (ElementTree Escaped)\"]\n    SARIF --> GHA[\"cf-pr-gate.yml (contents: read, if: always)\"]\n    JUnit --> GHA",
+      "repoArtifactPath": "templates/github/cf-pr-gate.yml",
+      "promptId": "cf-prompt-sarif-triage"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "cf-prompt-mission-control",
+      "title": "Launch Mission Control & Audit Workspace State + Rewind Readiness",
+      "eli5Title": "Open the Mission Control Cockpit to Check Memory, Undo Points & Sidecar Health",
+      "stage": "meta",
+      "difficulty": "beginner",
+      "skillRef": "cf-rewind",
+      "description": "Opens the Mission Control MCP App pane, summarizes .memory/ handover/tasks/QA status, verifies sidecar auto-memory budget compliance, and lists recent Git-Shadow checkpoints ready for dry-run inspection.",
+      "whenToUse": "Run at the start of a work session or before risky refactors to inspect live workspace state and verify safe Git-Shadow rewind points.",
+      "template": "Open Mission Control (`open_mission_control`) for `{{workspace_path}}` on the `{{initial_tab}}` tab and run a quick workspace readiness check:\n\n1. Summarize `.memory/handover.md`, pending checkboxes in `.memory/tasks.md`, and the latest `.memory/qa-report.md` verdict.\n2. Confirm the `0600` telemetry sidecar is healthy and `.memory/auto-memory.md` remains within `<= 200` lines and `<= 3072` bytes.\n3. List the latest `cf-rewind` Git-Shadow checkpoints—keep every restore strictly dry-run (`apply: false`) unless I explicitly confirm a single-use `confirmationToken`.",
+      "variables": [
+        {
+          "key": "workspace_path",
+          "label": "Workspace Path",
+          "placeholder": ".",
+          "defaultValue": "."
+        },
+        {
+          "key": "initial_tab",
+          "label": "Initial Mission Control Tab",
+          "placeholder": "overview | qa | checkpoints | telemetry",
+          "defaultValue": "overview"
+        }
+      ],
+      "expectedOutcome": "Launches Mission Control cleanly with a <= 64 KiB summary of .memory/ health, sidecar telemetry budget, and dry-run-safe Git-Shadow checkpoints."
+    },
+    {
+      "id": "cf-prompt-code-intel",
+      "title": "Run Compiler-Backed LSP & Structural AST Impact Analysis (cf-code-intel)",
+      "eli5Title": "Map Every Symbol Reference & AST Pattern Before Refactoring",
+      "stage": "architecture",
+      "difficulty": "intermediate",
+      "skillRef": "cf-code-intel",
+      "description": "Uses the opt-in code-factory-lsp companion plugin (mcp-language-server + ast-grep) and cf-code-intel to map definitions, references, compiler diagnostics, and structural AST call sites before modifying shared contracts.",
+      "whenToUse": "Copy this before renaming exported functions, changing shared Zod/TypeScript/Python/Go interfaces, or auditing structural anti-patterns across a large repository.",
+      "template": "Use `plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md` to run a compiler-backed impact analysis for `{{target_symbol}}` in `{{workspace_path}}`:\n\n1. First verify companion readiness via `bash plugins/code-factory-lsp/scripts/check-lsp-prereqs.sh --json` (read-only; never auto-install binaries).\n2. Locate the canonical definition (`goToDefinition`) and every call site (`findReferences`) for `{{target_symbol}}` across `{{target_language}}` files.\n3. Run an `ast-grep` structural query for `{{ast_pattern}}` to catch structural edge cases text grep misses.\n4. Report all affected files, current compiler diagnostics, and a non-overlapping partition plan before editing any code.",
+      "variables": [
+        {
+          "key": "target_symbol",
+          "label": "Target Symbol or Type",
+          "placeholder": "e.g., RepoManifestSchema",
+          "defaultValue": "RepoManifestSchema"
+        },
+        {
+          "key": "workspace_path",
+          "label": "Workspace Path",
+          "placeholder": ".",
+          "defaultValue": "."
+        },
+        {
+          "key": "target_language",
+          "label": "Language Server Scope",
+          "placeholder": "TypeScript | Python | Go",
+          "defaultValue": "TypeScript"
+        },
+        {
+          "key": "ast_pattern",
+          "label": "ast-grep Structural Pattern",
+          "placeholder": "e.g., export function $NAME($$$ARGS)",
+          "defaultValue": "export function $NAME($$$ARGS)"
+        }
+      ],
+      "expectedOutcome": "Produces a compiler-verified definition/reference map, structural AST hit list, and clean diagnostic baseline before edits begin."
+    },
+    {
+      "id": "cf-prompt-ci-gate",
+      "title": "Run Budget-Capped Headless PR Gate With Strict JSON Verdict & SARIF",
+      "eli5Title": "Configure a Sandboxed, Budget-Capped Automated Pull Request Check",
+      "stage": "test",
+      "difficulty": "senior",
+      "skillRef": "cf-qa-review",
+      "description": "Executes scripts/cf-ci-runner.py around sandboxed agy -p stream-json with explicit --max-turns, --max-seconds, and --max-budget-usd circuit breakers, exporting redacted SARIF 2.1.0 and JUnit XML.",
+      "whenToUse": "Use when configuring automated Pull Request checks or running a bounded headless QA gate locally before pushing a branch.",
+      "template": "Configure and verify a budget-capped headless PR gate for `{{repo_name}}` using `scripts/cf-ci-runner.py`:\n\n1. Validate the sandboxed command first with `--dry-run` (confirm `--sandbox` is present and `--dangerously-skip-permissions` is strictly absent).\n2. Enforce hard caps: `--model {{model_slug}} --max-turns {{max_turns}} --max-seconds {{max_seconds}} --max-budget-usd {{max_budget_usd}}`.\n3. Require a strict fail-closed JSON verdict (`{\"verdict\": \"SHIP\" | \"BLOCK\", \"summary\": \"...\", \"defects\": [...]}`) and write redacted reports to `--sarif {{sarif_path}}` and `--junit {{junit_path}}`.\n4. Confirm GitHub Actions uses `templates/github/cf-pr-gate.yml` with read-only `contents: read` and `if: always()` report uploads.",
+      "variables": [
+        {
+          "key": "repo_name",
+          "label": "Repository Name",
+          "placeholder": "my-service",
+          "defaultValue": "antigravity-code-factory"
+        },
+        {
+          "key": "model_slug",
+          "label": "Headless Review Model",
+          "placeholder": "gemini-2.5-flash",
+          "defaultValue": "gemini-2.5-flash"
+        },
+        {
+          "key": "max_turns",
+          "label": "Max Turns Cap",
+          "placeholder": "12",
+          "defaultValue": "12"
+        },
+        {
+          "key": "max_seconds",
+          "label": "Max Wall-Clock Seconds",
+          "placeholder": "300",
+          "defaultValue": "300"
+        },
+        {
+          "key": "max_budget_usd",
+          "label": "Max Budget (USD)",
+          "placeholder": "1.50",
+          "defaultValue": "1.50"
+        },
+        {
+          "key": "sarif_path",
+          "label": "SARIF 2.1.0 Output Path",
+          "placeholder": "reports/cf-sarif.json",
+          "defaultValue": "reports/cf-sarif.json"
+        },
+        {
+          "key": "junit_path",
+          "label": "JUnit XML Output Path",
+          "placeholder": "reports/cf-junit.xml",
+          "defaultValue": "reports/cf-junit.xml"
+        }
+      ],
+      "expectedOutcome": "A verified, sandboxed, budget-capped CI invocation exporting redacted SARIF 2.1.0 and JUnit XML with deterministic exit codes 0–6."
+    },
+    {
+      "id": "cf-prompt-sarif-triage",
+      "title": "Triage Headless CI SARIF Defects & Circuit-Breaker Trips (cf-triage)",
+      "eli5Title": "Turn Red PR Security Warnings Into a Clear Fix List",
+      "stage": "feedback",
+      "difficulty": "intermediate",
+      "skillRef": "cf-triage",
+      "description": "Parses SARIF 2.1.0 and JUnit XML outputs from scripts/cf-ci-runner.py, classifies defect severities or circuit-breaker trips (CF-CI-TURNS / CF-CI-TIMEOUT / CF-CI-BUDGET), and queues prioritized fixes in .memory/tasks.md.",
+      "whenToUse": "Copy this whenever a headless GitHub PR gate exits non-zero (1–5) and produces SARIF or JUnit failure artifacts that need structured root-cause triage.",
+      "template": "Run `cf-triage` on the headless CI gate output at `{{sarif_path}}` (exit code `{{ci_exit_code}}`):\n\n1. Separate genuine code defects (`ruleId`, `level`, `artifactLocation.uri`, `startLine`) from runner circuit-breaker trips (`CF-CI-TURNS`, `CF-CI-TIMEOUT`, `CF-CI-BUDGET`).\n2. Rank findings P0–P2, identify the root cause without guessing, and verify zero secrets leaked into the report.\n3. Add prioritized remediation items to `.memory/tasks.md` with exact regression test requirements and confirm whether the PR prompt or model cap needs tuning.",
+      "variables": [
+        {
+          "key": "sarif_path",
+          "label": "SARIF Report Path",
+          "placeholder": "reports/cf-sarif.json",
+          "defaultValue": "reports/cf-sarif.json"
+        },
+        {
+          "key": "ci_exit_code",
+          "label": "CI Runner Exit Code (1–6)",
+          "placeholder": "1 | 2 | 3 | 4 | 5",
+          "defaultValue": "1"
+        }
+      ],
+      "expectedOutcome": "Produces a prioritized root-cause triage summary and updates .memory/tasks.md with concrete fixes and regression tests."
+    }
+  ]
+}

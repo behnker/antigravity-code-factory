@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "lsp-typescript": {
+      "command": "mcp-language-server",
+      "args": ["--workspace", "${WORKSPACE_ROOT}", "--lsp", "vtsls", "--", "--stdio"],
+      "variables": {
+        "WORKSPACE_ROOT": {
+          "description": "Absolute path to the workspace root directory for TypeScript/JavaScript LSP indexing.",
+          "required": true
+        }
+      }
+    },
+    "lsp-python": {
+      "disabled": true,
+      "command": "mcp-language-server",
+      "args": ["--workspace", "${WORKSPACE_ROOT}", "--lsp", "pyright-langserver", "--", "--stdio"],
+      "variables": {
+        "WORKSPACE_ROOT": {
+          "description": "Absolute path to the workspace root directory for Python LSP indexing.",
+          "required": true
+        }
+      }
+    },
+    "lsp-go": {
+      "disabled": true,
+      "command": "mcp-language-server",
+      "args": ["--workspace", "${WORKSPACE_ROOT}", "--lsp", "gopls"],
+      "variables": {
+        "WORKSPACE_ROOT": {
+          "description": "Absolute path to the workspace root directory for Go LSP indexing.",
+          "required": true
+        }
+      }
+    },
+    "ast-grep": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ast-grep/ast-grep-mcp@main", "ast-grep-server"]
+    }
+  }
+}

@@ -1,0 +1,64 @@
+name: Code Factory PR Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: cf-pr-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: read
+
+jobs:
+  code-factory-gate:
+    name: Sandboxed Budget-Capped QA Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout pull request head (read-only)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Code Factory headless CI runner
+        run: |
+          mkdir -p reports
+          python3 scripts/cf-ci-runner.py \
+            --prompt-file .agents/pr-review-prompt.md \
+            --cwd . \
+            --model gemini-2.5-flash \
+            --max-turns 12 \
+            --max-seconds 300 \
+            --max-budget-usd 1.50 \
+            --junit reports/cf-junit.xml \
+            --sarif reports/cf-sarif.json \
+            --verdict-json reports/cf-verdict.json
+
+      - name: Upload SARIF 2.1.0 results to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/cf-sarif.json
+          category: code-factory-ci-gate
+
+      - name: Upload JUnit XML and redacted verdict artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-factory-ci-reports
+          path: |
+            reports/cf-junit.xml
+            reports/cf-sarif.json
+            reports/cf-verdict.json
+          if-no-files-found: ignore
+          retention-days: 14

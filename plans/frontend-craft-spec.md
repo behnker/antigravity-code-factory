@@ -1,10 +1,10 @@
 # Feature Spec: Frontend Craft — Reconciled Design Rules, Typography Tokens, Neutral Placeholder Palette, `audit-frontend-craft` Gate & Academy Course 12 (`code-factory` v3.5.0)
 
-**Status:** Draft — Awaiting Stage 2 Senior Engineer Sign-Off (§9). *(Roadmap updated 2026-12-06: Phase 3 ships first as `v3.2.0` / Course 09; this spec shifts to `v3.5.0` / Course 12 `design-taste` / ADR-0012 after `design-md` `v3.3.0`.)*
+**Status:** Locked — Approved for Stage 3 (2026-12-06). Sign-off: D1 (harmonized to the committed v3.2–v3.5 roadmap, `ffc3d2c`), D2–D7 and the one-line `tokens.test.mjs` change accepted. **Execution gated:** do not start until v3.3.0 (`design-md`) and v3.4.0 (`cf-visual-assets`) are merged (see §8 Task 0 preflight).
 **Date:** 2026-12-06
 **Research Input:** [`demolab-skill-evaluation.md`](file:///Users/ralphb/.gemini/antigravity/brain/6b34afbb-8c91-417b-b6d1-1bce6732644e/demolab-skill-evaluation.md) (Stage 1 evaluation of `google-gemini/demolab` @ `6a5e364114af46a31afd64f833a41e3d83271da6`, skill `gemini-frontend-design` v1.0.0, Apache-2.0)
 **Related ADR:** [`0012-reconciled-frontend-craft-rules-and-vendored-upstream.md`](file:///Users/ralphb/Projects_Personal/Project_Antigravity/.memory/decisions/0012-reconciled-frontend-craft-rules-and-vendored-upstream.md)
-**Baseline:** `code-factory` v3.3.0 (21 skills, 11 courses). **Hard dependency:** v3.2.0 (`skills-lock.json`, `verify_skills_lock.py`, `vendored-from:` header convention). **Soft dependency:** v3.3.0 (version and course number only; see D1).
+**Baseline:** `code-factory` v3.4.0 (21 skills incl. `cf-visual-assets`, 12 courses `00–11`). **Hard dependencies:** v3.3.0 `design-md` (`skills-lock.json`, `hooks/verify_skills_lock.py`, `vendored-from:` header, `x-cf-backdrop` composite-contrast gate); v3.4.0 `cf-visual-assets` (imagery cross-link target).
 
 ---
 
@@ -26,14 +26,14 @@
 - **G6 `audit-frontend-craft.mjs`:** a zero-dependency static source gate, wired into `cf-website-factory` Stage 4 and `cf-qa-review`.
 - **G7 Brief & pipeline:** replace the "50% Hero Stage Contract" with an **Opening-Screen Contract** and a **Visual Direction** statement in the brief template and in `cf-website-factory` Stages 1–2.
 - **G8 Rendered critique rubric:** a `frontend-craft-critique.md` reference for the `browser` subagent (desktop 1440×900 opening + scrolled sections, mobile 390×844).
-- **G9 Academy Course 11 `design-taste`:** 7 steps, 5 prompts, using the existing `scenario-drill` micro-lab kind (no schema change).
+- **G9 Academy Course 12 `design-taste`:** 7 steps, 5 prompts, using the existing `scenario-drill` micro-lab kind (no schema change).
 
 ### 1.3 Explicit Non-Goals
 - **No restyling of the Academy app or of shipped sites** (GT-Alpaca, herd_and_co). The Academy's glassmorphic system (ADR-0002) stays. This spec changes plugin guidance and gates for future work only. Existing sites can opt in by running the new checks.
 - No new top-level skill. Everything extends `cf-design-tokens`, `cf-website-factory` and `cf-qa-review`. Skill count stays at **21**.
 - No change to `cf-verify-map` viewports (375/768/1440 stay as they are). The 390×844 view is used by the rendered critique only.
 - No new npm or PyPI dependencies, in the plugin root or in `academy/`.
-- No imagery rules beyond a cross-link. Image generation, briefs and provenance belong to `cf-visual-assets` (v3.3.0).
+- No imagery rules beyond a cross-link. Image generation, briefs and provenance belong to `cf-visual-assets` (v3.4.0).
 - No edits to the vendored upstream file. Disagreements are resolved in our own rules file (§3.1, §3.2).
 - No automated A/B preference evaluation pipeline. One manual blind comparison is a Stage 4 oracle (S12), not shipped tooling.
 
@@ -50,8 +50,8 @@
 | S8 | `python3 hooks/verify_skills_lock.py --json` | exit `0`; lock contains the vendored upstream entry with sha256 `ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23` for the body below the header (§3.2) |
 | S9 | `rg -n -i "50% hero\|border-beam\|stats strip\|JetBrains Mono" skills/` | Zero matches outside `references/upstream/` |
 | S10 | `cd academy && pnpm run sync:resources && bash ../skills/cf-next-verify/scripts/verify-stack.sh . --coverage` | Green; skill traceability shows 21/21 |
-| S11 | `cd academy && pnpm run verify:map` | 12/12 courses at 375/768/1440; Course 11 renders `[data-testid="interactive-micro-lab"]` |
-| S12 | Blind A/B (manual, Stage 4): 4 briefs × {v3.3.0 rules, v3.4.0 rules}, same model, judged by `cf-eval` in a clean context | v3.4.0 preferred in ≥ 3/4 briefs. The result is recorded in `.memory/qa-report.md` and is used as Course 11's evidence |
+| S11 | `cd academy && pnpm run verify:map` | 13/13 courses at 375/768/1440; Course 12 renders `[data-testid="interactive-micro-lab"]` |
+| S12 | Blind A/B (manual, Stage 4): 4 briefs × {v3.4.0 rules, v3.5.0 rules}, same model, judged by `cf-eval` in a clean context | v3.5.0 preferred in ≥ 3/4 briefs. The result is recorded in `.memory/qa-report.md` and is used as Course 12's evidence |
 | S13 | `wc -c rules/AGENTS.md` and `python3 scripts/check_docs_sync.py --changed` | ≤ 10,240 B; `OK` |
 
 ---
@@ -72,7 +72,7 @@ flowchart LR
   AFC --> QA["cf-qa-review / cf-website-factory Stage 4"]
   CRIT["frontend-craft-critique.md"] -.-> BRW["browser subagent (1440x900 + 390x844)"]
   BRW --> QA
-  LOCK["skills-lock.json (v3.2.0)"] --> VSL["verify_skills_lock.py"]
+  LOCK["skills-lock.json (v3.3.0)"] --> VSL["verify_skills_lock.py"]
   UP --> VSL
 ```
 
@@ -109,7 +109,7 @@ Rewrite §1 "Anti-AI-Slop" and the Typography Craft part of §2, and extend §3 
 | R1 | "50% Hero Rule" on every page | **Opening-Screen Fit:** news, blogs, docs, dashboards, tools, directories and CVs open directly into content. Brand, product, storefront, event, portfolio and long-form pages use a hero. |
 | R2 | Display H1 + 1–2 sentences + glowing primary CTA **+ secondary CTA** | Non-split hero (no 50/50 text-left / media-right template). `h1` commands full width, centre or depth. ≤ 25 words of supporting copy. **One** primary action per section. |
 | R3 | Section rhythm: Hero → Trust / Live Stats Strip → Bento / 3-Card → … | **No fixed rhythm.** No 3–4 item KPI/stat strip. Vary pacing (full-bleed stage, tool, asymmetric editorial split, reading moment). The AEO FAQ (from `cf-geo-seo`) and the schema-aligned footer stay required where GEO applies. |
-| R4 | Sticky **glassmorphic** header | Borderless header; the hero bleeds to `y = 0`; solid surface separation once scrolled. Glass is allowed only over dynamic media, and only with a declared `x-cf-backdrop` that passes the v3.2.0 composite-contrast gate. |
+| R4 | Sticky **glassmorphic** header | Borderless header; the hero bleeds to `y = 0`; solid surface separation once scrolled. Glass is allowed only over dynamic media, and only with a declared `x-cf-backdrop` that passes the v3.3.0 composite-contrast gate. |
 | R5 | Display + body + **JetBrains Mono for metrics** | **≤ 2 families**; `font-variant-numeric: tabular-nums` for numbers. Mono only for code, docs or terminal tools (`cf.allowMono`). Typeface chosen to fit the subject; no reflex display-serif + generic-sans pairing. |
 | R6 | (none) | **3-size body budget** (`text.heading` / `text.body` / `text.sm`). Hero `h1` and the brand wordmark are exempt. 4 steps only for requested dense dashboards (`cf.dense`). No text under 13 px above the fold. Sentence-case labels. Body ≤ 65ch. Display tracking −0.02em to −0.05em. |
 
@@ -119,7 +119,7 @@ New §1 subsection **Visual Direction:** derive palette, contrast and rhythm fro
 
 §4 additions: eyebrow/kicker labels above headings; decorative non-interactive chips or badges of any shape (semantic status cells in data tables are allowed); decorative `01`/`02` or Roman-numeral heading prefixes; fake "LIVE" dots or "SCROLL" cues; button walls (use segmented controls, tabs or radios for choices); cards nested in cards; filler copy ("seamless", "elevate", "reimagined"); em-dashes in generated copy (user-supplied copy is preserved verbatim).
 
-Imagery: one line linking to `cf-visual-assets` (v3.3.0). No duplicated image rules.
+Imagery: one line linking to `cf-visual-assets` (v3.4.0). No duplicated image rules.
 
 **Precedence note (top of file, ≤ 300 B):** "Normative for Code Factory. `references/upstream/gemini-frontend-design.md` is pinned craft depth; where they differ, this file wins. Known deliberate deviations are listed in §5." §5 lists: R3 (GEO FAQ kept), R4 (glass allowed over media with composite contrast), the em-dash rule being a warning only, and status chips allowed in data tables.
 
@@ -132,7 +132,7 @@ Imagery: one line linking to `cf-visual-assets` (v3.3.0). No duplicated image ru
   ```
 - **Body:** byte-identical to upstream, including its YAML front matter. The front matter stays inside a reference file and is never loaded as a skill: it is not at `skills/*/SKILL.md`, so it can't trigger. Body sha256 = `ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23`.
 - **License:** add `skills/cf-design-tokens/references/upstream/LICENSE-demolab` (Apache-2.0 text, sha256 `c95bae1d…efe2c`) and a NOTICE line in `README.md` → Attributions.
-- **Lock entry** in `skills-lock.json` (format per v3.2.0 §3.7): `{ "target": "<path>", "source": "google-gemini/demolab", "commit": "6a5e364…", "upstreamPath": "skills/gemini-frontend-design/SKILL.md", "license": "Apache-2.0", "sha256": "<hash of whole target file as written>" }`. The upstream-body hash is recorded as `upstreamSha256` if the v3.2.0 schema allows extra keys. Otherwise it is recorded only in this spec and the ADR.
+- **Lock entry** in `skills-lock.json` (format per `design-md-integration-spec.md` §3.7, shipped in v3.3.0): `{ "target": "<path>", "source": "google-gemini/demolab", "commit": "6a5e364…", "upstreamPath": "skills/gemini-frontend-design/SKILL.md", "license": "Apache-2.0", "sha256": "<hash of whole target file as written>" }`. The upstream-body hash is recorded as `upstreamSha256` if the v3.3.0 lock schema allows extra keys. Otherwise it is recorded only in this spec and the ADR.
 - `cf-design-tokens/SKILL.md` gains **one** reference link line. Always-on context grows by 0 bytes.
 
 ### 3.3 `tokens.template.json` v2
@@ -161,7 +161,7 @@ Placeholder marker (W3C `$extensions`, already skipped by `flattenLayer` because
 The marker may sit on a group (it applies to all descendant leaves) or on a leaf. Root-level `$extensions` may contain `cf.allowMono: boolean` and `cf.dense: boolean`.
 
 ### 3.4 `generate-tokens.mjs` Extensions (backward compatible)
-- **Tailwind mapping:** also emit `@theme inline` entries for semantic `--text-*` keys (`--text-heading: var(--text-heading);`). Existing `--font-*` mapping is unchanged. CSS for token files without `text` keys is byte-identical to v3.3.0 output.
+- **Tailwind mapping:** also emit `@theme inline` entries for semantic `--text-*` keys (`--text-heading: var(--text-heading);`). Existing `--font-*` mapping is unchanged. CSS for token files without `text` keys is byte-identical to v3.4.0 output.
 - **New export** `checkCraft(tokens, flattened) → { warnings: Warning[] }`, where `Warning = { id: string, path: string, message: string }`:
   | ID | Rule |
   |---|---|
@@ -201,7 +201,7 @@ node audit-frontend-craft.mjs --dir <src> [--strict] [--json] [--allow-mono] [--
   - Proof Pack: add `03b-below-fold-1440px.png`. Existing filenames are unchanged.
 - `cf-website-factory/SKILL.md`: Stage 1 replaces "50% Hero anchor" with "Visual Direction + Opening-Screen Contract". Stage 2 adds "replace every `cf.placeholder` token; compile with `--strict`". Stage 4 gate list adds `audit-frontend-craft.mjs --dir src/ --strict` (greenfield) and the browser critique per §3.7.
 - `cf-qa-review/SKILL.md`: one gate line (`audit-frontend-craft.mjs --dir <src>`; warnings listed in `qa-report.md` with a disposition) and one link to the critique rubric.
-- `academy/content/courses/vibe-website-factory/course.json` line ~103: "50% Hero anchor" → "Visual Direction + Opening-Screen Contract". One `keyTakeaways` line links to Course 11. No other edits.
+- `academy/content/courses/vibe-website-factory/course.json` line ~103: "50% Hero anchor" → "Visual Direction + Opening-Screen Contract". One `keyTakeaways` line links to Course 12. No other edits.
 
 ### 3.7 Rendered Critique Rubric — `skills/cf-qa-review/references/frontend-craft-critique.md`
 A checklist for the `browser` subagent. It captures **1440×900 opening**, **1440×900 after scrolling 1×, 2× and 3× the viewport**, and **390×844 opening + one scroll**, from a local server (so fonts load). The verdict is a table of PASS / FAIL with one sentence of evidence per row:
@@ -221,17 +221,17 @@ None. No server state, no DB, no Academy runtime state changes. New files are st
 
 ---
 
-## 5. UI/UX & Accessibility — Academy Course 11 `design-taste`
+## 5. UI/UX & Accessibility — Academy Course 12 `design-taste`
 
 ### 5.1 Course Bundle `academy/content/courses/design-taste/course.json`
-Same `CourseSchema` as Courses 00–10 (ELI5 + Pro steps, Prompt Vault, chapters). Seven steps:
+Same `CourseSchema` as Courses 00–11 (ELI5 + Pro steps, Prompt Vault, chapters). Seven steps:
 1. Why every AI site looks the same: model-default aesthetics.
 2. Opening-screen fit: hero-led vs. content-first.
 3. Visual Direction: from subject materials to tokens (template v2 placeholders, `--strict`).
 4. Type discipline: 2 families, 3 body sizes, `tabular-nums`.
 5. Copy and motion hygiene: benefit-led headings, filler, em-dashes, 140–240 ms ease-out.
 6. Taste as a gate: deterministic (`audit-frontend-craft`) vs. judgment (browser critique).
-7. Evaluating third-party skills: vendor claims, conflicts with house rules, pinning, blind A/B (cross-links Course 09 step 7 for lock mechanics).
+7. Evaluating third-party skills: vendor claims, conflicts with house rules, pinning, blind A/B (cross-links Course 10 `design-contracts` step 7 for lock mechanics).
 
 Five Prompt Vault cards: `cf-prompt-visual-direction`, `cf-prompt-opening-screen-contract`, `cf-prompt-craft-audit`, `cf-prompt-rendered-critique`, `cf-prompt-skill-conflict-review`. Each has `skillRef` `cf-design-tokens`, `cf-website-factory` or `cf-qa-review`.
 
@@ -249,7 +249,7 @@ Media: no new MP4 in this spec. `VideoStage` shows its existing no-video state i
 ### 5.3 States, a11y & Selectors
 - Static JSON is Zod-validated at `sync:resources`; an invalid lab fails the build. There is no runtime fetch, so there is no loading state. A missing `microLab` → the existing "lab unavailable" empty state.
 - Existing `InteractiveMicroLab` keyboard / focus-visible / `aria-live` behavior is reused unchanged.
-- `data-testid` contract: reuse `interactive-micro-lab` and `micro-lab-completed-badge`. No new selectors. `.memory/feature-map.md` §2 updates the counts (`items[12]`, Courses `00–11`) and Golden Path step 2 adds "Course 11 renders `[data-testid="interactive-micro-lab"]`".
+- `data-testid` contract: reuse `interactive-micro-lab` and `micro-lab-completed-badge`. No new selectors. `.memory/feature-map.md` §2 updates the counts (`items[13]`, Courses `00–12`) and Golden Path step 2 adds "Course 12 renders `[data-testid="interactive-micro-lab"]`".
 
 ---
 
@@ -261,10 +261,10 @@ Media: no new MP4 in this spec. `VideoStage` shows its existing no-video state i
 - **Tests (`scripts/craft.test.mjs`, `node:test`):**
   - Template v2 compiles; contrast results match §3.3 (±0.01); `--text-*` appear in `@theme`; warnings list equals the placeholder leaves.
   - `--strict` exit codes (S3–S5) via real subprocesses (pattern from v3.0.1 symlink tests).
-  - Back-compat: a v3.3.0-style token file without `text`/`font`/`$extensions` → byte-identical CSS and zero warnings.
+  - Back-compat: a v3.4.0-style token file without `text`/`font`/`$extensions` → byte-identical CSS and zero warnings.
   - `checkCraft` edge cases: placeholder on group vs. leaf; `cf.allowMono` / `cf.dense`; `clamp()` skipped by `TYPO_SMALL_STEP`; empty layers.
   - Audit: slop-site exact match with `expected.json`; clean-site zero findings; ignore-file and ignore-next-line; comment stripping (an em-dash inside a comment is not reported); `.json`/`.md` not scanned; path escape → 2; unknown flag → 2; 1 MB timing.
-- **Updated existing test:** `tokens.test.mjs` line 22 assertion `--color-primary: #0F5E57` → `#2B4FD8`. This is the only edit to that file. Note: v3.2.0's S11 "byte-identical template output" guard is intentionally superseded here; regenerate its golden in Task 0.
+- **Updated existing test:** `tokens.test.mjs` line 22 assertion `--color-primary: #0F5E57` → `#2B4FD8`. This is the only edit to that file. Note: the v3.3.0 `design-md` spec's S11 "byte-identical template output" guard is intentionally superseded here; regenerate its golden in Task 0.
 - **Academy:** `academy/tests/design-taste.test.tsx` checks that the course parses, the lab has 6 scenarios with exactly one correct option each, that every scenario's correct option is reachable by keyboard, and that the completion badge persists across a remount (existing `completedLabIds`).
 
 ---
@@ -278,7 +278,7 @@ Media: no new MP4 in this spec. `VideoStage` shows its existing no-video state i
 | Compiler craft checks (§3.4) | Lights-Out | Deterministic | S1, S3–S5 |
 | `audit-frontend-craft.mjs` + fixtures (§3.5) | Lights-Out | Exact-match fixture oracle | S6, S7 |
 | Brief / SKILL text (§3.6), critique rubric (§3.7) | Lights-Out (docs) | Text with grep oracle | S9, S13 |
-| Course 11 JSON + test | Lights-Out | Zod + Vitest + verify:map | S10, S11 |
+| Course 12 JSON + test | Lights-Out | Zod + Vitest + verify:map | S10, S11 |
 | Blind A/B (S12) | **Human-Lit** | Taste verdict; generator must not grade itself | `cf-eval` in a clean context + human read of results |
 
 Merge requires S1–S11 and S13 green, `cf-reviewer` **SHIP**, and S12 recorded. If S12 fails (fewer than 3/4), the result goes to the human: either ship with the evidence noted or revise §3.1.
@@ -288,7 +288,7 @@ Merge requires S1–S11 and S13 green, `cf-reviewer` **SHIP**, and S12 recorded.
 ## 8. Atomic Task Breakdown (Task 0 + Non-Overlapping Partitions, ≤ 4 Concurrent Workers)
 
 ### Execution Order
-1. **Task 0** (Coordinator, sequential, Human-Lit): rebase on v3.3.0; confirm the v3.2.0 lock schema; vendor the upstream file + LICENSE; write fixtures `fixtures/craft/**` and `slop-site.expected.json` (the shared contract); regenerate v3.2.0's template golden after P1 lands (placeholder noted).
+1. **Task 0** (Coordinator, sequential, Human-Lit): **preflight** (STOP if any fails: `plugin.json` version is `3.4.0`; `skills-lock.json`, `hooks/verify_skills_lock.py` and `skills/cf-visual-assets/SKILL.md` exist; `python3 hooks/verify_skills_lock.py --json` exits 0; working tree clean; no other agent session is mid-build); branch `feat/v3.5.0-frontend-craft` from `main`; confirm the v3.3.0 lock schema; vendor the upstream file + LICENSE; write fixtures `fixtures/craft/**` and `slop-site.expected.json` (the shared contract); regenerate the v3.3.0 template golden after P1 lands (placeholder noted).
 2. **Parallel Wave:** P1 ∥ P2 ∥ P3 ∥ P4.
 3. **Coordinator Synthesis:** `skills-lock.json`, versions, docs-sync, `sync:resources`.
 4. **Verification Wave:** P5 (`cf-tester`) → Stage 4 (`cf-reviewer` + `browser` + S12 `cf-eval`).
@@ -301,29 +301,29 @@ Merge requires S1–S11 and S13 green, `cf-reviewer` **SHIP**, and S12 recorded.
 | **P2 — `cf-backend` (Craft Audit)** | `skills/cf-design-tokens/scripts/{audit-frontend-craft.mjs,audit-frontend-craft.test.mjs}` | `generate-tokens.mjs`, fixtures (read-only; defects go back to the Coordinator), academy |
 | **P3 — Docs & Rules (`cf-architect`)** | `skills/cf-design-tokens/references/vibe-design-and-ux-rules.md`; `skills/cf-design-tokens/SKILL.md`; `skills/cf-website-factory/{SKILL.md,references/vibe-brief-template.md}`; `skills/cf-qa-review/{SKILL.md,references/frontend-craft-critique.md}` | Scripts, upstream file, academy, `rules/**` |
 | **P4 — `cf-frontend` (Academy)** | `academy/content/courses/design-taste/course.json`; `academy/content/courses/vibe-website-factory/course.json` (two lines, §3.6) | `academy/src/**`, `academy/tests/**`, generated manifests, plugin files |
-| **Coordinator Synthesis** | `skills-lock.json`; `plugin.json` (3.4.0, description); `README.md` (incl. Attributions/NOTICE); `rules/AGENTS.md` (≤ 160 B under §5: "Web UI: follow `cf-design-tokens` reconciled craft rules; run `audit-frontend-craft` before PR."); `.memory/{architecture,feature-map,tasks}.md`; run `check_docs_sync.py --write`, `sync:resources` | — |
+| **Coordinator Synthesis** | `skills-lock.json`; `plugin.json` (3.5.0, description); `README.md` (incl. Attributions/NOTICE); `rules/AGENTS.md` (≤ 160 B under §5: "Web UI: follow `cf-design-tokens` reconciled craft rules; run `audit-frontend-craft` before PR."); `.memory/{architecture,feature-map,tasks}.md`; run `check_docs_sync.py --write`, `sync:resources` | — |
 | **P5 — `cf-tester`** | `academy/tests/design-taste.test.tsx` | All source (reports defects, doesn't fix silently) |
 | **Stage 4 — `cf-reviewer` + `browser` + `cf-eval`** | `.memory/qa-report.md` | Everything else |
 
 ### Rollback
-- Pre-merge: `cf-rewind --dry-run`, then restore. Post-merge: `git revert <sha>` back to the v3.3.0 merge commit.
+- Pre-merge: `cf-rewind --dry-run`, then restore. Post-merge: `git revert <sha>` back to the v3.4.0 merge commit.
 - Kill switches: every new check is a **warning** unless `--strict` is passed. Projects that do not run `audit-frontend-craft` are unaffected. Existing `tokens.json` files without `text`/`font`/`$extensions` compile byte-identically.
 
 ---
 
 ## 9. Stage 2 Senior Engineer Sign-Off
 **Decisions locked by this spec (change any before approving):**
-- **D1** Version **v3.4.0** after `cf-visual-assets` (v3.3.0); Phase 3 (`code-factory-lsp`, Mission Control, CI runner) moves to **v3.5.0** (its third move). *Alternative:* ship this as v3.3.0 ahead of visual-assets (smaller, higher leverage), which renumbers visual-assets to v3.4.0 and swaps Courses 10 ↔ 11.
+- **D1** Version **v3.5.0**, after `cf-visual-assets` (v3.4.0) and `design-md` (v3.3.0). *Sign-off note:* the user chose "after visual assets". The committed roadmap (`ffc3d2c`) had already pulled Phase 3 (`code-factory-lsp`, Mission Control, CI runner) forward to **v3.2.0** (locked, in progress), so this spec is v3.5.0 rather than v3.4.0, and Phase 3 is not deferred again.
 - **D2** Our reconciled rules file is normative. The upstream file is vendored **verbatim** as an on-demand reference and wins nowhere. No fork of the upstream prose.
 - **D3** Adopt all six upstream resolutions (R1–R6), with the four deliberate deviations listed in §3.1 (GEO FAQ, glass over media with composite contrast, em-dash as a warning, status chips in data tables).
 - **D4** New checks are warnings by default; `--strict` promotes them. `cf-website-factory` greenfield builds run `--strict`; brownfield and `cf-qa-review` runs report warnings with a disposition.
 - **D5** Semantic token names stay the same; only primitives change. Placeholders use W3C `$extensions["cf.placeholder"]`.
-- **D6** Academy delivery is a standalone **Course 11 `design-taste`**, using the existing `scenario-drill` lab kind (no schema change, no new MP4).
+- **D6** Academy delivery is a standalone **Course 12 `design-taste`**, using the existing `scenario-drill` lab kind (no schema change, no new MP4).
 - **D7** No retrofitting of the Academy, GT-Alpaca or herd_and_co in this spec. Opt-in audits of those sites are follow-up tasks.
 
 **Checklist:**
-- [ ] Spec is self-contained with zero implicit assumptions.
-- [ ] Contracts include validation rules and explicit error/warning IDs (§3).
-- [ ] Task 0 + P1–P5 are disjoint, with no concurrent file overlap (§8).
-- [ ] D1–D7 accepted.
-- [ ] Approved to launch Stage 3 (`cf-implement` / `/teamwork`) against this locked spec.
+- [x] Spec is self-contained with zero implicit assumptions.
+- [x] Contracts include validation rules and explicit error/warning IDs (§3).
+- [x] Task 0 + P1–P5 are disjoint, with no concurrent file overlap (§8).
+- [x] D1–D7 accepted (2026-12-06).
+- [x] Approved to launch Stage 3 (`cf-implement` / `/teamwork`) against this locked spec.

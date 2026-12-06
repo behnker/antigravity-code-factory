@@ -14,3 +14,4 @@ academy/.env*
 academy/*.tsbuildinfo
 academy/src/data/generated-repo-manifest.json
 .memory/auto-memory.md
+mcp-apps/mission-control/node_modules/

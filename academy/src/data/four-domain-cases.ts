@@ -166,20 +166,22 @@ const RAW_FOUR_DOMAIN_CASES: DomainCaseStudy[] = [
     id: "harness",
     order: 4,
     domainLabel: "App & Harness Engineering",
-    title: "Antigravity Academy + Enterprise Code Factory v3.1.0",
-    eli5Title: "Self-Governing AI Harness & Interactive Academy",
+    title: "Antigravity Academy + Enterprise Code Factory v3.2.0",
+    eli5Title: "Self-Governing AI Harness, Mission Control & Interactive Academy",
     repoName: "Project_Antigravity / academy",
     status: "shipped",
     accentTone: "cyan",
     summary:
-      "Pure Python 3 stdlib 5-event lifecycle hooks (9 hook resources, Git-Shadow cf-rewind), 0600 Unix-socket sidecar, bundled run_workflow pipelines, 20 progressive skills (20/20 Prompt Vault), and 5 personas paired with the stateless Next.js + Tailwind v4 + Zod + Mermaid + depcruise + cf-verify-map Academy.",
+      "Pure Python 3 stdlib 5-event hooks (Git-Shadow cf-rewind), 0600 sidecar, bundled workflows, Mission Control MCP App (ui:// CSP), companion code-factory-lsp, budget-capped cf-ci-runner.py (SARIF 2.1.0 & JUnit), 20 skills, and 5 personas paired with the 10-course stateless Academy.",
     eli5Summary:
-      "Both the safety-harness toolkit that keeps AI coding calm and reliable (5 automatic checkpoints, Git-Shadow undo, quiet memory sidecar, and 20 step-by-step skills) and this interactive web Academy itself—backed by automated checks and zero high-severity vulnerabilities.",
+      "Both the safety-harness toolkit that keeps AI coding calm and reliable (Mission Control dashboard, semantic code tools, budget-capped PR checks, 5 automatic hooks, and 20 skills) and this 10-course interactive web Academy—backed by automated gates and zero high-severity CVEs.",
     stack: [
       "Next.js App Router",
       "Tailwind CSS v4",
       "Zod v4",
-      "Python 3 Stdlib Hooks",
+      "MCP App (ExtApps CSP)",
+      "Python 3 Stdlib Hooks & CI",
+      "Companion LSP + ast-grep",
       "Mermaid + depcruise",
       "Vercel",
     ],
@@ -200,25 +202,25 @@ const RAW_FOUR_DOMAIN_CASES: DomainCaseStudy[] = [
     verifiedMetrics: [
       {
         label: "Hooks, Sidecar & Workflows",
-        value: "5 events · 9 hook files · 0600 sidecar · 2 workflows",
+        value: "5 events · 7 hooks · 0600 sidecar · 2 workflows",
       },
       {
-        label: "Skill & Agent Matrix",
-        value: "20/20 skills · 5 least-privilege personas",
+        label: "Phase 3 Control Plane & CI",
+        value: "Mission Control MCP App · code-factory-lsp · SARIF CI runner",
       },
       {
-        label: "Verification Suite",
-        value: "139+ verified automated checks",
+        label: "Skill & Academy Matrix",
+        value: "20/20 skills · 5 personas · 10 courses + CI micro-lab",
       },
       {
         label: "Security Posture",
-        value: "0 High/Critical CVEs · 0 depcruise leaks",
+        value: "0 High/Critical CVEs · default-src 'none' CSP · 0 leaks",
       },
     ],
-    proofArtifactPath: "plans/code-factory-v3-1-phase2-spec.md",
+    proofArtifactPath: "plans/code-factory-v3-2-phase3-spec.md",
     liveUrl: "https://antigravity-academy-ten.vercel.app",
-    linkedCourseSlug: "code-factory-sdlc",
-    linkedCourseNumber: 2,
+    linkedCourseSlug: "mission-control-and-ci",
+    linkedCourseNumber: 9,
   },
 ];
 

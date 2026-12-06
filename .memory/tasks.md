@@ -9,9 +9,9 @@
 
 ## Up Next
 - [ ] **`code-factory` v3.2.0 — Phase 3: Mission Control MCP App, Companion `code-factory-lsp` Plugin, Budget-Capped `agy -p` CI Runner & Academy Course 09 `mission-control-and-ci`** (`plans/code-factory-v3-2-phase3-spec.md`, ADR-0013): **Active Next Wave** (locked for Stage 3).
-- [ ] **`code-factory` v3.3.0 — DESIGN.md Design Contracts & Academy Course 10 `design-contracts`** (`plans/design-md-integration-spec.md`, ADR-0010): Draft, awaiting Stage 2 sign-off. **Prerequisite for v3.4.0 & v3.5.0.**
-- [ ] **`code-factory` v3.4.0 — `cf-visual-assets` (21st skill) + Academy Course 11 `creative-direction`** (`plans/visual-assets-spec.md`, ADR-0011): Draft, awaiting Stage 2 sign-off; starts after v3.3.0 merges. Task 0 includes a human-approved Gemini C2PA probe.
-- [ ] **`code-factory` v3.5.0 — Frontend Craft + Academy Course 12 `design-taste`** (`plans/frontend-craft-spec.md`, ADR-0012): reconciled design rules + vendored pinned `gemini-frontend-design`, typography tokens, neutral `cf.placeholder` palette, `audit-frontend-craft.mjs`. Draft, awaiting Stage 2 sign-off.
+- [ ] **`code-factory` v3.3.0 — DESIGN.md Design Contracts & Academy Course 10 `design-contracts`** (`plans/design-md-integration-spec.md`, ADR-0010): **Spec LOCKED 2026-12-06**; implementation starts after v3.2.0 merges. **Prerequisite for v3.4.0 & v3.5.0.**
+- [ ] **`code-factory` v3.4.0 — `cf-visual-assets` (21st skill) + Academy Course 11 `creative-direction`** (`plans/visual-assets-spec.md`, ADR-0011): **Spec LOCKED 2026-12-06**; implementation starts after v3.3.0 merges. Task 0 includes a human-approved Gemini C2PA probe.
+- [ ] **`code-factory` v3.5.0 — Frontend Craft + Academy Course 12 `design-taste`** (`plans/frontend-craft-spec.md`, ADR-0012): reconciled design rules + vendored pinned `gemini-frontend-design`, typography tokens, neutral `cf.placeholder` palette, `audit-frontend-craft.mjs`. Spec locked 2026-12-06; execution gated on v3.3.0 + v3.4.0 merging.
 - [ ] Optional: Generate a Spanish (`ES`) launch cut or voiceover version of *Herd of Ibiza — GT-Alpaca Edition* inside `/Users/ralphb/Projects_Personal/product-video-studio`.
 
 ## Completed

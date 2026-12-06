@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
+  CiBudgetSarifLabSchema,
   CourseIllustrationSchema,
   CourseSchema,
   DomainCaseStudySchema,
@@ -12,6 +13,8 @@ import {
   PromptCardSchema,
   ProofArtifactSchema,
   ProofGallerySchema,
+  RepoManifestSchema,
+  RepoResourceCategorySchema,
   VideoConfigSchema,
   isAllowedAudioUrl,
   isAllowedImageUrl,
@@ -855,7 +858,7 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
     return textFields.some((field) => typeof field === "string" && field.includes(skillSlug));
   }
 
-  it("enforces 100% (20/20) standalone Prompt Vault + Curriculum step traceability and valid step.promptId resolution across all 9 courses", () => {
+  it("enforces 100% (20/20) standalone Prompt Vault + Curriculum step traceability, companion cf-code-intel linkage, and valid step.promptId resolution across all 10 courses", () => {
     const discoveredSkills = fs
       .readdirSync(REPO_SKILLS_DIR, { withFileTypes: true })
       .filter(
@@ -871,8 +874,8 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
     expect(discoveredSkills).toHaveLength(20);
 
     const courses = loadAllCoursesFromDisk();
-    expect(courses.length).toBeGreaterThanOrEqual(9);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(courses).toHaveLength(10);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
 
     const allPrompts = courses.flatMap((course) => course.prompts);
     const promptById = new Map<string, PromptCard>();
@@ -888,7 +891,7 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
       course.steps.map((step) => ({ courseSlug: course.slug, step })),
     );
 
-    // 3. Every defined step.promptId across all 9 courses must resolve to a real PromptCard.id
+    // 3. Every defined step.promptId across all 10 courses must resolve to a real PromptCard.id
     for (const { courseSlug, step } of allSteps) {
       if (step.promptId) {
         expect(
@@ -898,7 +901,7 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
       }
     }
 
-    // 1 & 2. Every discovered skill has a standalone PromptCard (skillRef === skillSlug) and >= 1 LessonStep
+    // 1 & 2. Every discovered root skill has a standalone PromptCard (skillRef === skillSlug) and >= 1 LessonStep
     for (const skillSlug of discoveredSkills) {
       const standalonePrompts = allPrompts.filter((prompt) => prompt.skillRef === skillSlug);
       expect(
@@ -922,9 +925,145 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
       );
       expect(
         referencingSteps.length,
-        `Skill "${skillSlug}" is not explicitly referenced by any LessonStep across all 9 courses`,
+        `Skill "${skillSlug}" is not explicitly referenced by any LessonStep across all 10 courses`,
       ).toBeGreaterThanOrEqual(1);
     }
+
+    // 4. Companion plugin skill cf-code-intel exists on disk and links cleanly to cf-prompt-code-intel
+    const companionSkillPath = path.resolve(
+      __dirname,
+      "../../plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md",
+    );
+    expect(
+      fs.existsSync(companionSkillPath) && fs.statSync(companionSkillPath).isFile(),
+      `Companion skill missing on disk: ${companionSkillPath}`,
+    ).toBe(true);
+
+    const codeIntelPrompt = promptById.get("cf-prompt-code-intel");
+    expect(codeIntelPrompt).toBeDefined();
+    expect(codeIntelPrompt!.skillRef).toBe("cf-code-intel");
+    expect(codeIntelPrompt!.template).toContain(
+      "plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md",
+    );
+
+    const codeIntelSteps = allSteps.filter(({ step }) =>
+      stepReferencesSkill(step, "cf-code-intel", promptById),
+    );
+    expect(codeIntelSteps.length).toBeGreaterThanOrEqual(1);
+    expect(
+      codeIntelSteps.some(
+        ({ step }) =>
+          step.repoArtifactPath === "plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md",
+      ),
+    ).toBe(true);
+  });
+
+  it("validates Phase 3 CiBudgetSarifLabSchema and RepoResourceCategory/RepoManifest schemas", () => {
+    for (const cat of ["mcp-app", "companion-plugin", "ci-runner"] as const) {
+      expect(RepoResourceCategorySchema.safeParse(cat).success).toBe(true);
+    }
+    expect(RepoResourceCategorySchema.safeParse("unknown-phase3-cat").success).toBe(false);
+
+    // Manifest counts default new Phase 3 counters to 0 for backwards compatibility
+    const parsedManifest = RepoManifestSchema.safeParse({
+      syncedAt: "2026-12-06T00:00:00.000Z",
+      pluginVersion: "3.2.0",
+      pluginName: "code-factory",
+      counts: {
+        skills: 20,
+        agents: 5,
+        rules: 1,
+        hooks: 9,
+        memory: 1,
+        plans: 1,
+        courses: 10,
+      },
+      resources: [],
+      courses: [],
+    });
+    expect(parsedManifest.success).toBe(true);
+    if (parsedManifest.success) {
+      expect(parsedManifest.data.counts.mcpApps).toBe(0);
+      expect(parsedManifest.data.counts.companionPlugins).toBe(0);
+      expect(parsedManifest.data.counts.ciRunners).toBe(0);
+    }
+
+    const baseScenario = {
+      id: "healthy-pr",
+      label: "Healthy PR",
+      eli5Label: "Healthy PR",
+      model: "gemini-2.5-flash" as const,
+      simulatedTurns: 6,
+      simulatedSeconds: 90,
+      inputTokens: 200_000,
+      cacheReadTokens: 100_000,
+      outputTokens: 10_000,
+      thinkingTokens: 5_000,
+      expectedVerdict: "SHIP" as const,
+      sampleDefectRuleId: "CF-QA-000",
+      sampleDefectFile: "src/index.ts",
+      sampleDefectLine: 10,
+      explanation: "Clean run within budget.",
+    };
+
+    const validLab = CiBudgetSarifLabSchema.safeParse({
+      id: "ci-lab-sample",
+      kind: "ci-budget-sarif",
+      title: "CI Lab",
+      eli5Title: "CI Lab",
+      subtitle: "Test subtitle",
+      eli5Subtitle: "Test ELI5 subtitle",
+      badgeLabel: "CI Lab",
+      defaultScenarioId: "healthy-pr",
+      scenarios: [
+        baseScenario,
+        {
+          ...baseScenario,
+          id: "runaway-pr",
+          model: "gemini-2.5-pro",
+          simulatedTurns: 20,
+          expectedVerdict: "BLOCK",
+        },
+      ],
+    });
+    expect(validLab.success).toBe(true);
+    if (validLab.success) {
+      expect(validLab.data.defaultMaxTurns).toBe(12);
+      expect(validLab.data.defaultMaxSeconds).toBe(300);
+      expect(validLab.data.defaultMaxBudgetUsd).toBe(1.5);
+    }
+
+    // Reject < 2 scenarios and invalid model enum
+    expect(
+      CiBudgetSarifLabSchema.safeParse({
+        id: "ci-lab-bad",
+        kind: "ci-budget-sarif",
+        title: "CI Lab",
+        eli5Title: "CI Lab",
+        subtitle: "Sub",
+        eli5Subtitle: "Sub",
+        badgeLabel: "Badge",
+        defaultScenarioId: "healthy-pr",
+        scenarios: [baseScenario],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      CiBudgetSarifLabSchema.safeParse({
+        id: "ci-lab-bad-model",
+        kind: "ci-budget-sarif",
+        title: "CI Lab",
+        eli5Title: "CI Lab",
+        subtitle: "Sub",
+        eli5Subtitle: "Sub",
+        badgeLabel: "Badge",
+        defaultScenarioId: "healthy-pr",
+        scenarios: [
+          baseScenario,
+          { ...baseScenario, id: "bad-model", model: "gpt-unknown" },
+        ],
+      }).success,
+    ).toBe(false);
   });
 
   it("validates FOUR_DOMAIN_CASES against DomainCaseStudySchema[4], canonical IDs/order, https:// liveUrls, and real linkedCourseSlugs", () => {

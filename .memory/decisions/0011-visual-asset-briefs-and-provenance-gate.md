@@ -1,9 +1,9 @@
-# ADR-0011: Visual Asset Briefs, Hash-Bound Sign-Off & C2PA Provenance Gate (`cf-visual-assets`, v3.3.0)
+# ADR-0011: Visual Asset Briefs, Hash-Bound Sign-Off & C2PA Provenance Gate (`cf-visual-assets`, v3.4.0)
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-06, with spec lock)
 **Date:** 2026-12-06
 **Related Spec:** [`plans/visual-assets-spec.md`](file:///Users/ralphb/Projects_Personal/Project_Antigravity/plans/visual-assets-spec.md)
-**Depends on:** [`0010-design-md-contracts-and-pinned-upstream-adapter.md`](./0010-design-md-contracts-and-pinned-upstream-adapter.md)
+**Depends on:** [`0010-design-md-contracts-and-pinned-upstream-adapter.md`](./0010-design-md-contracts-and-pinned-upstream-adapter.md) (v3.3.0)
 
 ## Context
 AI-generated images (Nano Banana via the Gemini API) are now part of Factory deliverables: website heroes, Academy art, product video keyframes. Nothing governs them. Prompts aren't reproducible. Google's C2PA metadata can be stripped without anyone noticing. Dimensions drift from what was declared, which causes layout shift. High-risk content (people, logos, claims from web search, translated copy, hero imagery) never gets human sign-off. Google's prompting guide gives clear, checkable rules, but nothing enforces them.
@@ -18,7 +18,7 @@ AI-generated images (Nano Banana via the Gemini API) are now part of Factory del
 ## Alternatives Considered
 1. **Ship our own Gemini client script.** Pros: one-step flow. Cons: secrets inside the plugin, timeout and retry logic to maintain, duplicates the official plugin. Rejected (A1).
 2. **Full C2PA signature validation via `c2pa-node`.** Pros: tamper-evident. Cons: a native/third-party dependency that needs licence and CVE review; heavy for a gate. Deferred.
-3. **Fold this into `cf-design-tokens`.** Pros: keeps 20 skills. Cons: mixes the asset lifecycle with token compilation; that skill is already crowded by v3.2.0. Rejected (user D1).
+3. **Fold this into `cf-design-tokens`.** Pros: keeps 20 skills. Cons: mixes the asset lifecycle with token compilation; that skill is already crowded by v3.3.0 (DESIGN.md). Rejected (user D1).
 4. **Ratio tolerance (±1%) for dimensions.** Rejected. Real output differs by up to 0.8%, so a tolerance either hides crops or produces false positives.
 
 ## Consequences
@@ -33,7 +33,7 @@ AI-generated images (Nano Banana via the Gemini API) are now part of Factory del
 - **Follow-up actions:**
   - Task 0 probe results (per-model `c2paEmbedded`) are appended to this ADR.
   - Optional quarterly read-only `/schedule` loop to diff capabilities against the docs.
-  - v3.4.0+: keyframe → Omni/Veo → Lyria pipeline.
+  - v3.6.0+: keyframe → Omni/Veo → Lyria pipeline.
 
 ## Task 0 Probe Log
 _To be filled in: model · format · `readImageInfo().c2pa` · date · operator._

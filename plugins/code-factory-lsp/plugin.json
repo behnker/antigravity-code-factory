@@ -1,0 +1,15 @@
+{
+  "name": "code-factory-lsp",
+  "displayName": "Code Factory LSP & AST Intelligence",
+  "version": "3.2.0",
+  "description": "Opt-in semantic code intelligence companion plugin for Code Factory: compiler-backed LSP-over-MCP (mcp-language-server + vtsls/pyright/gopls) and structural AST search (ast-grep-mcp).",
+  "author": {
+    "name": "Ralph Behnke",
+    "url": "https://github.com/behnker"
+  },
+  "homepage": "https://github.com/behnker/antigravity-code-factory",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behnker/antigravity-code-factory"
+  }
+}

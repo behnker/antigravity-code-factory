@@ -117,15 +117,72 @@ class FixtureDrift(unittest.TestCase):
     def test_write_block_is_idempotent(self):
         self.assertFalse(docs_sync.write_block(self.root))
 
+    def test_phase3_surfaces_collected_without_inflating_root_skills(self):
+        (self.root / "mcp-apps" / "mission-control").mkdir(parents=True)
+        (self.root / "mcp-apps" / "mission-control" / "package.json").write_text(
+            json.dumps({"name": "mission-control"}), encoding="utf-8"
+        )
+        (self.root / "plugins" / "code-factory-lsp" / "skills" / "cf-code-intel").mkdir(
+            parents=True
+        )
+        (self.root / "plugins" / "code-factory-lsp" / "plugin.json").write_text(
+            json.dumps({"name": "code-factory-lsp"}), encoding="utf-8"
+        )
+        (
+            self.root
+            / "plugins"
+            / "code-factory-lsp"
+            / "skills"
+            / "cf-code-intel"
+            / "SKILL.md"
+        ).write_text("# cf-code-intel\n", encoding="utf-8")
+        (self.root / "scripts").mkdir(exist_ok=True)
+        (self.root / "scripts" / "cf-ci-runner.py").write_text("# ci\n", encoding="utf-8")
+
+        inv = docs_sync.collect_inventory(self.root)
+        # Companion skill must NOT inflate base skills count (still 2)
+        self.assertEqual(len(inv["skills"]), 2)
+        self.assertEqual(inv["mcp_apps"], ["mission-control"])
+        self.assertEqual(inv["companion_plugins"], ["code-factory-lsp"])
+        self.assertEqual(inv["companion_skills"], ["cf-code-intel"])
+        self.assertEqual(inv["ci_runners"], ["scripts/cf-ci-runner.py"])
+
+        # Omitting Phase 3 surfaces from docs must flag drift
+        problems = "\n".join(docs_sync.check(self.root))
+        self.assertIn("does not mention `mission-control`", problems)
+        self.assertIn("does not mention `code-factory-lsp`", problems)
+        self.assertIn("does not mention `cf-code-intel`", problems)
+        self.assertIn("does not mention `scripts/cf-ci-runner.py`", problems)
+
 
 class ChangeReviewGate(unittest.TestCase):
     def test_surface_paths(self):
-        for path in ("plugin.json", "hooks/stop-gate.py", "skills/cf-x/SKILL.md",
-                     ".memory/decisions/0012-x.md", "academy/src/app/api/x/route.ts",
-                     "workflows/cf-qa-gate/workflow.py"):
+        for path in (
+            "plugin.json",
+            "hooks/stop-gate.py",
+            "skills/cf-x/SKILL.md",
+            ".memory/decisions/0012-x.md",
+            "academy/src/app/api/x/route.ts",
+            "workflows/cf-qa-gate/workflow.py",
+            "mcp_config.json",
+            "mcp-apps/mission-control/package.json",
+            "mcp-apps/mission-control/src/server.ts",
+            "plugins/code-factory-lsp/plugin.json",
+            "plugins/code-factory-lsp/mcp_config.json",
+            "plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md",
+            "plugins/code-factory-lsp/scripts/check-lsp-prereqs.sh",
+            "scripts/cf-ci-runner.py",
+            "templates/github/cf-pr-gate.yml",
+        ):
             self.assertTrue(docs_sync.is_surface_path(path), path)
-        for path in ("hooks/test_v3_hooks.py", "academy/src/components/X.tsx",
-                     ".memory/handover.md", "skills/cf-x/references/a.md"):
+        for path in (
+            "hooks/test_v3_hooks.py",
+            "academy/src/components/X.tsx",
+            ".memory/handover.md",
+            "skills/cf-x/references/a.md",
+            "mcp-apps/mission-control/tests/server.test.ts",
+            "mcp-apps/mission-control/dist/app.html",
+        ):
             self.assertFalse(docs_sync.is_surface_path(path), path)
 
     def test_review_required_unless_docs_touched(self):

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mission-control": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/mcp-apps/mission-control/dist/server.mjs"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

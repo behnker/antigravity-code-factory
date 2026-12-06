@@ -28,7 +28,7 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     category: "intelligence",
     antigravityRawScore: 7.4,
     claudeCodeScore: 9.2,
-    antigravityCodeFactoryScore: 8.8,
+    antigravityCodeFactoryScore: 9.3,
     antigravitySummary:
       "Multimodal read_file (text/image/pdf/video/audio), edit_file, write_file, async/daemon run_command, search_web, schedule, browser, and image-generator. Missing native Glob, Grep, WebFetch, and LSP tools in App/CLI agent loop.",
     claudeCodeSummary:
@@ -36,9 +36,9 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     gapAnalysis:
       "Without dedicated Glob and Grep tools in the general agent loop, raw Antigravity falls back to shell invocations via run_command—adding latency and noisier terminal output.",
     howToPlugAndExceed:
-      "Bundle a thin ripgrep/fd + ast-grep MCP server alongside Code Factory's companion LSP plugin so every agent surface gains deterministic structural search and AST codemods that surpass regex grep.",
+      "Shipped in Code Factory v3.2.0: opt-in companion plugin plugins/code-factory-lsp bundles ast-grep-mcp structural AST search alongside mcp-language-server (vtsls, pyright, gopls) and skills/cf-code-intel/SKILL.md so every Antigravity surface gains syntax-aware structural queries that surpass regex grep.",
     winnerRaw: "claude-code",
-    winnerWithCodeFactory: "tie",
+    winnerWithCodeFactory: "antigravity",
   },
   {
     id: "lifecycle-hooks-engine",
@@ -104,7 +104,7 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     category: "intelligence",
     antigravityRawScore: 6.2,
     claudeCodeScore: 9.3,
-    antigravityCodeFactoryScore: 8.9,
+    antigravityCodeFactoryScore: 9.4,
     antigravitySummary:
       "Available inside Antigravity IDE (VS Code diagnostics) and CLI /codesearch, but not exposed as structured semantic tools to the general App/CLI agent loop.",
     claudeCodeSummary:
@@ -112,9 +112,9 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     gapAnalysis:
       "Large cross-file refactors in App or headless CLI rely on text search instead of compiler-backed symbol graphs and real-time diagnostics.",
     howToPlugAndExceed:
-      "Pair an opt-in companion code-factory-lsp plugin (pinned mcp-language-server + ast-grep MCP over stdio) with single-file PostToolUse type/lint checks so App, CLI, and Headless sessions share IDE-grade semantic navigation.",
+      "Shipped in Code Factory v3.2.0: opt-in companion plugin plugins/code-factory-lsp (scoped mcpServers.<name>.variables, mcp-language-server for vtsls/pyright/gopls, ast-grep-mcp, skills/cf-code-intel/SKILL.md, and read-only check-lsp-prereqs.sh --json) paired with PostToolUse <2s single-file lint checks gives App, CLI, and Headless sessions IDE-grade semantic navigation without bloating base code-factory.",
     winnerRaw: "claude-code",
-    winnerWithCodeFactory: "tie",
+    winnerWithCodeFactory: "antigravity",
   },
   {
     id: "permissions-sandboxing",
@@ -169,7 +169,7 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     gapAnalysis:
       "Antigravity dominates full-stack visual feedback out of the box—there is no parity gap to close, only untapped upside.",
     howToPlugAndExceed:
-      "Automate Stage 4 visual WCAG 2.1 AA audits across 375px, 768px, and 1440px via the built-in browser subagent and ship an interactive Code Factory Mission Control MCP App pane.",
+      "Shipped in Code Factory v3.2.0: interactive Mission Control MCP App (mcp_config.json -> ui://mission-control/app.html) with aux_pane and global entrypoints, strict default-src 'none' single-file CSP bundle, live .memory/ & Feature Map inspection, two-phase confirmed cf-rewind restores, and sidecar telemetry alongside automated Stage 4 375px/768px/1440px browser WCAG audits.",
     winnerRaw: "antigravity",
     winnerWithCodeFactory: "antigravity",
   },
@@ -199,7 +199,7 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     category: "platform",
     antigravityRawScore: 6.9,
     claudeCodeScore: 9.3,
-    antigravityCodeFactoryScore: 8.7,
+    antigravityCodeFactoryScore: 9.3,
     antigravitySummary:
       "agy -p --output-format text|json|stream-json --sandbox --model and an async Python SDK (google-antigravity). Missing an official TypeScript SDK, --max-budget-usd hard cap, and explicit subagent depth env caps.",
     claudeCodeSummary:
@@ -207,9 +207,9 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     gapAnalysis:
       "Unattended CI runs risk runaway token spend or infinite retry loops without a hard cost/step circuit breaker, and JS/TS teams lack a first-party SDK.",
     howToPlugAndExceed:
-      "Shipped in Code Factory v3.1.0: PreInvocation runaway loop-breaker (hooks/pre-invocation.py emits terminationBehavior: terminate after 5 consecutive identical tool failures); Phase 3 wraps agy -p --output-format stream-json / Python SDK in a budget-capped CI runner emitting SARIF & JUnit reports.",
+      "Shipped in Code Factory v3.2.0: pure Python 3 stdlib scripts/cf-ci-runner.py wraps agy -p --output-format stream-json --sandbox with client-side --max-turns, --max-seconds, and --max-budget-usd circuit breakers, strict fail-closed SHIP/BLOCK JSON verdict validation, secret redaction, JUnit XML & SARIF 2.1.0 outputs, and least-privilege templates/github/cf-pr-gate.yml—paired with hooks/pre-invocation.py's 5-failure runaway loop-breaker.",
     winnerRaw: "claude-code",
-    winnerWithCodeFactory: "claude-code",
+    winnerWithCodeFactory: "tie",
   },
   {
     id: "plugin-mcp-ecosystem",
@@ -218,7 +218,7 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     category: "platform",
     antigravityRawScore: 8.3,
     claudeCodeScore: 8.8,
-    antigravityCodeFactoryScore: 9.4,
+    antigravityCodeFactoryScore: 9.6,
     antigravitySummary:
       "Unified plugin bundle (plugin.json, rules/, skills/, agents/, hooks.json, mcp_config.json, sidecars/), Marketplace + multi-account OAuth (AGY_ACCOUNT), and built-in agy plugin import claude. Streamable HTTP only; plugin MCP requires declared variables.",
     claudeCodeSummary:
@@ -226,7 +226,7 @@ const RAW_HARNESS_DIMENSIONS: HarnessDimension[] = [
     gapAnalysis:
       "Legacy 2024-11-05 SSE MCP endpoints require mcp-remote bridging, and raw OS env vars are ignored unless declared in plugin variables.",
     howToPlugAndExceed:
-      "Shipped in Code Factory v3.1.0 as a self-contained portable plugin (<= 10 KB global rules + 20 skills including cf-rewind + 5 least-privilege personas + 7-hook, 5-event Core Hooks across 9 hook resources + 0600 Unix-socket sidecar + bundled workflows/cf-qa-gate and workflows/cf-implement-spec), with Phase 3 adding companion code-factory-lsp; bridge legacy SSE via pinned mcp-remote only when needed, and use AGY_ACCOUNT for clean multi-tenant cloud ops.",
+      "Shipped in Code Factory v3.2.0 as a self-contained portable plugin (<= 10 KB global rules + 20 skills + 5 least-privilege personas + 7-hook, 5-event Core Hooks + 0600 Unix-socket sidecar + bundled workflows + zero-variable ${PLUGIN_ROOT} Mission Control MCP App in root mcp_config.json + opt-in companion plugins/code-factory-lsp with scoped mcpServers.<name>.variables + scripts/cf-ci-runner.py); bridge legacy SSE via pinned mcp-remote only when needed.",
     winnerRaw: "claude-code",
     winnerWithCodeFactory: "antigravity",
   },

@@ -386,12 +386,42 @@ export const WebsiteFactoryLabSchema = MicroLabBaseSchema.extend({
   geoChecks: z.array(WebsiteGeoCheckSchema).min(2).max(5),
 });
 
+export const CiStreamTraceScenarioSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/).max(60),
+  label: z.string().min(1).max(120),
+  eli5Label: z.string().min(1).max(120),
+  model: z.enum(["gemini-2.5-flash", "gemini-2.5-pro", "gemini-4-neon"]),
+  simulatedTurns: z.number().int().min(1).max(40),
+  simulatedSeconds: z.number().int().min(5).max(900),
+  inputTokens: z.number().int().min(0).max(5_000_000),
+  cacheReadTokens: z.number().int().min(0).max(5_000_000),
+  outputTokens: z.number().int().min(0).max(1_000_000),
+  thinkingTokens: z.number().int().min(0).max(1_000_000),
+  expectedVerdict: z.enum(["SHIP", "BLOCK"]),
+  sampleDefectRuleId: z.string().min(1).max(40),
+  sampleDefectFile: z.string().min(1).max(120),
+  sampleDefectLine: z.number().int().min(1).max(10000),
+  explanation: z.string().min(1).max(280),
+});
+
+export const CiBudgetSarifLabSchema = MicroLabBaseSchema.extend({
+  kind: z.literal("ci-budget-sarif"),
+  defaultScenarioId: z.string().min(1).max(60),
+  defaultMaxTurns: z.number().int().min(1).max(30).default(12),
+  defaultMaxSeconds: z.number().int().min(30).max(900).default(300),
+  defaultMaxBudgetUsd: z.number().min(0.1).max(10).default(1.5),
+  targetMaxTurns: z.number().int().min(1).max(30).default(12),
+  targetMaxBudgetUsd: z.number().min(0.1).max(10).default(1.5),
+  scenarios: z.array(CiStreamTraceScenarioSchema).min(2).max(4),
+});
+
 export const MicroLabSchema = z.discriminatedUnion("kind", [
   ScenarioDrillLabSchema,
   ContextBudgetLabSchema,
   LoopAutonomyLabSchema,
   SwarmPartitionLabSchema,
   WebsiteFactoryLabSchema,
+  CiBudgetSarifLabSchema,
 ]);
 
 export const CodeSnippetSchema = z.object({
@@ -444,6 +474,9 @@ export const RepoResourceCategorySchema = z.enum([
   "hook",
   "sidecar",
   "workflow",
+  "mcp-app",
+  "companion-plugin",
+  "ci-runner",
   "memory",
   "plan",
   "manifest",
@@ -471,6 +504,9 @@ export const RepoManifestSchema = z.object({
     hooks: z.number().int().nonnegative(),
     sidecars: z.number().int().nonnegative().default(0),
     workflows: z.number().int().nonnegative().default(0),
+    mcpApps: z.number().int().nonnegative().default(0),
+    companionPlugins: z.number().int().nonnegative().default(0),
+    ciRunners: z.number().int().nonnegative().default(0),
     memory: z.number().int().nonnegative(),
     plans: z.number().int().nonnegative(),
     courses: z.number().int().nonnegative(),
@@ -565,4 +601,6 @@ export type ContextBudgetLab = z.infer<typeof ContextBudgetLabSchema>;
 export type LoopAutonomyLab = z.infer<typeof LoopAutonomyLabSchema>;
 export type SwarmPartitionLab = z.infer<typeof SwarmPartitionLabSchema>;
 export type WebsiteFactoryLab = z.infer<typeof WebsiteFactoryLabSchema>;
+export type CiStreamTraceScenario = z.infer<typeof CiStreamTraceScenarioSchema>;
+export type CiBudgetSarifLab = z.infer<typeof CiBudgetSarifLabSchema>;
 export type MicroLab = z.infer<typeof MicroLabSchema>;

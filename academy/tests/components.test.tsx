@@ -2006,9 +2006,10 @@ describe("CourseEmblem & Course Visual Themes (Stage B)", () => {
     { slug: "enterprise-product-video-studio", courseNumber: 6, expectedColorToken: "rose" },
     { slug: "orchestration-showcase", courseNumber: 7, expectedColorToken: "cyan" },
     { slug: "vibe-website-factory", courseNumber: 8, expectedColorToken: "amber" },
+    { slug: "mission-control-and-ci", courseNumber: 9, expectedColorToken: "cyan" },
   ] as const;
 
-  it("renders clean decorative SVGs (aria-hidden='true') with distinct themes across all 9 canonical courses (00-08) and future Course 09 fallback", () => {
+  it("renders clean decorative SVGs (aria-hidden='true', zero hardcoded hex) with distinct themes across all 10 canonical courses (00-09) and future Course 10 fallback", () => {
     const renderedSvgMarkup = new Set<string>();
     const observedColorFamilies = new Set<string>();
 
@@ -2036,6 +2037,7 @@ describe("CourseEmblem & Course Visual Themes (Stage B)", () => {
       expect(svg).toHaveAttribute("aria-hidden", "true");
       expect(svg).toHaveAttribute("viewBox", "0 0 32 32");
       expect(svg?.querySelectorAll("path, rect, circle, line").length).toBeGreaterThan(0);
+      expect(svg!.innerHTML).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
 
       renderedSvgMarkup.add(svg!.innerHTML);
       unmount();
@@ -2047,19 +2049,26 @@ describe("CourseEmblem & Course Visual Themes (Stage B)", () => {
     expect(course08Theme.topBarClass).toContain("amber-glow");
     expect(course08Theme.topBarClass).toContain("emerald-glow");
 
-    // All 5 semantic theme families (emerald, cyan, violet, amber, rose) and 9 distinct artworks are present
+    // Course 09 (mission-control-and-ci) uses the Cyan & Emerald theme with token-driven SVG
+    const course09Theme = getCourseVisualTheme("mission-control-and-ci", 9);
+    expect(course09Theme.themeLabel).toContain("Cyan & Emerald");
+    expect(course09Theme.topBarClass).toContain("cyan-glow");
+    expect(course09Theme.topBarClass).toContain("violet-glow");
+    expect(course09Theme.topBarClass).toContain("emerald-glow");
+
+    // All 5 semantic theme families (emerald, cyan, violet, amber, rose) and 10 distinct artworks are present
     expect(observedColorFamilies).toEqual(
       new Set(["emerald", "cyan", "violet", "amber", "rose"]),
     );
-    expect(renderedSvgMarkup.size).toBe(9);
+    expect(renderedSvgMarkup.size).toBe(10);
 
-    // Future Course 09 fallback (unknown slug) wraps deterministically via modulo to Course 00 (emerald)
+    // Future Course 10 fallback (unknown slug) wraps deterministically via modulo to Course 00 (emerald)
     const course00Theme = getCourseVisualTheme("zero-to-one-foundations", 0);
-    const course09FallbackTheme = getCourseVisualTheme("future-course-09", 9);
-    expect(course09FallbackTheme).toEqual(course00Theme);
+    const course10FallbackTheme = getCourseVisualTheme("future-course-10", 10);
+    expect(course10FallbackTheme).toEqual(course00Theme);
 
     const { container: fallbackContainer, unmount: unmountFallback } = render(
-      <CourseEmblem slug="future-course-09" courseNumber={9} />,
+      <CourseEmblem slug="future-course-10" courseNumber={10} />,
     );
     const fallbackWrapper = fallbackContainer.firstElementChild as HTMLElement | null;
     expect(fallbackWrapper).toHaveAttribute("aria-hidden", "true");
@@ -2073,7 +2082,7 @@ describe("CourseEmblem & Course Visual Themes (Stage B)", () => {
     // Negative boundary courseNumber with unknown slug also resolves safely without throwing
     const negativeFallbackTheme = getCourseVisualTheme("future-course-negative", -1);
     expect(negativeFallbackTheme).toEqual(
-      getCourseVisualTheme("vibe-website-factory", 8),
+      getCourseVisualTheme("mission-control-and-ci", 9),
     );
   });
 
@@ -2342,7 +2351,7 @@ describe("FourDomainShowcase (Step 5 Proven 4-Domain Method)", () => {
   });
 });
 
-describe("RepoResourceExplorer (v3.1.0 Sidecars & Workflows Tabs)", () => {
+describe("RepoResourceExplorer (v3.1.0 & v3.2.0 Phase 3 Category Tabs)", () => {
   const SAMPLE_RESOURCES: RepoResource[] = [
     {
       id: "hook:checkpoint-hook-py",
@@ -2384,13 +2393,43 @@ describe("RepoResourceExplorer (v3.1.0 Sidecars & Workflows Tabs)", () => {
       sizeBytes: 1536,
       stageRef: "Bundled Workflows",
     },
+    {
+      id: "mcp-app:mcp_config-json",
+      category: "mcp-app",
+      name: "mcp_config.json (Mission Control MCP Entrypoint)",
+      relativePath: "mcp_config.json",
+      summary: "Zero-variable Mission Control MCP App server config.",
+      content: '{"mcpServers":{"mission-control":{"command":"node"}}}',
+      sizeBytes: 256,
+      stageRef: "Phase 3: Mission Control MCP App",
+    },
+    {
+      id: "companion-plugin:cf-code-intel",
+      category: "companion-plugin",
+      name: "code-factory-lsp/cf-code-intel (Semantic LSP Skill)",
+      relativePath: "plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md",
+      summary: "Opt-in semantic LSP & ast-grep skill.",
+      content: "# cf-code-intel\n",
+      sizeBytes: 1024,
+      stageRef: "Phase 3: Companion LSP & AST",
+    },
+    {
+      id: "ci-runner:cf-ci-runner-py",
+      category: "ci-runner",
+      name: "cf-ci-runner.py (Budget-Capped Headless CI Runner)",
+      relativePath: "scripts/cf-ci-runner.py",
+      summary: "Budget-capped agy -p stream-json CI runner emitting SARIF 2.1.0 and JUnit XML.",
+      content: "# cf-ci-runner.py\n",
+      sizeBytes: 4096,
+      stageRef: "Phase 3: Headless CI & SARIF Gate",
+    },
   ];
 
-  it("renders Sidecars and Workflows category tabs with counts and filters sidecar and workflow items accurately", () => {
+  it("renders Sidecars, Workflows, MCP Apps, Companion LSP, and CI Runner category tabs with counts and filters accurately", () => {
     render(
       <RepoResourceExplorer
         resources={SAMPLE_RESOURCES}
-        syncedAt="2026-11-26T08:00:00.000Z"
+        syncedAt="2026-12-06T08:00:00.000Z"
       />,
     );
 
@@ -2404,12 +2443,24 @@ describe("RepoResourceExplorer (v3.1.0 Sidecars & Workflows Tabs)", () => {
     const workflowsTab = within(categoryGroup).getByRole("button", {
       name: /Workflows\s*\(1\)/i,
     });
+    const mcpAppsTab = within(categoryGroup).getByRole("button", {
+      name: /MCP Apps\s*\(1\)/i,
+    });
+    const companionTab = within(categoryGroup).getByRole("button", {
+      name: /Companion LSP\s*\(1\)/i,
+    });
+    const ciRunnerTab = within(categoryGroup).getByRole("button", {
+      name: /CI Runner\s*\(1\)/i,
+    });
     const allTab = within(categoryGroup).getByRole("button", {
-      name: /All\s*\(4\)/i,
+      name: /All\s*\(7\)/i,
     });
 
     expect(sidecarsTab).toHaveAttribute("aria-pressed", "false");
     expect(workflowsTab).toHaveAttribute("aria-pressed", "false");
+    expect(mcpAppsTab).toHaveAttribute("aria-pressed", "false");
+    expect(companionTab).toHaveAttribute("aria-pressed", "false");
+    expect(ciRunnerTab).toHaveAttribute("aria-pressed", "false");
     expect(allTab).toHaveAttribute("aria-pressed", "true");
 
     // Click Sidecars tab -> shows only sidecar resources
@@ -2445,6 +2496,32 @@ describe("RepoResourceExplorer (v3.1.0 Sidecars & Workflows Tabs)", () => {
       screen.queryByText("sidecars/telemetry-memory/sidecar.json"),
     ).not.toBeInTheDocument();
 
+    // Click MCP Apps tab -> shows only mcp-app resources
+    fireEvent.click(mcpAppsTab);
+    expect(mcpAppsTab).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByText("mcp_config.json").length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.queryByText("scripts/cf-ci-runner.py"),
+    ).not.toBeInTheDocument();
+
+    // Click Companion LSP tab -> shows only companion-plugin resources
+    fireEvent.click(companionTab);
+    expect(companionTab).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getAllByText("plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText("mcp_config.json")).not.toBeInTheDocument();
+
+    // Click CI Runner tab -> shows only ci-runner resources
+    fireEvent.click(ciRunnerTab);
+    expect(ciRunnerTab).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getAllByText("scripts/cf-ci-runner.py").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.queryByText("plugins/code-factory-lsp/skills/cf-code-intel/SKILL.md"),
+    ).not.toBeInTheDocument();
+
     // Click All tab -> restores all resources
     fireEvent.click(allTab);
     expect(allTab).toHaveAttribute("aria-pressed", "true");
@@ -2453,6 +2530,9 @@ describe("RepoResourceExplorer (v3.1.0 Sidecars & Workflows Tabs)", () => {
     ).toBeGreaterThanOrEqual(1);
     expect(
       screen.getAllByText("sidecars/telemetry-memory/sidecar.json").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText("scripts/cf-ci-runner.py").length,
     ).toBeGreaterThanOrEqual(1);
   });
 });

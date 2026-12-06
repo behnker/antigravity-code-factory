@@ -35,6 +35,15 @@ BLOCK_END = "<!-- docs-sync:inventory:end -->"
 # .memory/architecture.md must be looked at in the same change.
 SURFACE_PATTERNS = (
     "plugin.json",
+    "mcp_config.json",
+    "mcp-apps/*/package.json",
+    "mcp-apps/*/src/*",
+    "plugins/code-factory-lsp/plugin.json",
+    "plugins/code-factory-lsp/mcp_config.json",
+    "plugins/code-factory-lsp/skills/*/SKILL.md",
+    "plugins/code-factory-lsp/scripts/*",
+    "scripts/cf-ci-runner.py",
+    "templates/github/cf-pr-gate.yml",
     "hooks.json",
     "hooks/*.py",
     "rules/AGENTS.md",
@@ -134,6 +143,18 @@ def collect_inventory(root: Path = REPO_ROOT) -> dict:
             methods = sorted(set(HTTP_METHOD_RE.findall(path.read_text(encoding="utf-8"))))
             routes.append({"path": "/" + rel, "methods": methods})
 
+    companion_skills: list[str] = []
+    plugins_root = root / "plugins"
+    if plugins_root.is_dir():
+        companion_skills = sorted(
+            p.parent.name for p in plugins_root.glob("*/skills/*/SKILL.md") if p.is_file()
+        )
+
+    ci_runners: list[str] = []
+    ci_runner_path = root / "scripts" / "cf-ci-runner.py"
+    if ci_runner_path.is_file():
+        ci_runners.append("scripts/cf-ci-runner.py")
+
     return {
         "version": plugin["version"],
         "skills": subdirs_with("skills", "SKILL.md"),
@@ -142,6 +163,10 @@ def collect_inventory(root: Path = REPO_ROOT) -> dict:
         "events": sorted({h["event"] for h in hooks}),
         "sidecars": subdirs_with("sidecars", "sidecar.json"),
         "workflows": subdirs_with("workflows", "workflow.json"),
+        "mcp_apps": subdirs_with("mcp-apps", "package.json"),
+        "companion_plugins": subdirs_with("plugins", "plugin.json"),
+        "companion_skills": companion_skills,
+        "ci_runners": ci_runners,
         "adrs": adrs,
         "courses": courses,
         "routes": routes,
@@ -165,6 +190,12 @@ def render_inventory_block(inv: dict) -> str:
         for c in inv["courses"]
     ]
     route_items = [f"{'/'.join(r['methods']) or '?'} {r['path']}" for r in inv["routes"]]
+    companion_plugins = inv.get("companion_plugins", [])
+    companion_skills = inv.get("companion_skills", [])
+    mcp_apps = inv.get("mcp_apps", [])
+    ci_runners = inv.get("ci_runners", [])
+
+    companion_suffix = f" (skills: {code(companion_skills)})" if companion_skills else ""
 
     lines = [
         BLOCK_START,
@@ -178,6 +209,9 @@ def render_inventory_block(inv: dict) -> str:
         hook_lines,
         f"- **Sidecars ({len(inv['sidecars'])}):** {code(inv['sidecars'])}",
         f"- **Workflows ({len(inv['workflows'])}):** {code(inv['workflows'])}",
+        f"- **MCP Apps ({len(mcp_apps)}):** {code(mcp_apps)}",
+        f"- **Companion plugins ({len(companion_plugins)}):** {code(companion_plugins)}{companion_suffix}",
+        f"- **Headless CI runners ({len(ci_runners)}):** {code(ci_runners)}",
         f"- **Academy courses ({len(inv['courses'])}):** {code(course_items)}",
         f"- **Academy API routes ({len(inv['routes'])}):** {code(route_items)}",
         f"- **ADRs ({len(inv['adrs'])}):**",
@@ -241,6 +275,10 @@ def check_names(
         + inv["agents"]
         + inv["workflows"]
         + inv["sidecars"]
+        + inv.get("mcp_apps", [])
+        + inv.get("companion_plugins", [])
+        + inv.get("companion_skills", [])
+        + inv.get("ci_runners", [])
         + [h["script"] for h in inv["hooks"]]
     )
     if include_adrs:
@@ -249,7 +287,14 @@ def check_names(
         if name not in text:
             problems.append(f"{label}: does not mention `{name}`.")
 
-    known_cf = set(inv["skills"]) | set(inv["agents"]) | set(inv["workflows"])
+    known_cf = (
+        set(inv["skills"])
+        | set(inv["agents"])
+        | set(inv["workflows"])
+        | set(inv.get("companion_skills", []))
+        | {Path(runner).stem for runner in inv.get("ci_runners", [])}
+        | {"cf-code-intel", "cf-ci-runner", "cf-pr-gate"}
+    )
     for token in sorted(set(CF_TOKEN_RE.findall(text)) - known_cf):
         problems.append(f"{label}: mentions `{token}`, which no longer exists.")
 
