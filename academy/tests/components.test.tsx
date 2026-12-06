@@ -24,6 +24,7 @@ import {
   ANTIGRAVITY_STEERING_COMMANDS,
 } from "@/lib/contracts";
 import { createDefaultProgress } from "@/lib/prompt-engine";
+import { CODE_FACTORY_SHORT_LABEL } from "@/lib/version";
 import type {
   Course,
   CourseIllustration,
@@ -1830,19 +1831,19 @@ describe("4-Layer Antigravity Architecture Explorer & Contracts", () => {
       .getByText("Raw Antigravity Baseline")
       .closest(".rounded-xl");
     const upgradeCardInMode = within(inspector)
-      .getByText("+ Code Factory v3.0 Upgrade")
+      .getByText(`+ ${CODE_FACTORY_SHORT_LABEL} Upgrade`)
       .closest(".rounded-xl");
 
     expect(rawBaselineCardInMode).toHaveClass("border-amber-glow/55", "bg-amber-glow/10");
     expect(upgradeCardInMode).toHaveClass("border-glass-border", "bg-void-900/60");
 
-    // Toggle harnessMode to "code-factory-v3" -> highlights + Code Factory v3.0 Upgrade card
+    // Toggle harnessMode to "code-factory-v3" -> highlights + Code Factory Upgrade card
     rerender(<AntigravityArchitectureExplorer harnessMode="code-factory-v3" />);
     expect(
       within(inspector).getByText("Raw Antigravity Baseline").closest(".rounded-xl"),
     ).toHaveClass("border-glass-border", "bg-void-900/60");
     expect(
-      within(inspector).getByText("+ Code Factory v3.0 Upgrade").closest(".rounded-xl"),
+      within(inspector).getByText(`+ ${CODE_FACTORY_SHORT_LABEL} Upgrade`).closest(".rounded-xl"),
     ).toHaveClass("border-cyan-glow/60", "bg-cyan-glow/10");
 
     // Cross-jump #1: Click "Sandbox" chip inside Mode Guide -> jumps to Terminal Sandbox Block Guide
@@ -1862,7 +1863,7 @@ describe("4-Layer Antigravity Architecture Explorer & Contracts", () => {
 
     // In Block Guide, verify harnessMode="code-factory-v3" vs "raw" updates highlighted card & status badge
     expect(
-      within(inspector).getByText("+ Code Factory v3.0 Upgrade").closest(".rounded-xl"),
+      within(inspector).getByText(`+ ${CODE_FACTORY_SHORT_LABEL} Upgrade`).closest(".rounded-xl"),
     ).toHaveClass("border-cyan-glow/60", "bg-cyan-glow/10");
     expect(
       within(inspector).getByText("Raw Antigravity Baseline").closest(".rounded-xl"),
@@ -1876,7 +1877,7 @@ describe("4-Layer Antigravity Architecture Explorer & Contracts", () => {
       within(inspector).getByText("Raw Antigravity Baseline").closest(".rounded-xl"),
     ).toHaveClass("border-amber-glow/55", "bg-amber-glow/10");
     expect(
-      within(inspector).getByText("+ Code Factory v3.0 Upgrade").closest(".rounded-xl"),
+      within(inspector).getByText(`+ ${CODE_FACTORY_SHORT_LABEL} Upgrade`).closest(".rounded-xl"),
     ).toHaveClass("border-glass-border", "bg-void-900/60");
     expect(within(inspector).getAllByText("Open Gap")).toHaveLength(2);
     expect(within(inspector).getAllByText("Parity+")).toHaveLength(1);

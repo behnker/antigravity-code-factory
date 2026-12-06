@@ -4,6 +4,7 @@ import { ArrowRight, Layers, Sparkles, Terminal } from "lucide-react";
 import type { HarnessMode } from "@/lib/contracts";
 import type { RepoManifest } from "@/lib/schemas";
 import { AntigravityArchitectureExplorer } from "@/components/AntigravityArchitectureExplorer";
+import { CODE_FACTORY_SHORT_LABEL } from "@/lib/version";
 
 export interface HeroShowcaseProps {
   manifest: RepoManifest;
@@ -61,8 +62,8 @@ export function HeroShowcase({
               New to building software with AI? Explore the 4-layer Antigravity
               operating model below—see how you steer 7 escalating Agent Modes
               powered by shared Tools, Memory, and Safety Guardrails—then follow
-              plain-English courses and copy-ready prompts to ship with Code
-              Factory v3.1.
+              plain-English courses and copy-ready prompts to ship with{" "}
+              {CODE_FACTORY_SHORT_LABEL}.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -93,7 +94,7 @@ export function HeroShowcase({
             <div
               className="glass-panel inline-flex w-full rounded-xl p-1 sm:w-auto"
               role="group"
-              aria-label="Toggle between Raw Antigravity and Antigravity plus Code Factory v3.1"
+              aria-label={`Toggle between Raw Antigravity and Antigravity plus ${CODE_FACTORY_SHORT_LABEL}`}
             >
               <button
                 type="button"
@@ -117,7 +118,7 @@ export function HeroShowcase({
                     : "text-ink-secondary hover:text-ink-primary"
                 }`}
               >
-                + Code Factory v3.1
+                + {CODE_FACTORY_SHORT_LABEL}
               </button>
             </div>
           </div>

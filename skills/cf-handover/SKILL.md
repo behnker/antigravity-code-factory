@@ -9,6 +9,7 @@ description: >-
 # Skill: Session Handover
 
 1. Execute the project's test suite (e.g., `npm test`, `pytest`, `cargo test`, or project equivalent) and capture pass/fail results.
+   - **Docs sync:** If `scripts/check_docs_sync.py` exists, run `python3 scripts/check_docs_sync.py --changed` and fix any drift before continuing. Otherwise, review `README.md` and `.memory/architecture.md` against this session's changes (versions, counts, modules, ADRs) and update them.
 2. Inspect repository state:
    - `git status -s`
    - `git rev-parse --abbrev-ref HEAD && git rev-parse --short HEAD`

@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# Docs-sync pre-commit gate. Enable once per clone:
+#   git config core.hooksPath .githooks
+# Bypass for an emergency commit only: git commit --no-verify
+exec python3 scripts/check_docs_sync.py --staged

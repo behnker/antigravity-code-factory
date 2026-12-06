@@ -26,6 +26,7 @@ import {
   type BuildingBlockSpec,
   type HarnessMode,
 } from "@/lib/contracts";
+import { CODE_FACTORY_SHORT_LABEL } from "@/lib/version";
 
 export interface AntigravityArchitectureExplorerProps {
   harnessMode: HarnessMode;
@@ -1452,7 +1453,7 @@ export function AntigravityArchitectureExplorer({
                 </div>
               </div>
 
-              {/* Raw vs Code Factory v3.0 comparison */}
+              {/* Raw vs Code Factory comparison */}
               <div className="space-y-2.5 border-t border-glass-border pt-3">
                 <div
                   className={`rounded-xl border p-3 ${
@@ -1477,7 +1478,7 @@ export function AntigravityArchitectureExplorer({
                   }`}
                 >
                   <span className="font-mono text-xs font-semibold text-cyan-glow">
-                    + Code Factory v3.0 Upgrade
+                    + {CODE_FACTORY_SHORT_LABEL} Upgrade
                   </span>
                   <p className="mt-1 text-xs leading-relaxed text-ink-primary">
                     {selectedMode.codeFactoryUpgrade}
@@ -1563,7 +1564,7 @@ export function AntigravityArchitectureExplorer({
                 </div>
               </div>
 
-              {/* Raw vs Code Factory v3.0 comparison */}
+              {/* Raw vs Code Factory comparison */}
               <div className="space-y-2.5 border-t border-glass-border pt-3">
                 <div
                   className={`rounded-xl border p-3 ${
@@ -1592,7 +1593,7 @@ export function AntigravityArchitectureExplorer({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-cyan-glow">
-                      + Code Factory v3.0 Upgrade
+                      + {CODE_FACTORY_SHORT_LABEL} Upgrade
                     </span>
                     <StatusBadge status={selectedBlock.statusCodeFactory} />
                   </div>

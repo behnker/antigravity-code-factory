@@ -10,6 +10,7 @@ import {
   type HarnessNodeSpec,
 } from "@/lib/contracts";
 import WebGLFallbackCard from "./WebGLFallbackCard";
+import { CODE_FACTORY_SHORT_LABEL } from "@/lib/version";
 
 const PALETTE = {
   cyan: 0x38bdf8,
@@ -669,7 +670,7 @@ export default function HarnessConstellationScene({
       });
     });
 
-    // 4. Code Factory v3.0 Shield Dome (scales & fades in upgraded mode)
+    // 4. Code Factory Shield Dome (scales & fades in upgraded mode)
     const shieldGroup = new THREE.Group();
     constellationGroup.add(shieldGroup);
 
@@ -852,7 +853,7 @@ export default function HarnessConstellationScene({
             Math.cos(elapsedTime * 4.7 + node.phaseOffset) * instability,
         );
 
-        // Color transition: amber pulse for raw gaps -> emerald/cyan harmony in Code Factory v3
+        // Color transition: amber pulse for raw gaps -> emerald/cyan harmony in Code Factory mode
         if (isGapRaw) {
           workingColor.lerpColors(amberColor, node.upgradedColor, shieldMix);
         } else {
@@ -1219,7 +1220,7 @@ export default function HarnessConstellationScene({
             )}
             <span>
               {isUpgraded
-                ? "Code Factory v3.0 Shield Active"
+                ? `${CODE_FACTORY_SHORT_LABEL} Shield Active`
                 : `Raw Antigravity · ${gapCount} Open Gaps`}
             </span>
           </span>

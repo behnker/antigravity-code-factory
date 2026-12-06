@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import type { HarnessMode } from "@/lib/contracts";
+import { CODE_FACTORY_LABEL } from "@/lib/version";
 
 export interface GlassNavbarProps {
   completionPercent: number;
@@ -92,7 +93,7 @@ export function GlassNavbar({
               Antigravity Academy
             </span>
             <span className="font-mono text-xs text-ink-muted">
-              Code Factory v3.0
+              {CODE_FACTORY_LABEL}
             </span>
           </span>
         </a>

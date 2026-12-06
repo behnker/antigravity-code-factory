@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { HarnessMode } from "@/lib/contracts";
 import type { HarnessDimension } from "@/lib/schemas";
+import { CODE_FACTORY_SHORT_LABEL } from "@/lib/version";
 
 export interface HarnessComparisonLabProps {
   dimensions: HarnessDimension[];
@@ -195,7 +196,7 @@ export function HarnessComparisonLab({
             </h2>
             <p className="text-sm leading-relaxed text-ink-secondary">
               Toggle between Raw Antigravity and Antigravity fortified with the
-              Enterprise Code Factory v3.0 harness to see exactly where base
+              Enterprise {CODE_FACTORY_SHORT_LABEL} harness to see exactly where base
               gaps sit—and how deterministic hooks, specs, and sidecars flip the
               scorecard.
             </p>
@@ -228,7 +229,7 @@ export function HarnessComparisonLab({
                   : "text-ink-secondary hover:text-ink-primary"
               }`}
             >
-              Antigravity + Code Factory v3.0
+              Antigravity + {CODE_FACTORY_SHORT_LABEL}
             </button>
           </div>
         </div>
@@ -249,7 +250,7 @@ export function HarnessComparisonLab({
                 viewBox={`0 0 ${radarSize} ${radarSize}`}
                 className="h-72 w-full max-w-sm sm:h-80"
                 role="img"
-                aria-label="12-dimension radar chart comparing Claude Code, Raw Antigravity, and Antigravity with Code Factory v3.0"
+                aria-label={`12-dimension radar chart comparing Claude Code, Raw Antigravity, and Antigravity with ${CODE_FACTORY_SHORT_LABEL}`}
               >
                 {[2, 4, 6, 8, 10].map((level) => (
                   <polygon
@@ -354,7 +355,7 @@ export function HarnessComparisonLab({
                   className="h-2.5 w-2.5 rounded-full bg-cyan-glow"
                   aria-hidden="true"
                 />
-                Antigravity + Code Factory v3.0
+                Antigravity + {CODE_FACTORY_SHORT_LABEL}
               </span>
             </div>
           </div>
@@ -399,7 +400,7 @@ export function HarnessComparisonLab({
                 }`}
               >
                 <span className="font-mono text-xs text-cyan-glow">
-                  + Code Factory v3.0
+                  + {CODE_FACTORY_SHORT_LABEL}
                 </span>
                 <p className="mt-2 font-mono text-3xl font-bold text-cyan-glow">
                   {metrics.cfAvg.toFixed(1)}
@@ -417,7 +418,7 @@ export function HarnessComparisonLab({
             <div className="glass-panel flex-1 rounded-2xl p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-ink-primary">
-                  Dimension Verdict Breakdown ({harnessMode === "raw" ? "Raw Mode" : "Code Factory v3.0"})
+                  Dimension Verdict Breakdown ({harnessMode === "raw" ? "Raw Mode" : CODE_FACTORY_SHORT_LABEL})
                 </h3>
                 <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-glow">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -455,7 +456,7 @@ export function HarnessComparisonLab({
               <p className="mt-4 text-xs leading-relaxed text-ink-secondary">
                 {harnessMode === "raw"
                   ? "In Raw mode, Antigravity already dominates multi-agent swarms, Python run_workflow pipelines, and multimodal browser verification, while trailing on hook granularity, native LSP, and auto-memory."
-                  : "With Enterprise Code Factory v3.0 active, deterministic HITL hooks, two-stage feedback bridges, .memory/ sidecars, and companion LSP close every structural gap—putting Antigravity ahead overall."}
+                  : `With Enterprise ${CODE_FACTORY_SHORT_LABEL} active, deterministic HITL hooks, two-stage feedback bridges, .memory/ sidecars, and companion LSP close every structural gap—putting Antigravity ahead overall.`}
               </p>
             </div>
           </div>
@@ -552,7 +553,7 @@ export function HarnessComparisonLab({
                         <span className="text-ink-secondary">
                           {harnessMode === "raw"
                             ? "Raw Antigravity"
-                            : "Antigravity + Code Factory v3.0"}
+                            : `Antigravity + ${CODE_FACTORY_SHORT_LABEL}`}
                         </span>
                         <span
                           className={

@@ -18,6 +18,9 @@ Global Antigravity plugin implementing the **Enterprise Code Factory Blueprint (
 - `sidecars/telemetry-memory/` — `sidecar.json` + pure Python 3 stdlib `0600` `AF_UNIX` socket daemon (`sidecar.py`, with macOS `104`-byte `sun_path` fallback) for rotated JSONL audit logs, optional redacted `https://` webhooks (`CF_TELEMETRY_WEBHOOK_URL`), and bounded `<= 200`-line / `<= 3 KB` `.memory/auto-memory.md` distillation (`serve`, `status`, `flush`, `distill`, `stop`)
 - `workflows/` — Self-contained `run_workflow` SDLC pipelines (`workflows/cf-qa-gate/{workflow.json,workflow.py}`, `workflows/cf-implement-spec/{workflow.json,workflow.py}`) + `workflows/validate_workflows.py` (JSON Schema + `ast.PyCF_ALLOW_TOP_LEVEL_AWAIT` validator)
 - `skills/` — 20 `cf-*` workflow skills covering workspace bootstrapping (`cf-bootstrap`), session continuity (`cf-start`, `cf-handover`, `cf-rewind` Git-Shadow rollback), the full 6-stage SDLC (`cf-research`, `cf-grill-me`, `cf-plan`, `cf-implement`, `cf-qa-review`, `cf-deploy-staging`, `cf-triage`, `cf-learn`), Loop Engineering & Dual-Axis Eval (`cf-loop-engineer`, `cf-eval`), deterministic Next.js/TypeScript + `dependency-cruiser` verification (`cf-next-verify`), Feature Map Playwright/browser verification (`cf-verify-map`), and the 4-skill **Vibe Website Factory** pipeline (`cf-website-factory`, `cf-design-tokens`, `cf-threejs-craft`, `cf-geo-seo`)
+- `scripts/check_docs_sync.py` — Pure-stdlib docs drift gate: builds the plugin and Academy inventory from the filesystem and fails when this README or `.memory/architecture.md` falls out of sync (see [Keeping Docs in Sync](#keeping-docs-in-sync))
+- `.memory/` & `plans/` — Workspace memory (architecture, ADRs in `.memory/decisions/`, feature map, QA report, tasks, handover) and locked `plans/*-spec.md` specifications
+- `academy/` — **Antigravity Academy**, a Next.js 15 App Router learning platform (https://antigravity-academy-ten.vercel.app). It turns this repo's live resources into Zod-validated courses (`academy/content/courses/<slug>/course.json`) with Three.js visualizers, Mermaid diagrams, a HITL Hook Simulator, explainer videos and Interactive Micro-Labs. See [`.memory/architecture.md`](.memory/architecture.md) for modules, routes and the full inventory.
 
 ## Installation (Global Across All Projects)
 
@@ -34,10 +37,25 @@ ln -s "$(pwd)/antigravity-code-factory" ~/.gemini/config/plugins/code-factory
 python3 -m unittest discover -s hooks -p "test_*.py" -v
 python3 -m unittest hooks/test_phase2_checkpoints.py hooks/test_phase2_sidecar_workflows.py -v
 python3 workflows/validate_workflows.py
-ruff check hooks/ sidecars/ workflows/ skills/cf-rewind/
+ruff check hooks/ sidecars/ workflows/ skills/cf-rewind/ scripts/
 node --test skills/cf-verify-map/scripts/test_run_verify_map.mjs \
   skills/cf-design-tokens/scripts/tokens.test.mjs \
   skills/cf-threejs-craft/scripts/threejs.test.mjs \
   skills/cf-geo-seo/scripts/geo-seo.test.mjs
 bash skills/cf-next-verify/scripts/verify-stack.sh academy --skip-build
+python3 scripts/check_docs_sync.py --changed
 ```
+
+## Keeping Docs in Sync
+
+`README.md` and [`.memory/architecture.md`](.memory/architecture.md) are reviewed with every surface change. The surface is `plugin.json`, `hooks.json`, `hooks/*.py`, `rules/AGENTS.md`, `agents/`, `skills/*/SKILL.md`, `sidecars/`, `workflows/`, `.memory/decisions/`, and the Academy's `package.json`, `src/app/` and course bundles.
+
+1. `python3 scripts/check_docs_sync.py --write` regenerates the inventory block in `.memory/architecture.md` from the filesystem.
+2. Update the prose: the README intro and Structure, and the architecture Overview, Tech Stack and Modules sections.
+3. `python3 scripts/check_docs_sync.py --changed` confirms version, counts, names and ADR links match. It also fails if surface files changed without either doc being touched.
+
+Enforced by:
+- `hooks/test_docs_sync.py`, part of the standard unittest gate.
+- The always-on project rule `.agents/rules/docs-sync.md`.
+- The `cf-handover` docs-sync step.
+- An optional pre-commit hook: `git config core.hooksPath .githooks`.

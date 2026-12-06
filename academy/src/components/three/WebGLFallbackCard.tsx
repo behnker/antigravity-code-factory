@@ -9,6 +9,7 @@ import {
   type SdlcStageSpec,
 } from "@/lib/contracts";
 import type { SdlcStageKey } from "@/lib/schemas";
+import { CODE_FACTORY_SHORT_LABEL } from "@/lib/version";
 
 export type WebGLFallbackCardProps =
   | {
@@ -123,7 +124,7 @@ function HarnessSvgFallback({
               />
             )}
             <span>
-              {isUpgraded ? "Code Factory v3.0 Shield" : "Raw Antigravity"}
+              {isUpgraded ? `${CODE_FACTORY_SHORT_LABEL} Shield` : "Raw Antigravity"}
             </span>
           </span>
           <span className="hidden font-mono text-xs text-ink-secondary sm:inline">
