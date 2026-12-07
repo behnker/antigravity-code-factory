@@ -1,0 +1,28 @@
+Antigravity Enterprise Code Factory
+Copyright (c) 2026 Ralph Behnke
+
+This repository includes code and design-extraction concepts adapted from the
+following third-party open-source projects:
+
+--------------------------------------------------------------------------------
+google-labs-code/stitch-skills
+  Source:  https://github.com/google-labs-code/stitch-skills
+  Commit:  7a82e1b (2026-12-05)
+  Path:    plugins/stitch-design/skills/extract-design-md/scripts/extract-live-url.mjs
+  License: Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+
+  Adapted components in skills/cf-design-extract/scripts/extract-live-url.mjs:
+  - Color-space normalization helpers (oklabToHex, displayP3ToHex, parseColor,
+    normalizeColor, luminanceOf, colorSchemeForBackground)
+  - Primary CTA button & card selection heuristics (pickPrimaryButton, pickCard)
+  - Tailwind --tw-* custom-property filter (filterCustomProperties)
+
+  Modifications by Antigravity Enterprise Code Factory:
+  - Replaced unpinned runtime Puppeteer install with project-local Playwright
+    resolution and exit-code 3 fallback to Antigravity's browser subagent.
+  - Added DNS-resolved IPv4/IPv6/redirect SSRF guard (ssrf-guard.mjs) and
+    fail-closed Chromium sandbox enforcement (removed --no-sandbox fallback).
+  - Extended extraction to 375px/768px/1440px multi-viewport capture,
+    horizontal overflow detection, :focus-visible sampling, and same-origin
+    @media breakpoint extraction.
+--------------------------------------------------------------------------------

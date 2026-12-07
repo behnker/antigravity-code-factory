@@ -858,7 +858,7 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
     return textFields.some((field) => typeof field === "string" && field.includes(skillSlug));
   }
 
-  it("enforces 100% (20/20) standalone Prompt Vault + Curriculum step traceability, companion cf-code-intel linkage, and valid step.promptId resolution across all 11 courses", () => {
+  it("enforces 100% (21/21) standalone Prompt Vault + Curriculum step traceability, companion cf-code-intel linkage, and valid step.promptId resolution across all 11 courses", () => {
     const discoveredSkills = fs
       .readdirSync(REPO_SKILLS_DIR, { withFileTypes: true })
       .filter(
@@ -870,8 +870,8 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
       .map((entry) => entry.name)
       .sort();
 
-    expect(discoveredSkills.length).toBeGreaterThanOrEqual(20);
-    expect(discoveredSkills).toHaveLength(20);
+    expect(discoveredSkills.length).toBeGreaterThanOrEqual(21);
+    expect(discoveredSkills).toHaveLength(21);
 
     const courses = loadAllCoursesFromDisk();
     // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).

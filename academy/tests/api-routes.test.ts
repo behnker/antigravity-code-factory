@@ -310,13 +310,13 @@ describe("Next.js API Route Handlers", () => {
       expect(skillData.items.length).toBeGreaterThanOrEqual(1);
     });
 
-    it("reflects v3.3.0 plugin manifest, all 9 hook resources, 2 sidecar resources, 4 workflow resources, Phase 3 mcp-app/companion-plugin/ci-runner resources, and all 20 mapped skills", async () => {
+    it("reflects v3.3.0 plugin manifest, all 9 hook resources, 2 sidecar resources, 4 workflow resources, Phase 3 mcp-app/companion-plugin/ci-runner resources, and all 21 mapped skills", async () => {
       const manifest = getRepoManifest();
       // v3.3.0 (spec design-md-integration §9 D4): plugin version bumped 3.2.0 -> 3.3.0.
       expect(manifest.pluginVersion).toBe("3.3.0");
       // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).
       expect(manifest.counts.courses).toBe(11);
-      expect(manifest.counts.skills).toBe(20);
+      expect(manifest.counts.skills).toBe(21);
       expect(manifest.counts.mcpApps).toBeGreaterThanOrEqual(1);
       expect(manifest.counts.companionPlugins).toBeGreaterThanOrEqual(1);
       expect(manifest.counts.ciRunners).toBeGreaterThanOrEqual(1);
@@ -466,12 +466,13 @@ describe("Next.js API Route Handlers", () => {
           stageRef?: string;
         }>
       ).filter((item) => item.relativePath.endsWith("/SKILL.md"));
-      expect(skillEntries).toHaveLength(20);
+      expect(skillEntries).toHaveLength(21);
       const skillNames = skillEntries.map((item) => item.name);
       expect(skillNames).toEqual(
         expect.arrayContaining([
           "cf-rewind",
           "cf-website-factory",
+          "cf-design-extract",
           "cf-design-tokens",
           "cf-threejs-craft",
           "cf-geo-seo",

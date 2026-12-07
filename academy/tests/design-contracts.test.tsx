@@ -460,7 +460,7 @@ describe("GlassContrastLabView (Course 10 golden happy path, spec §5.2/§5.3)",
 /* 4. Course 10 bundle contract                                                */
 /* -------------------------------------------------------------------------- */
 describe("Course 10 design-contracts bundle (spec §5.1)", () => {
-  it("parses with CourseSchema and has number 10, 7 ordered steps, 5 spec prompt IDs", () => {
+  it("parses with CourseSchema and has number 10, 7 ordered steps, 6 spec prompt IDs", () => {
     const course = loadCourse("design-contracts");
     expect(course.slug).toBe("design-contracts");
     expect(course.number).toBe(10);
@@ -474,9 +474,10 @@ describe("Course 10 design-contracts bundle (spec §5.1)", () => {
       "dc-prompt-tokenize-prose",
       "dc-prompt-design-diff-review",
       "dc-prompt-agent-dx-score",
+      "dc-prompt-extract-design-md",
     ]);
     for (const p of course.prompts) {
-      expect(["cf-design-tokens", "cf-qa-review", "cf-eval"]).toContain(p.skillRef);
+      expect(["cf-design-tokens", "cf-design-extract", "cf-qa-review", "cf-eval"]).toContain(p.skillRef);
     }
     const promptIds = new Set(course.prompts.map((p) => p.id));
     for (const step of course.steps) {
