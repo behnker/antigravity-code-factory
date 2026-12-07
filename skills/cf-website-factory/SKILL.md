@@ -28,6 +28,7 @@ Orchestrate cutting-edge, accessible, 3D-enhanced, AI-search-citable websites en
 
 3. **Stage 2 — Locked Spec, Token System & 3D Asset Prep (`cf-plan` + `cf-design-tokens` + `cf-threejs-craft`):**
    - Lock `plans/<site>-spec.md` and `.memory/feature-map.md` (routes, `data-testid` selectors, API contracts).
+   - **Stage 2A, DESIGN.md first (when adopting design contracts):** turn the creative brief into `DESIGN.md` (tokens + rationale, plus `x-cf-backdrop` for any glass), run `cf-design-tokens/scripts/design-bridge.mjs --file DESIGN.md --out design/tokens.json`, then run the `generate-tokens.mjs` gate below. Projects without `DESIGN.md` keep the `tokens.json`-only path.
    - Author `design/tokens.json` and compile `src/styles/tokens.css` via `cf-design-tokens/scripts/generate-tokens.mjs` (enforcing **WCAG ≥ 4.5:1** contrast and emitting Tailwind CSS v4 `@theme inline`).
    - Compress hero `.glb` assets via `cf-threejs-craft/scripts/optimize-glb.mjs` (Meshopt + `KHR_mesh_quantization` + WebP default) and log exact before/after byte savings (**Proof #02**).
 

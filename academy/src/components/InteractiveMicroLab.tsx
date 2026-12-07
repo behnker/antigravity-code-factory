@@ -18,6 +18,7 @@ import {
   estimateCiRunCostUsd,
   evaluateCiBudgetSarifLab,
   evaluateContextBudget,
+  evaluateGlassContrast,
   evaluateLoopAutonomy,
   evaluateScenarioDrill,
   evaluateSwarmPartition,
@@ -1343,6 +1344,337 @@ function CiBudgetSarifLabView({
   );
 }
 
+type GlassContrastLab = Extract<MicroLab, { kind: "glass-contrast-lab" }>;
+
+/** Spec §5.2: learner must reach `pass` with a fill alpha of at least 0.1. */
+const GLASS_LAB_MIN_COMPLETE_ALPHA = 0.1;
+/** Spec §5.3 golden path starts at alpha 0.20. */
+const GLASS_LAB_INITIAL_ALPHA = 0.2;
+const FLOAT_EPSILON = 1e-9;
+
+function clampGlassAlpha(lab: GlassContrastLab, value: number): number {
+  return Math.min(lab.alphaMax, Math.max(lab.alphaMin, value));
+}
+
+function GlassContrastLabView({
+  lab,
+  learningDepthMode,
+  isCompleted,
+  onMarkComplete,
+}: {
+  lab: GlassContrastLab;
+  learningDepthMode: LearningDepthMode;
+  isCompleted: boolean;
+  onMarkComplete: (labId: string) => void;
+}) {
+  const initialAlpha = clampGlassAlpha(lab, GLASS_LAB_INITIAL_ALPHA);
+  const [textId, setTextId] = useState<string>(lab.textOptions[0].id);
+  const [fillId, setFillId] = useState<string>(lab.fillOptions[0].id);
+  const [alpha, setAlpha] = useState<number>(initialAlpha);
+
+  const textOption =
+    lab.textOptions.find((o) => o.id === textId) ?? lab.textOptions[0];
+  const fillOption =
+    lab.fillOptions.find((o) => o.id === fillId) ?? lab.fillOptions[0];
+
+  const result = useMemo(
+    () =>
+      evaluateGlassContrast({
+        stops: lab.backdropStops,
+        textHex: textOption.hex,
+        fillHex: fillOption.hex,
+        alpha,
+        passThreshold: lab.passThreshold,
+      }),
+    [lab.backdropStops, lab.passThreshold, textOption.hex, fillOption.hex, alpha],
+  );
+
+  const canComplete =
+    result.pass && alpha + FLOAT_EPSILON >= GLASS_LAB_MIN_COMPLETE_ALPHA;
+  const minRatioLabel = result.minRatio.toFixed(2);
+  const alphaLabel = alpha.toFixed(2);
+  const isEli5 = learningDepthMode === "eli5";
+
+  const handleReset = () => {
+    setTextId(lab.textOptions[0].id);
+    setFillId(lab.fillOptions[0].id);
+    setAlpha(initialAlpha);
+  };
+
+  const gradientStyle = {
+    backgroundImage: `linear-gradient(90deg, ${lab.backdropStops.join(", ")})`,
+  };
+
+  return (
+    <div data-testid="glass-lab-root">
+      <LabHeader
+        lab={lab}
+        learningDepthMode={learningDepthMode}
+        isCompleted={isCompleted}
+        passed={canComplete}
+        onReset={handleReset}
+      />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Column 1: controls */}
+        <div className="space-y-4 lg:col-span-5">
+          <fieldset className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+            <legend className="px-1 font-mono text-xs font-semibold text-cyan-glow">
+              Text color
+            </legend>
+            <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {lab.textOptions.map((option) => {
+                const inputId = `${lab.id}-text-${option.id}`;
+                const checked = option.id === textOption.id;
+                return (
+                  <label
+                    key={option.id}
+                    htmlFor={inputId}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-colors has-focus-visible:ring-2 has-focus-visible:ring-cyan-glow ${
+                      checked
+                        ? "border-cyan-glow/75 bg-cyan-glow/15 text-ink-primary"
+                        : "border-glass-border bg-void-900/70 text-ink-secondary hover:border-cyan-glow/45 hover:text-ink-primary"
+                    }`}
+                  >
+                    <input
+                      id={inputId}
+                      type="radio"
+                      name={`${lab.id}-text`}
+                      value={option.id}
+                      checked={checked}
+                      onChange={() => setTextId(option.id)}
+                      data-testid={`glass-lab-text-option-${option.id}`}
+                      className="h-4 w-4 shrink-0 accent-cyan-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 rounded-full border border-glass-border"
+                      style={{ backgroundColor: option.hex }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{option.label}</span>
+                      <span className="block font-mono text-ink-muted">
+                        {option.hex.toUpperCase()}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+            <legend className="px-1 font-mono text-xs font-semibold text-violet-glow">
+              Glass fill color
+            </legend>
+            <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {lab.fillOptions.map((option) => {
+                const inputId = `${lab.id}-fill-${option.id}`;
+                const checked = option.id === fillOption.id;
+                return (
+                  <label
+                    key={option.id}
+                    htmlFor={inputId}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-colors has-focus-visible:ring-2 has-focus-visible:ring-cyan-glow ${
+                      checked
+                        ? "border-violet-glow/75 bg-violet-glow/15 text-ink-primary"
+                        : "border-glass-border bg-void-900/70 text-ink-secondary hover:border-violet-glow/45 hover:text-ink-primary"
+                    }`}
+                  >
+                    <input
+                      id={inputId}
+                      type="radio"
+                      name={`${lab.id}-fill`}
+                      value={option.id}
+                      checked={checked}
+                      onChange={() => setFillId(option.id)}
+                      data-testid={`glass-lab-fill-option-${option.id}`}
+                      className="h-4 w-4 shrink-0 accent-cyan-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 rounded-full border border-glass-border"
+                      style={{ backgroundColor: option.hex }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{option.label}</span>
+                      <span className="block font-mono text-ink-muted">
+                        {option.hex.toUpperCase()}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <label
+                htmlFor={`${lab.id}-alpha`}
+                className="font-semibold text-ink-primary"
+              >
+                Glass fill opacity (alpha)
+              </label>
+              <span className="font-mono text-cyan-glow">{alphaLabel}</span>
+            </div>
+            <input
+              id={`${lab.id}-alpha`}
+              type="range"
+              min={lab.alphaMin}
+              max={lab.alphaMax}
+              step={lab.alphaStep}
+              value={alpha}
+              onChange={(e) => setAlpha(clampGlassAlpha(lab, Number(e.target.value)))}
+              aria-valuetext={`alpha ${alphaLabel}, minimum contrast ${minRatioLabel} to 1`}
+              data-testid="glass-lab-alpha-slider"
+              className="mt-2 w-full accent-cyan-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+            />
+            <p className="mt-2 text-xs text-ink-muted">
+              {isEli5
+                ? "Low alpha = clear glass you can see through. High alpha = frosted glass that hides more of the gradient."
+                : `Fill is composited source-over onto every backdrop sample; complete requires PASS at alpha >= ${GLASS_LAB_MIN_COMPLETE_ALPHA.toFixed(1)}.`}
+            </p>
+          </div>
+        </div>
+
+        {/* Column 2: backdrop swatches + verdicts */}
+        <div className="space-y-4 lg:col-span-7">
+          <div className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-cyan-glow">
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                Glass over the backdrop gradient
+              </span>
+              <span className="font-mono text-xs text-ink-muted">
+                worst point {result.worstStopHex.toUpperCase()}
+              </span>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="relative h-10 overflow-hidden rounded-lg border border-glass-border"
+              style={gradientStyle}
+            >
+              <div
+                className="absolute inset-0"
+                style={{ backgroundColor: fillOption.hex, opacity: alpha }}
+              />
+              <span
+                className="relative flex h-full items-center justify-center text-sm font-semibold"
+                style={{ color: textOption.hex }}
+              >
+                Glass card text
+              </span>
+            </div>
+
+            <ul
+              aria-label="Contrast at each backdrop stop"
+              className="mt-3 grid grid-cols-3 gap-2"
+            >
+              {result.perStop.map((stop, index) => {
+                const stopRatio = stop.ratio.toFixed(2);
+                const stopPass = stop.ratio >= lab.passThreshold;
+                return (
+                  <li
+                    key={`${stop.hex}-${index}`}
+                    data-testid={`glass-lab-stop-${index}`}
+                    aria-label={`Backdrop stop ${index + 1} ${stop.hex.toUpperCase()}: contrast ${stopRatio} to 1, ${stopPass ? "pass" : "fail"}`}
+                    className="flex h-28 flex-col overflow-hidden rounded-lg border border-glass-border sm:h-24"
+                  >
+                    <div
+                      className="relative flex-1"
+                      style={{ backgroundColor: stop.hex }}
+                    >
+                      <div
+                        className="absolute inset-0"
+                        style={{ backgroundColor: fillOption.hex, opacity: alpha }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="relative flex h-full items-center justify-center text-base font-bold"
+                        style={{ color: textOption.hex }}
+                      >
+                        Aa
+                      </span>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="flex h-11 flex-col items-start justify-center gap-0 bg-void-900 px-2 font-mono text-xs text-ink-secondary sm:h-7 sm:flex-row sm:items-center sm:justify-between sm:gap-1"
+                    >
+                      <span className="truncate">{stop.hex.toUpperCase()}</span>
+                      <span
+                        className={`inline-flex items-center gap-0.5 font-bold ${
+                          stopPass ? "text-emerald-glow" : "text-rose-glow"
+                        }`}
+                      >
+                        {stopPass ? (
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                        )}
+                        {stopRatio}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div
+            data-testid="glass-lab-linter-claim"
+            className="rounded-xl border border-amber-glow/50 bg-amber-glow/10 p-4 text-xs text-ink-primary"
+          >
+            <p className="inline-flex items-center gap-1.5 font-mono font-semibold text-amber-glow">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Linter says {lab.linterClaimRatio.toFixed(2)}:1 vs. reality{" "}
+              {minRatioLabel}:1
+            </p>
+            <p className="mt-1.5 leading-relaxed text-ink-secondary">
+              {isEli5
+                ? "A checker that only compares the glass color with the text color never looks behind the glass, so its number tells you nothing about what people actually see."
+                : "A solid-pair linter scores the fill against the text and ignores the backdrop. The real figure is the worst blended point along the gradient, which is what this lab and the bridge gate measure."}
+            </p>
+          </div>
+
+          <div
+            aria-live="polite"
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
+              result.pass
+                ? "border-emerald-glow/50 bg-emerald-glow/10 text-ink-primary"
+                : "border-rose-glow/50 bg-rose-glow/10 text-ink-primary"
+            }`}
+          >
+            <span
+              data-testid="glass-lab-min-ratio"
+              className="inline-flex items-center gap-2 font-mono font-bold"
+            >
+              {result.pass ? (
+                <ShieldCheck className="h-4 w-4 text-emerald-glow" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 text-rose-glow" aria-hidden="true" />
+              )}
+              Minimum contrast {minRatioLabel}:1 · {result.pass ? "PASS" : "FAIL"}{" "}
+              (needs {lab.passThreshold.toFixed(1)}:1)
+            </span>
+            <button
+              type="button"
+              data-testid="glass-lab-complete"
+              disabled={!canComplete}
+              onClick={() => onMarkComplete(lab.id)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-glow/60 bg-emerald-glow/15 px-3 py-1.5 font-semibold text-ink-primary transition-colors hover:bg-emerald-glow/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow disabled:cursor-not-allowed disabled:border-glass-border disabled:bg-void-900 disabled:text-ink-muted"
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {isCompleted ? "Lab completed" : "Mark lab complete"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function InteractiveMicroLab({
   lab,
   learningDepthMode,
@@ -1398,6 +1730,14 @@ export function InteractiveMicroLab({
       )}
       {lab.kind === "ci-budget-sarif" && (
         <CiBudgetSarifLabView
+          lab={lab}
+          learningDepthMode={learningDepthMode}
+          isCompleted={isCompleted}
+          onMarkComplete={onMarkComplete}
+        />
+      )}
+      {lab.kind === "glass-contrast-lab" && (
+        <GlassContrastLabView
           lab={lab}
           learningDepthMode={learningDepthMode}
           isCompleted={isCompleted}

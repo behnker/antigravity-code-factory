@@ -20,6 +20,7 @@ Conduct thorough technical discovery before locking requirements or writing code
 2. Evaluate dependencies and risk:
    - Check third-party dependency licenses (prefer MIT / Apache-2.0 / BSD; flag restrictive licenses).
    - Check for known High/Critical CVEs and maintenance health.
+   - For any third-party CLI/tool, also score it with `skills/cf-eval/references/agent-dx-cli-scale.md` (0–21). Record a score **< 12/21** as a risk in `.memory/research.md`, naming the weakest axes.
    - Identify upfront security, scalability, and migration impacts.
 3. Write `.memory/research.md` containing:
    - **Problem Statement & Constraints**

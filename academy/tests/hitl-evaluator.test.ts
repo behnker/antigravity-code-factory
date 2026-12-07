@@ -51,6 +51,8 @@ describe("evaluateHitlCommand (parity with hooks/hitl-gate.py)", () => {
       ["npx supabase db push", "supabase deploy/db mutation"],
       ["npx supabase functions deploy hello", "supabase deploy/db mutation"],
       ["terraform apply -auto-approve", "terraform apply/destroy"],
+      ["node skills/cf-design-tokens/scripts/designmd-adapter.mjs setup", "code-factory designmd setup"],
+      ["python3 hooks/verify_skills_lock.py --update typed-service-contracts", "skills-lock update"],
       ["gh repo delete org/repo", "github repo delete"],
       ["npx prisma migrate deploy", "database migration"],
       ["alembic upgrade head", "database migration"],

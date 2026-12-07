@@ -60,6 +60,14 @@ export const HIGH_IMPACT_PATTERNS: readonly HighImpactRule[] = [
     pattern: /(?:^|[\s;&|()])gh\s+repo\s+delete(?:\s|$)/i,
   },
   {
+    label: "code-factory designmd setup",
+    pattern: /(?:^|[\s;&|()])(?:\S*\/)?designmd-adapter\.mjs\s+setup(?:\s|$)/i,
+  },
+  {
+    label: "skills-lock update",
+    pattern: /(?:^|[\s;&|()])(?:\S*\/)?verify_skills_lock\.py\b[^\n;&|]*\s--update(?:\s|=|$)/i,
+  },
+  {
     label: "database migration",
     pattern:
       /(?:^|[\s;&|()])(?:db\s+migration\s+execute|(?:npx\s+)?prisma\s+migrate\s+(?:deploy|reset)|alembic\s+(?:upgrade|downgrade)|drizzle-kit\s+(?:push|migrate)|knex\s+migrate:(?:latest|up|down|rollback)|typeorm\s+migration:(?:run|revert)|rails\s+db:migrate|flyway\s+migrate|liquibase\s+update)(?:\s|$)/i,

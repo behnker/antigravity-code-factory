@@ -23,3 +23,12 @@
 - **+** Upstream spec churn is contained in one adapter file (the spec is alpha and pre-1.0).
 - **−** Users must run a one-time approved `setup`. Without it, DESIGN.md features exit 2 with guidance; existing flows are unaffected.
 - **−** Upstream 0.x breaking changes need a deliberate pin bump, with re-verified integrity, audit and golden tests.
+
+## Addendum (2026-12-06, Stage 3 Task 0): Security Exception & Pin Facts
+- **Pinned install verified:** `@google/design.md@0.4.0` integrity `sha512-7aNIv6hs…Rys9Q==` matches; 69 packages (67 MIT, 1 ISC; the package itself is Apache-2.0 via `LICENSE`, `license` field absent). Lock committed at `skills/cf-design-tokens/resources/designmd/package-lock.json`.
+- **dist is fully bundled:** `dist/index.js` and `dist/linter/index.js` import only `node:` built-ins. The installed `node_modules` dependencies are never loaded at runtime; the bundled code is what runs.
+- **Exception (approved by Ralph 2026-12-06):** the bundle contains `zod@3.25.76`, affected by **GHSA-mrhx-c7xc-m3w5** (High, CWE-770: memory exhaustion validating oversized constrained collections; fixed in zod `4.6.6`). No fixed 0.4.x is published (upstream `main` 0.4.1 already uses `zod ^4.6.7`).
+  - **Why it's acceptable:** inputs are local, developer-authored DESIGN.md files capped at 512 KB by the adapter. They're never exposed to a network, and the impact is availability only (a local process crash).
+  - **Scope:** the adapter's `setup` audit allowlists **only** this GHSA ID. Any other High/Critical advisory still blocks setup.
+  - **Expiry:** re-evaluate when `@google/design.md@0.4.1+` is published, or by **2027-01-31**, whichever comes first. After that date the allowlist entry stops working and setup fails closed.
+- **Upstream behavior probed:** `x-cf-*` keys are kept in `designSystem.unknownKeyValues` with no finding. The component sub-token `onSurface` is kept but triggers a non-blocking `broken-ref` warning, which the adapter allowlists for `*.onSurface` paths. `spec` supports `--rules`, `--rulesOnly` and `--format json`.

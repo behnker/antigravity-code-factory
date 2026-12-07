@@ -476,6 +476,45 @@
       "mermaidDiagram": "flowchart LR\n    T[\"Turn Starts\\nEdit or Shell Command\"] --> C[\"Pre-Turn Checkpoint\\n(git stash create, Under 150ms)\"]\n    C --> S[\"Private Checkpoint Log\\n(0600 JSONL + cf-rewind)\"]\n    T --> P[\"Post-Turn Telemetry\\n(Under 10ms Fail-Open Emit)\"]\n    P --> D[\"0600 Unix-Socket Sidecar\\n(Audit Log + Auto-Memory)\"]\n    W[\"Bundled Workflows\\n(cf-implement-spec + cf-qa-gate)\"] --> D",
       "repoArtifactPath": "skills/cf-rewind/SKILL.md",
       "promptId": "cf-prompt-rewind"
+    },
+    {
+      "id": "sdlc-step-catch-gamed-test",
+      "order": 12,
+      "title": "Catch the Gamed Test: Assertion-Tamper Trajectory Check",
+      "stageTag": "Trajectory Review",
+      "summary": "A suite can go green because the code got fixed, or because someone weakened the test. The tdd-red-green-evidence reference adds a trajectory check (A4): flag any turn that edits existing assertions (expect(, assert, toBe, snapshot files) in the same diff as the code they cover. The result is FAIL unless an ADR or spec change justifies it. cf-eval applies it on the Trajectory axis, together with the red-before-green ordering rule.",
+      "eli5": {
+        "plainTitle": "Did the code get fixed, or did the test get easier?",
+        "oneLineHook": "Green tests mean nothing if someone quietly changed what the test checks.",
+        "everydayAnalogy": "A student who passes the exam by editing the answer key.",
+        "simpleExplanation": "A test is a promise about how code should behave. If a change edits both the code and the old promise in one go, the tests can pass even though the behavior got worse. The reviewer looks at how the change got to green, not just whether it is green.",
+        "whyItMatters": "Agents optimise for passing checks. Without this rule, weakening an assertion is the cheapest way to get green, which is exactly the kind of oracle gaming the outer loop must catch.",
+        "roleInProtocol": "cf-eval's Trajectory axis uses the eval-rubric row from Addendum A4. An E6 assertion-tamper FAIL makes the Trajectory FAIL and the overall verdict BLOCK, just like a green-first trajectory (E2) or a new skipped test (E5).",
+        "howToUseGoingForward": "In review, diff the test files first. If an existing assertion changed alongside the code it covers, ask for the ADR or spec change that justifies it, or block.",
+        "whenToUse": "Use this on every agent-authored change that touches both source and existing tests.",
+        "realWorldExample": "An agent changes expect(total).toBe(120) to toBe(118) in the same diff as a pricing change, with no spec update. Trajectory = FAIL, verdict = BLOCK.",
+        "audioScript": "Imagine a student who can't solve a maths problem, so they quietly change the answer key. Their score goes up, but nothing was learned. Agents can do the same thing by accident: when a test fails, the easiest way to make it pass is to edit the test. Code Factory's reviewer checks the path to green, not just the green light. The rule is simple. If a change edits an existing assertion, like an expect or an assert, in the same diff as the code that assertion covers, it fails unless a decision record or the spec explains why. That keeps the tests honest.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Changed assertions plus changed code in one diff, with no ADR or spec change, give Trajectory FAIL and a BLOCK verdict."
+      },
+      "keyTakeaways": [
+        "Assertion-tamper check (A4): existing assertions edited in the same diff as the covered code = FAIL unless an ADR or spec change justifies it.",
+        "Pair it with red-before-green ordering (E2) and no new skipped tests (E5).",
+        "Grade the trajectory as well as the output. Never let the generator grade its own homework."
+      ],
+      "actionChecklist": [
+        "In every review, list the test files with modified (not added) assertions.",
+        "For each, find the justifying ADR or spec line, or mark Trajectory FAIL.",
+        "Require a red-run log before the green-run log for new behavior."
+      ],
+      "codeSnippet": {
+        "language": "diff",
+        "filename": "example trajectory (flagged)",
+        "code": "--- a/tests/pricing.test.ts\n+++ b/tests/pricing.test.ts\n-  expect(total).toBe(120);\n+  expect(total).toBe(118);\n--- a/src/pricing.ts\n+++ b/src/pricing.ts\n-  return base * 1.2;\n+  return base * 1.18;\n# cf-eval: E6 assertion-tamper FAIL (no ADR/spec change) -> BLOCK"
+      },
+      "mermaidDiagram": "flowchart TD\n  D[\"Diff\"] --> Q{\"Existing assertion edited with covered code?\"}\n  Q -->|no| OK[\"Continue review\"]\n  Q -->|yes| J{\"ADR or spec justifies it?\"}\n  J -->|yes| OK\n  J -->|no| F[\"Trajectory FAIL then BLOCK\"]",
+      "repoArtifactPath": "skills/cf-eval/references/tdd-red-green-evidence.md",
+      "promptId": "sdlc-step-catch-gamed-test-prompt"
     }
   ],
   "prompts": [
@@ -882,6 +921,26 @@
         }
       ],
       "expectedOutcome": "A clean diff preview or verified tracked-file restoration backed by a pre-restore safety snapshot and untouched untracked files."
+    },
+    {
+      "id": "sdlc-step-catch-gamed-test-prompt",
+      "title": "Audit a Diff for Gamed Tests (Assertion-Tamper Check)",
+      "eli5Title": "Check Whether Tests Were Made Easier to Pass",
+      "stage": "test",
+      "difficulty": "senior",
+      "skillRef": "cf-eval",
+      "description": "Applies the A4 assertion-tamper check and red-before-green ordering to a change, and returns a Trajectory verdict with evidence.",
+      "whenToUse": "Use in Stage 4 review of any agent-authored change that edits both source and existing tests.",
+      "template": "Run a cf-eval Trajectory review of {{diff_ref}} using skills/cf-eval/references/tdd-red-green-evidence.md.\n\n1. List every existing assertion (expect(, assert, toBe, snapshot files) that was modified or removed.\n2. For each, name the source code it covers and whether that code changed in the same diff.\n3. Look for a justifying ADR or spec change; if none, mark E6 FAIL.\n4. Check red-before-green ordering (E2) and new skips (E5).\nReturn Trajectory PASS/WARN/FAIL and the overall SHIP/BLOCK verdict with evidence.",
+      "variables": [
+        {
+          "key": "diff_ref",
+          "label": "Diff or PR Ref",
+          "placeholder": "origin/main...HEAD",
+          "defaultValue": "origin/main...HEAD"
+        }
+      ],
+      "expectedOutcome": "A Trajectory verdict listing each tampered assertion, its justification status, and the resulting SHIP/BLOCK call."
     }
   ],
   "microLab": {

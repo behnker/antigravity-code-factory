@@ -293,6 +293,45 @@
       "mermaidDiagram": "flowchart LR\n    G[\"Finish-Line Goal\\n(Test-Backed + 3-Try Brake)\"] --> Check[\"Independent Quality Check\"]\n    W[\"Weekly Health Scan\\n(Read-Only Checkup)\"] --> Digest[\"Calm Weekly Report\"]\n    Check --> Approve[\"Human Final Approval\"]\n    Approve --> Live[\"Live Cloud Launch\\n(With Clear Undo Plan)\"]",
       "repoArtifactPath": "skills/cf-loop-engineer/SKILL.md",
       "promptId": "lsf-prompt-goal-oracle"
+    },
+    {
+      "id": "lsf-step-typed-contracts-boundaries",
+      "order": 7,
+      "title": "Typed Contracts as Outer-Loop Boundaries",
+      "stageTag": "Typed Contracts",
+      "summary": "The Spec & Handler pattern (typed-service-contracts reference, Zod v4) makes each boundary explicit. The Spec parses raw input into a DTO and declares an exhaustive error-code enum and a Success | Failure Result. The Handler owns side effects and never throws. Refactoring a throwing handler into Spec/Handler + Result gives the outer loop a machine-checkable contract: every failure mode is a value that tests and reviewers can enumerate.",
+      "eli5": {
+        "plainTitle": "Agree on the shape of every message at the door",
+        "oneLineHook": "Check every package at the door and always reply with either 'done' or a named problem, never a crash.",
+        "everydayAnalogy": "A post office counter that weighs every parcel and hands back either a receipt or a numbered rejection slip.",
+        "simpleExplanation": "A throwing handler can fail in surprising ways. The Spec & Handler pattern splits the job in two. The Spec describes exactly what input is allowed and every possible error. The Handler does the work and always returns either success or one of those named errors.",
+        "whyItMatters": "Engineers own the outer loop's Quality and Answerability. Typed contracts make both concrete: inputs are parsed at the boundary (Security Invariant §3.2), and every failure is listed and testable.",
+        "roleInProtocol": "cf-implement points to skills/cf-implement/references/typed-service-contracts.md (vendored, Apache-2.0). Contract tests (schema) stay separate from logic tests (handler), so agents can work inside a boundary without redefining it.",
+        "howToUseGoingForward": "When an agent touches a boundary (REST, webhook, CLI argv, JSON bundle), ask for a Spec with z.strictObject input, an error-code enum and a Result union before any handler code.",
+        "whenToUse": "Use this for any external boundary or high-reliability handler where an unhandled exception would be a defect.",
+        "realWorldExample": "Before: a webhook handler throws on a bad signature and returns 500. After: the Spec parses the payload, and the Handler returns { ok: false, code: 'INVALID_SIGNATURE' }, which the route maps to 401.",
+        "audioScript": "When lots of agents work on a codebase, the safest places are the doors: where data comes in and results go out. Typed contracts put a clear sign on every door. The Spec says exactly what shape the input must have, and lists every way things can go wrong, each with a name. The Handler does the actual work and never crashes. It always answers with either success, or one of those named problems. For you, the engineer owning the outer loop, that means you can read one file and know every failure mode, and your tests can check each one.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Raw input is parsed by the Spec; the Handler returns a Success or a named Failure, never an exception."
+      },
+      "keyTakeaways": [
+        "Spec = the what: input schema (parse, don't validate), output schema, exhaustive error-code enum, Result union.",
+        "Handler = the how: owns side effects and never throws. Internal errors map onto the Result.",
+        "Typed boundaries are what the outer loop verifies. Contract tests and handler tests stay separate."
+      ],
+      "actionChecklist": [
+        "Pick one throwing handler and write its Spec with z.strictObject input and an error-code enum.",
+        "Refactor the handler to return Success | Failure and remove every throw.",
+        "Add one contract test per error code."
+      ],
+      "codeSnippet": {
+        "language": "typescript",
+        "filename": "spec.ts (excerpt)",
+        "code": "import { z } from 'zod';\n\nexport const WebhookInput = z.strictObject({ id: z.string().min(1), signature: z.string().min(1) });\nexport const WebhookError = z.enum(['INVALID_INPUT', 'INVALID_SIGNATURE', 'UPSTREAM_TIMEOUT']);\nexport type WebhookResult =\n  | { ok: true; id: string }\n  | { ok: false; code: z.infer<typeof WebhookError>; message: string };"
+      },
+      "mermaidDiagram": "flowchart LR\n  R[\"Raw input\"] --> S[\"Spec parse\"]\n  S -->|invalid| E[\"Failure INVALID_INPUT\"]\n  S -->|DTO| H[\"Handler\"]\n  H --> OK[\"Success\"]\n  H --> F[\"Named Failure\"]",
+      "repoArtifactPath": "skills/cf-implement/references/typed-service-contracts.md",
+      "promptId": "lsf-step-typed-contracts-boundaries-prompt"
     }
   ],
   "prompts": [
@@ -437,6 +476,26 @@
         }
       ],
       "expectedOutcome": "A recurring read-only hygiene digest catching CVE advisories, context bloat, and manifest drift before they compound."
+    },
+    {
+      "id": "lsf-step-typed-contracts-boundaries-prompt",
+      "title": "Refactor a Throwing Handler into Spec/Handler + Result",
+      "eli5Title": "Turn a Crash-Prone Function into Clear Success or Named Errors",
+      "stage": "build",
+      "difficulty": "intermediate",
+      "skillRef": "cf-implement",
+      "description": "Refactors one boundary handler into the typed Spec & Handler pattern (Zod v4 strictObject input, error-code enum, Result union) with contract and handler tests.",
+      "whenToUse": "Use when a boundary handler throws, returns ad-hoc errors, or validates input inconsistently.",
+      "template": "Using cf-implement and skills/cf-implement/references/typed-service-contracts.md, refactor {{handler_path}}.\n\n1. Write spec.ts: z.strictObject input schema, output schema, exhaustive error-code enum, Success | Failure union.\n2. Rewrite the handler so it never throws; map every internal error onto a Failure code.\n3. Add contract tests (schema accept/reject) separate from handler tests (one per error code).\n4. Show the before/after list of failure modes.",
+      "variables": [
+        {
+          "key": "handler_path",
+          "label": "Handler Path",
+          "placeholder": "src/app/api/webhook/route.ts",
+          "defaultValue": "src/app/api/webhook/route.ts"
+        }
+      ],
+      "expectedOutcome": "A typed Spec, a non-throwing Handler returning Result values, and tests covering every declared error code."
     }
   ],
   "microLab": {

@@ -29,15 +29,18 @@
 - **Directory:** `academy/src/components/CourseCurriculumStudio.tsx`, `CourseEmblem.tsx`, `Eli5MicrolearningCard.tsx`, `VideoStage.tsx`, `InteractiveMicroLab.tsx`, `MermaidDiagram.tsx`, `ProofGalleryPanel.tsx`
 - **Routes:** `/#courses`
 - **API Endpoints:**
-  - `GET /api/courses?limit=20&offset=0` -> `200 { items[10], total: 10, limit, offset }` (Courses `00–09`, including Course `09` `mission-control-and-ci` for `v3.2.0`)
+  - `GET /api/courses?limit=20&offset=0` -> `200 { items[11], total: 11, limit, offset }` (Courses `00–10`, including Course `09` `mission-control-and-ci` for `v3.2.0` and Course `10` `design-contracts` for `v3.3.0`)
 - **Key DOM Selectors:**
   - Courses section: `#courses`, `#courses-heading`
   - Video player stage: `[data-testid="video-stage"]`, `[data-testid="video-player"]`
   - Interactive micro-lab: `[data-testid="interactive-micro-lab"]`
+  - Course cards: `[data-testid="course-card-<slug>"]` (e.g. `[data-testid="course-card-design-contracts"]`)
+  - Course 10 Glass Contrast micro-lab (when `design-contracts` is active): `[data-testid="glass-lab-root"]`, `[data-testid="glass-lab-text-option-<id>"]`, `[data-testid="glass-lab-fill-option-<id>"]`, `[data-testid="glass-lab-alpha-slider"]`, `[data-testid="glass-lab-stop-<index>"]`, `[data-testid="glass-lab-min-ratio"]`, `[data-testid="glass-lab-linter-claim"]`, `[data-testid="glass-lab-complete"]`
   - Course 09 CI Budget & SARIF micro-lab (when `mission-control-and-ci` is active): `[data-testid="ci-budget-sarif-lab"]`, `[data-testid="ci-breaker-status-badge"]`, `[data-testid="ci-report-preview"]`, `[data-testid="ci-budget-sarif-verdict"]`
 - **Golden Happy Path:**
   1. Scroll to `#courses`
-  2. Switch between Courses `00–09` and verify all 10 courses render native `<video>` MP4 players with allowlisted posters + chapter timelines, Courses `00–05`, `07`, `08`, and `09` render `[data-testid="interactive-micro-lab"]`, Course `08` renders `ProofGalleryPanel`, Course `09` (`mission-control-and-ci`) renders `[data-testid="ci-budget-sarif-lab"]`, and Mermaid SVGs render without `parsererror` or console errors
+  2. Switch between Courses `00–10` and verify Courses `00–09` render native `<video>` MP4 players (Course `10` shows the `coming_soon` VideoStage state) with allowlisted posters + chapter timelines, Courses `00–05`, `07`, `08`, and `09` render `[data-testid="interactive-micro-lab"]`, Course `08` renders `ProofGalleryPanel`, Course `09` (`mission-control-and-ci`) renders `[data-testid="ci-budget-sarif-lab"]`, and Mermaid SVGs render without `parsererror` or console errors
+  3. Course 10 Glass Contrast lab (spec §5.3, route amended to `/#courses` because there is no `/courses/<slug>` route): click `[data-testid="course-card-design-contracts"]` → `glass-lab-min-ratio` shows `3.58` + FAIL (white text, white fill, α 0.20) → select `glass-lab-fill-option-ink`, set α 0.35 → `8.13` + PASS → `glass-lab-complete` enabled → click persists `design-contracts-glass-lab` in `completedLabIds`
 
 ### 3. Parameterized Prompt Vault (`prompt-vault`)
 - **Directory:** `academy/src/components/PromptVault.tsx`
@@ -108,6 +111,7 @@
         "[data-testid=\"video-stage\"]",
         "[data-testid=\"video-player\"]",
         "[data-testid=\"interactive-micro-lab\"]",
+        "[data-testid=\"course-card-design-contracts\"]",
         "#prompt-vault",
         "#prompt-vault-search",
         "#sdlc-loop",

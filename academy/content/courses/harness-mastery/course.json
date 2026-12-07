@@ -298,6 +298,45 @@
       "mermaidDiagram": "flowchart LR\n    D[\"Always on the Desk\\n(1-Page Golden Rules)\"] --> AI[\"Sharp, Focused AI\"]\n    S[\"On the Bookshelf\\n(Guides Opened Only When Needed)\"] --> AI\n    H[\"Short Handover Note\\n(What Is Done + What Is Next)\"] --> AI\n    AI --> R1[\"Deep Thinker Model\\n(Planning & Final Review)\"]\n    AI --> R2[\"Fast Helper Model\\n(Parallel Builds & Screen Checks)\"]",
       "repoArtifactPath": "rules/AGENTS.md",
       "promptId": "hm-prompt-context-economics"
+    },
+    {
+      "id": "hm-step-agent-dx-cli-scoring",
+      "order": 7,
+      "title": "Scoring CLIs for Agents: the Agent-DX Rubric",
+      "stageTag": "Agent DX",
+      "summary": "Agents drive CLIs through text, so a CLI built for humans (tables, colors, interactive prompts) can trip them up. The Agent-DX CLI Scale scores 7 axes from 0 to 3 (total 0-21), including machine-readable output, raw payload input and schema introspection. Practise on gh, wrangler and one cf-* script. cf-eval uses the score for our own scripts, and cf-research records any third-party CLI under 12/21 as a risk.",
+      "eli5": {
+        "plainTitle": "How easy is this tool for a robot to use?",
+        "oneLineHook": "Some command-line tools are built for people. Agents need tools that answer in tidy, predictable text.",
+        "everydayAnalogy": "A vending machine with clear numbered buttons versus one where you have to ask the shopkeeper.",
+        "simpleExplanation": "Agents type commands and read the replies. If a tool replies with pretty tables or asks follow-up questions, the agent can get confused. The rubric gives each tool a score out of 21 across seven areas, such as whether it can reply in JSON.",
+        "whyItMatters": "Tools that score low cause flaky agent runs, retries and wasted tokens. Scoring them first turns a vague feeling into a recorded risk.",
+        "roleInProtocol": "The rubric lives in skills/cf-eval/references/agent-dx-cli-scale.md (vendored, MIT). cf-eval scores our scripts against the Appendix A baseline, and cf-research applies it to third-party CLIs next to license and CVE checks.",
+        "howToUseGoingForward": "Before adopting a CLI, run --help, try one bad input, give each axis a 0-3 score with one line of evidence, and write totals under 12 into .memory/research.md.",
+        "whenToUse": "Use this when choosing a CLI for an agent workflow or when changing one of our own scripts.",
+        "realWorldExample": "Scoring a CLI: JSON output on every command scores 2 for machine-readable output; prompting interactively with no non-TTY fallback drags the total down.",
+        "audioScript": "When you hire a helper, you check that they can follow your instructions. Agents need the same from their tools. The Agent D X rubric is a score sheet for command-line tools. There are seven areas, each scored zero to three, for a total out of twenty-one. Does the tool reply in tidy JSON? Can you hand it a full request in one go? Can it describe its own options? Practise on tools you already know, like g h and wrangler, and on one of our own Code Factory scripts. If a third-party tool scores under twelve, write that down as a risk before you depend on it.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Each CLI is scored on 7 axes; totals under 12 of 21 become a recorded research risk."
+      },
+      "keyTakeaways": [
+        "7 axes, each scored 0-3, for a total of 0-21. Score only what you can verify.",
+        "cf-eval: a score that drops below a script's Appendix A baseline is a Trajectory-axis WARN.",
+        "cf-research: a third-party CLI under 12/21 is recorded as a risk in .memory/research.md."
+      ],
+      "actionChecklist": [
+        "Score gh, wrangler and one skills/cf-*/scripts CLI with one line of evidence per axis.",
+        "Name the two weakest axes for each tool.",
+        "Record any total below 12/21 as a risk."
+      ],
+      "codeSnippet": {
+        "language": "markdown",
+        "filename": ".memory/research.md (excerpt)",
+        "code": "| CLI | Total | Weakest axes | Risk |\n|---|---|---|---|\n| example-cli | 9/21 | Machine-readable output, Schema introspection | Recorded (< 12/21) |"
+      },
+      "mermaidDiagram": "flowchart LR\n  C[\"Candidate CLI\"] --> H[\"Run help and one bad input\"]\n  H --> S[\"Score 7 axes 0 to 3\"]\n  S --> T{\"Total at least 12?\"}\n  T -->|yes| A[\"Adopt\"]\n  T -->|no| R[\"Record risk in research.md\"]",
+      "repoArtifactPath": "skills/cf-eval/references/agent-dx-cli-scale.md",
+      "promptId": "hm-step-agent-dx-cli-scoring-prompt"
     }
   ],
   "prompts": [
@@ -474,6 +513,26 @@
         }
       ],
       "expectedOutcome": "A concrete byte/token context budget, progressive skill extraction plan, and cost-effective pro/flash routing table."
+    },
+    {
+      "id": "hm-step-agent-dx-cli-scoring-prompt",
+      "title": "Score Three CLIs on the Agent-DX Scale",
+      "eli5Title": "Grade Three Tools on How Robot-Friendly They Are",
+      "stage": "research",
+      "difficulty": "intermediate",
+      "skillRef": "cf-eval",
+      "description": "Scores gh, wrangler and one cf-* script on the 7-axis Agent-DX CLI Scale using verifiable evidence, and flags any total below 12/21.",
+      "whenToUse": "Use when picking tools for an agent workflow or auditing our own script ergonomics.",
+      "template": "Using skills/cf-eval/references/agent-dx-cli-scale.md, score these CLIs: gh, wrangler, and {{cf_script}}.\n\nFor each: run --help, try one invalid input, then give each of the 7 axes a 0-3 score with one line of evidence. Report totals out of 21, the two weakest axes, and mark any total below 12 as a risk.",
+      "variables": [
+        {
+          "key": "cf_script",
+          "label": "Code Factory Script",
+          "placeholder": "skills/cf-design-tokens/scripts/generate-tokens.mjs",
+          "defaultValue": "skills/cf-design-tokens/scripts/generate-tokens.mjs"
+        }
+      ],
+      "expectedOutcome": "A comparison table of three Agent-DX scores with per-axis evidence and explicit risk flags."
     }
   ],
   "microLab": {

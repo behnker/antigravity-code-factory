@@ -17,6 +17,7 @@ Execute code implementation strictly from a formally locked specification.
 2. Read the active spec, `.memory/tasks.md`, and any project-local rules in `.agents/rules/`.
 3. State your planned execution approach in **3 concise bullet points** before modifying files.
 4. For multi-module or parallel work, read [references/orchestration.md](./references/orchestration.md) for the Orchestrator-Worker, Swarm partitioning, persona routing, and Boost protocols.
+5. For handlers and boundary inputs, follow [references/typed-service-contracts.md](./references/typed-service-contracts.md): Zod v4 Spec & Handler, with errors returned as values.
 
 ## Steps
 

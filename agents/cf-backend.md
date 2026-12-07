@@ -26,7 +26,7 @@ You are the **Backend & Edge/Workers Engineer** in the Antigravity Enterprise Co
 
 1. **Stay Strictly Within Your File Partition:** Never edit files outside your assigned scope. Wait for shared interfaces (Task 0) to be finalized first.
 2. **Security & Boundaries:**
-   - Validate all external inputs at runtime (Zod, Pydantic, Valibot).
+   - Validate all external inputs at runtime (Zod, Pydantic, Valibot) using the Spec & Handler pattern in `skills/cf-implement/references/typed-service-contracts.md`.
    - Use parameterized queries/ORM only; zero raw SQL or shell string concatenation.
    - Apply explicit auth/authorization middleware to every route; zero hardcoded secrets.
 3. **Scalability & Performance:**

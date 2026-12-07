@@ -1,0 +1,122 @@
+{
+  "$comment": "Shared golden vectors (spec \u00a73.4/\u00a75.2, ADR-0010). Algorithm: sRGB 0-255 float lerp, 16 steps per backdrop segment (stops inclusive), fill composited over each sample without rounding, WCAG 2.x luminance (0.03928 knee), minimum ratio wins; assert with tolerance 0.005. Generated 2026-12-06 by Task 0.",
+  "algorithm": {
+    "samplesPerSegment": 16,
+    "luminanceKnee": 0.03928,
+    "tolerance": 0.005,
+    "normalThreshold": 4.5,
+    "largeThreshold": 3.0
+  },
+  "backdropStops": [
+    "#1E3A8A",
+    "#7E22CE",
+    "#DB2777"
+  ],
+  "vectors": [
+    {
+      "id": "white-on-white-0.05",
+      "textHex": "#ffffff",
+      "fillHex": "#ffffff",
+      "alpha": 0.05,
+      "minRatio": 4.3557,
+      "worstBackdropHex": "#db2777",
+      "pass": false
+    },
+    {
+      "id": "white-on-white-0.10",
+      "textHex": "#ffffff",
+      "fillHex": "#ffffff",
+      "alpha": 0.1,
+      "minRatio": 4.1013,
+      "worstBackdropHex": "#db2777",
+      "pass": false
+    },
+    {
+      "id": "white-on-white-0.20",
+      "textHex": "#ffffff",
+      "fillHex": "#ffffff",
+      "alpha": 0.2,
+      "minRatio": 3.5778,
+      "worstBackdropHex": "#db2777",
+      "pass": false
+    },
+    {
+      "id": "silver-on-white-0.20",
+      "textHex": "#E2E8F0",
+      "fillHex": "#ffffff",
+      "alpha": 0.2,
+      "minRatio": 2.9022,
+      "worstBackdropHex": "#db2777",
+      "pass": false
+    },
+    {
+      "id": "on-surface-variant-on-white-0.20",
+      "textHex": "#c4c7c8",
+      "fillHex": "#ffffff",
+      "alpha": 0.2,
+      "minRatio": 2.1042,
+      "worstBackdropHex": "#db2777",
+      "pass": false
+    },
+    {
+      "id": "white-on-ink-0.35",
+      "textHex": "#ffffff",
+      "fillHex": "#0b1326",
+      "alpha": 0.35,
+      "minRatio": 8.1322,
+      "worstBackdropHex": "#db2777",
+      "pass": true
+    },
+    {
+      "id": "silver-on-ink-0.35",
+      "textHex": "#E2E8F0",
+      "fillHex": "#0b1326",
+      "alpha": 0.35,
+      "minRatio": 6.5966,
+      "worstBackdropHex": "#db2777",
+      "pass": true
+    },
+    {
+      "id": "white-on-ink-0.45",
+      "textHex": "#ffffff",
+      "fillHex": "#0b1326",
+      "alpha": 0.45,
+      "minRatio": 9.6011,
+      "worstBackdropHex": "#db2777",
+      "pass": true
+    }
+  ],
+  "fixtures": {
+    "atmospheric-glass.DESIGN.md": {
+      "expectExit": 1,
+      "failures": {
+        "glass-card-standard": 4.1013,
+        "glass-card-elevated": 3.5778,
+        "button-ghost": 4.3557,
+        "input-field": 4.1013,
+        "metric-label": 2.1042
+      }
+    },
+    "atmospheric-glass.fixed.DESIGN.md": {
+      "expectExit": 0,
+      "minima": {
+        "white-on-ink": 8.1322,
+        "metric-label(silver)": 6.5966
+      }
+    },
+    "atmospheric-glass.upstream.DESIGN.md": {
+      "expectExit": 1,
+      "expectCode": "MISSING_BACKDROP",
+      "expectProseFindingsMin": 5,
+      "expectUntokenizedLiterals": [
+        "#1e3a8a",
+        "#7e22ce",
+        "#db2777",
+        "#e2e8f0",
+        "rgba(0,0,0,0.15)",
+        "rgba(0,0,0,0.1)"
+      ]
+    }
+  },
+  "specNote": "S2 silver figure: spec text cites 2.90 for #E2E8F0; the fixture's metric-label token is on-surface-variant #c4c7c8 -> see vectors; both fail AA."
+}

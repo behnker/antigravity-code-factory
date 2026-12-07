@@ -402,6 +402,45 @@
       "mermaidDiagram": "flowchart TD\n    T[\"Pick Your Loop Type\"] --> G[\"Finish-Line Goal\\n(Works Until Test Passes, Stops After 3 Retries)\"]\n    T --> S[\"Weekly Routine Check\\n(Read-Only Health Report Every Week)\"]\n    G --> Cap[\"Keep At Most 3 to 5 Active Loops\"]\n    S --> Cap\n    Cap --> Rev[\"Separate Reviewer Grades Final Result\"]\n    Rev --> You[\"Your Calm Final Approval\"]",
       "repoArtifactPath": "skills/cf-loop-engineer/references/project-examples.md",
       "promptId": "prompt-ps-loop-engineering"
+    },
+    {
+      "id": "psp-step-skill-supply-chain",
+      "order": 9,
+      "title": "Skill Supply Chain: Lock, Pin and Decide",
+      "stageTag": "Skill Supply Chain",
+      "summary": "Skills are instructions that agents follow, so copied skill content is supply chain. skills-lock.json pins every vendored file with a sha256-tree-v1 hash, and hooks/verify_skills_lock.py fails on drift in either direction. Upstream design.md's own lock had already drifted (it listed opentui, which was absent, and missed two real skills). For each candidate, decide: install (pinned), build your own, adapt (vendor with attribution and a lock entry), or skip.",
+      "eli5": {
+        "plainTitle": "Treat copied skills like ingredients with a use-by label",
+        "oneLineHook": "Every skill you copy needs a fingerprint, a license and a reason. Otherwise skip it.",
+        "everydayAnalogy": "Checking the seal and label on every jar before it goes into your pantry.",
+        "simpleExplanation": "Skills are instruction sheets for agents. If you copy one from another project, you keep its fingerprint in a lock file. A checker fails if anything changes, goes missing or shows up unlisted. Before copying, you choose: install it as-is, build your own, adapt a copy, or skip it.",
+        "whyItMatters": "A silently edited skill changes agent behavior without any code review. Hash pinning and an explicit decision make that impossible to miss.",
+        "roleInProtocol": "Every file under skills/ with a vendored-from: header in its first 5 lines needs a lock entry. Allowed licenses are MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause and ISC. verify_skills_lock.py --update is a human-only write and never runs in hooks.",
+        "howToUseGoingForward": "Before adding any skill: check the license, score its CLI with the Agent-DX rubric if it has one, choose install / build / adapt / skip, and add the lock entry in the same commit.",
+        "whenToUse": "Use this whenever you add, update or audit third-party skills, references or skill-like prompt files.",
+        "realWorldExample": "Adapting the agent-dx-cli-scale reference: MIT verified, vendored-from header added, lock entry hashed, and the verifier exits 0.",
+        "audioScript": "Your agent setup is only as trustworthy as the instructions you give it. Skills are those instructions. When you borrow one from another project, treat it like an ingredient: check the label, which is the license, and keep the seal, which is a fingerprint in skills lock dot json. A small checker compares fingerprints with the files and fails if anything was changed, removed, or slipped in without an entry. Even the original design project's lock file had drifted. Before you borrow anything, make a choice: install it pinned, build your own, adapt a copy with credit, or skip it.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Each candidate skill gets a decision; adapted files get a header and a lock entry that the verifier checks."
+      },
+      "keyTakeaways": [
+        "Install / build / adapt / skip: make the decision explicit for every third-party skill.",
+        "skills-lock.json + verify_skills_lock.py catch LOCK_HASH_MISMATCH, LOCK_MISSING_TARGET, UNLOCKED_VENDORED_FILE and LICENSE_NOT_ALLOWED.",
+        "Lesson from upstream: lock files drift silently (opentui listed but absent) unless a verifier runs."
+      ],
+      "actionChecklist": [
+        "Run python3 hooks/verify_skills_lock.py --json and confirm exit 0.",
+        "For one candidate skill, write a one-line install / build / adapt / skip decision with the license.",
+        "If adapting, add the vendored-from: header and lock entry in the same commit."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "terminal",
+        "code": "python3 hooks/verify_skills_lock.py --json\n# {\"checked\": 6, \"errors\": [], \"status\": \"ok\"}\n# Human-only, HITL-gated: python3 hooks/verify_skills_lock.py --update agent-dx-cli-scale"
+      },
+      "mermaidDiagram": "flowchart TD\n  C[\"Candidate skill\"] --> L{\"License allowed?\"}\n  L -->|no| SK[\"Skip\"]\n  L -->|yes| D{\"Decide\"}\n  D --> I[\"Install pinned\"]\n  D --> B[\"Build own\"]\n  D --> A[\"Adapt with header and lock entry\"]\n  A --> V[\"verify_skills_lock\"]",
+      "repoArtifactPath": "hooks/verify_skills_lock.py",
+      "promptId": "psp-step-skill-supply-chain-prompt"
     }
   ],
   "prompts": [
@@ -565,6 +604,26 @@
         }
       ],
       "expectedOutcome": "A concrete Delegation Boundary table, an oracle-backed /goal prompt, and a safe read-only /schedule hygiene automation."
+    },
+    {
+      "id": "psp-step-skill-supply-chain-prompt",
+      "title": "Bootstrap a Skills Lock and Decide on Each Third-Party Skill",
+      "eli5Title": "Seal Every Borrowed Skill and Decide Whether to Keep It",
+      "stage": "meta",
+      "difficulty": "intermediate",
+      "skillRef": "cf-bootstrap",
+      "description": "Inventories third-party skill content in a workspace, records an install / build / adapt / skip decision for each item, and verifies skills-lock.json coverage.",
+      "whenToUse": "Use when bootstrapping a workspace that copies skills or references from other repositories.",
+      "template": "Using cf-bootstrap conventions, audit third-party skill content in {{workspace_path}}.\n\n1. List every file under skills/ whose first 5 lines contain vendored-from:, plus any copied skill without a header.\n2. For each, record license, source and an install / build / adapt / skip decision with one line of reasoning.\n3. Run python3 hooks/verify_skills_lock.py --json and report every LOCK_* / UNLOCKED_* / LICENSE_* finding.\n4. Propose (do not apply) the lock entries a human should add with --update.",
+      "variables": [
+        {
+          "key": "workspace_path",
+          "label": "Workspace Path",
+          "placeholder": ".",
+          "defaultValue": "."
+        }
+      ],
+      "expectedOutcome": "A decision table for every third-party skill and a clean or fully explained skills-lock verifier run."
     }
   ],
   "microLab": {

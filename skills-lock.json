@@ -1,0 +1,54 @@
+{
+  "algorithm": "sha256-tree-v1",
+  "entries": {
+    "agent-dx-cli-scale": {
+      "license": "MIT",
+      "sha256": "9eb1e65aa9234c94e4145179e8892029ab1fd2602393b37ac9a0ed89a8449d17",
+      "source": "jpoehnelt/skills (via google-labs-code/design.md)",
+      "sourceCommit": "db977b3c1d1f309269f43d5d17ae828d54bd6ae3",
+      "sourcePath": ".agents/skills/agent-dx-cli-scale/SKILL.md",
+      "vendoredAs": "skills/cf-eval/references/agent-dx-cli-scale.md"
+    },
+    "fixture-atmospheric-glass-fixed": {
+      "license": "Apache-2.0",
+      "sha256": "08d870916ce87299bde543b6e36001219b295af9b917d8cf991629d419584f67",
+      "source": "google-labs-code/design.md",
+      "sourceCommit": "db977b3c1d1f309269f43d5d17ae828d54bd6ae3",
+      "sourcePath": "examples/atmospheric-glass/DESIGN.md",
+      "vendoredAs": "skills/cf-design-tokens/scripts/fixtures/atmospheric-glass.fixed.DESIGN.md"
+    },
+    "fixture-atmospheric-glass-measured": {
+      "license": "Apache-2.0",
+      "sha256": "57e4b1862ae49eab0b54177d589c2c304a4bb513aedf4fa63b8e9d89d7b0486b",
+      "source": "google-labs-code/design.md",
+      "sourceCommit": "db977b3c1d1f309269f43d5d17ae828d54bd6ae3",
+      "sourcePath": "examples/atmospheric-glass/DESIGN.md",
+      "vendoredAs": "skills/cf-design-tokens/scripts/fixtures/atmospheric-glass.DESIGN.md"
+    },
+    "fixture-atmospheric-glass-upstream": {
+      "license": "Apache-2.0",
+      "sha256": "beb148392d57cc92d12d88028068495d4974c623f5a5ed9f3e572ba7d0fa4073",
+      "source": "google-labs-code/design.md",
+      "sourceCommit": "db977b3c1d1f309269f43d5d17ae828d54bd6ae3",
+      "sourcePath": "examples/atmospheric-glass/DESIGN.md",
+      "vendoredAs": "skills/cf-design-tokens/scripts/fixtures/atmospheric-glass.upstream.DESIGN.md"
+    },
+    "tdd-red-green-evidence": {
+      "license": "Apache-2.0",
+      "sha256": "518ed1f9fdd8caf4767473df9bc60c96e76918d2c851f7f3f4134be20af5e1e3",
+      "source": "google-labs-code/design.md",
+      "sourceCommit": "db977b3c1d1f309269f43d5d17ae828d54bd6ae3",
+      "sourcePath": ".agents/skills/tdd/SKILL.md",
+      "vendoredAs": "skills/cf-eval/references/tdd-red-green-evidence.md"
+    },
+    "typed-service-contracts": {
+      "license": "Apache-2.0",
+      "sha256": "0d47c56b08af9b51d2742d0edee765ad732b96c1423090e8731a0f4913350b65",
+      "source": "google-labs-code/design.md",
+      "sourceCommit": "db977b3c1d1f309269f43d5d17ae828d54bd6ae3",
+      "sourcePath": ".agents/skills/typed-service-contracts/SKILL.md",
+      "vendoredAs": "skills/cf-implement/references/typed-service-contracts.md"
+    }
+  },
+  "version": 1
+}

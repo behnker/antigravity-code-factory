@@ -54,6 +54,7 @@ export function parseArgs(argv) {
     format: "tailwind-v4",
     skipContrast: false,
     minContrast: 4.5,
+    json: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -65,6 +66,8 @@ export function parseArgs(argv) {
       opts.format = readRequiredFlagValue(argv, ++i, arg);
     } else if (arg === "--skip-contrast") {
       opts.skipContrast = true;
+    } else if (arg === "--json") {
+      opts.json = true;
     } else if (arg === "--min-contrast") {
       opts.minContrast = Number(readRequiredFlagValue(argv, ++i, arg));
     } else if (arg === "--help" || arg === "-h") {
@@ -194,6 +197,254 @@ function flattenLayer(obj, rootTokens, prefix = [], out = Object.create(null)) {
   return out;
 }
 
+/* ------------------------------------------------------------------ */
+/* Composite (translucent-surface) contrast — spec §3.4 (v3.3.0)       */
+/* ------------------------------------------------------------------ */
+
+const NUM_RE = "([+-]?(?:\\d+\\.?\\d*|\\.\\d+))";
+const RGB_COMMA_RE = new RegExp(
+  `^rgba?\\(\\s*${NUM_RE}\\s*,\\s*${NUM_RE}\\s*,\\s*${NUM_RE}\\s*(?:,\\s*${NUM_RE}(%?)\\s*)?\\)$`,
+  "i"
+);
+const RGB_SPACE_RE = new RegExp(
+  `^rgba?\\(\\s*${NUM_RE}\\s+${NUM_RE}\\s+${NUM_RE}\\s*(?:\\/\\s*${NUM_RE}(%?)\\s*)?\\)$`,
+  "i"
+);
+const LARGE_TEXT_PX = 24;
+const LARGE_BOLD_TEXT_PX = 18.66;
+const COMPOSITE_NORMAL_THRESHOLD = 4.5;
+const COMPOSITE_LARGE_THRESHOLD = 3.0;
+const BACKDROP_KINDS = new Set(["gradient", "solid", "sampled-image"]);
+const OPAQUE_HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+
+/**
+ * Parses `#RGB`, `#RRGGBB`, `#RRGGBBAA`, `rgb()` or `rgba()` into float channels {r,g,b,a}
+ * (r/g/b 0-255, a 0-1). Everything else throws.
+ */
+export function parseColor(str) {
+  if (typeof str !== "string") throw new Error(`Unparseable color: ${String(str)}`);
+  const s = str.trim();
+  const hex = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.exec(s);
+  if (hex) {
+    let raw = hex[1];
+    if (raw.length === 3) raw = raw.split("").map((ch) => ch + ch).join("");
+    const r = Number.parseInt(raw.slice(0, 2), 16);
+    const g = Number.parseInt(raw.slice(2, 4), 16);
+    const b = Number.parseInt(raw.slice(4, 6), 16);
+    const a = raw.length === 8 ? Number.parseInt(raw.slice(6, 8), 16) / 255 : 1;
+    return { r, g, b, a };
+  }
+  const m = RGB_COMMA_RE.exec(s) ?? RGB_SPACE_RE.exec(s);
+  if (m) {
+    const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    let a = m[4] === undefined ? 1 : Number(m[4]);
+    if (m[5] === "%") a /= 100;
+    for (const c of [r, g, b]) {
+      if (!Number.isFinite(c) || c < 0 || c > 255) throw new Error(`Color channel out of range: ${str}`);
+    }
+    if (!Number.isFinite(a) || a < 0 || a > 1) throw new Error(`Alpha out of range: ${str}`);
+    return { r, g, b, a };
+  }
+  throw new Error(`Unparseable color: ${str}`);
+}
+
+/** Source-over composite of `fg` (with alpha) onto an opaque background. Float, no rounding. */
+export function compositeOver(fg, bgOpaque) {
+  const a = fg.a ?? 1;
+  return {
+    r: fg.r * a + bgOpaque.r * (1 - a),
+    g: fg.g * a + bgOpaque.g * (1 - a),
+    b: fg.b * a + bgOpaque.b * (1 - a),
+    a: 1,
+  };
+}
+
+/** Each stop plus `perSegment` linear sRGB steps per segment (t = k/perSegment, stops inclusive). */
+export function sampleBackdrop(stops, perSegment = 16) {
+  if (!Array.isArray(stops) || stops.length === 0) throw new Error("Backdrop requires at least one stop.");
+  if (!Number.isInteger(perSegment) || perSegment < 1) throw new Error("perSegment must be a positive integer.");
+  const parsed = stops.map((s) => (typeof s === "string" ? parseColor(s) : s));
+  if (parsed.length === 1) return [{ r: parsed[0].r, g: parsed[0].g, b: parsed[0].b, a: 1 }];
+  const out = [];
+  for (let i = 0; i < parsed.length - 1; i += 1) {
+    const A = parsed[i];
+    const B = parsed[i + 1];
+    for (let k = 0; k < perSegment; k += 1) {
+      const t = k / perSegment;
+      out.push({ r: A.r + (B.r - A.r) * t, g: A.g + (B.g - A.g) * t, b: A.b + (B.b - A.b) * t, a: 1 });
+    }
+  }
+  const last = parsed[parsed.length - 1];
+  out.push({ r: last.r, g: last.g, b: last.b, a: 1 });
+  return out;
+}
+
+function ratioOf(c1, c2) {
+  const l1 = relativeLuminance(c1);
+  const l2 = relativeLuminance(c2);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function toHex({ r, g, b }) {
+  const h = (c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, "0");
+  return `#${h(r)}${h(g)}${h(b)}`;
+}
+
+function parseFontSizePx(value) {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string") return null;
+  const m = /^\s*(\d+(?:\.\d+)?|\.\d+)\s*(px|rem)?\s*$/.exec(value);
+  if (!m) return null;
+  return m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1]);
+}
+
+function isLargeText(typo) {
+  if (!typo) return false;
+  const px = parseFontSizePx(typo.fontSizePx ?? typo.fontSize);
+  const weight = Number(typo.fontWeight ?? 400);
+  if (px === null || !Number.isFinite(px)) return false;
+  return px >= LARGE_TEXT_PX || (px >= LARGE_BOLD_TEXT_PX && weight >= 700);
+}
+
+function tryParseColor(value) {
+  try {
+    return parseColor(value);
+  } catch {
+    return null;
+  }
+}
+
+/** Validates a `backdrop` object ({kind, stops}); returns the normalized form or throws BACKDROP_INVALID. */
+export function validateBackdrop(backdrop) {
+  if (!isPlainObject(backdrop)) throw new Error("BACKDROP_INVALID: backdrop must be an object {kind, stops}.");
+  const { kind, stops } = backdrop;
+  if (!BACKDROP_KINDS.has(kind)) throw new Error(`BACKDROP_INVALID: kind must be gradient|solid|sampled-image.`);
+  if (!Array.isArray(stops) || stops.length < 1 || stops.length > 12) {
+    throw new Error("BACKDROP_INVALID: stops must contain 1-12 entries.");
+  }
+  for (const s of stops) {
+    if (typeof s !== "string" || !OPAQUE_HEX_RE.test(s)) {
+      throw new Error(`BACKDROP_INVALID: stop "${String(s)}" must be an opaque #RRGGBB color.`);
+    }
+  }
+  if (kind === "solid" && stops.length !== 1) throw new Error("BACKDROP_INVALID: kind solid requires exactly 1 stop.");
+  if (kind === "sampled-image" && stops.length < 2) {
+    throw new Error("BACKDROP_INVALID: kind sampled-image requires at least 2 stops.");
+  }
+  return { kind, stops: [...stops] };
+}
+
+/**
+ * Checks worst-case contrast of text over translucent fills blended over every backdrop sample.
+ * componentMap: { [name]: { backgroundColor?, textColor?, onSurface?, typography?: string|{fontSizePx|fontSize, fontWeight} } }
+ * backdrop: { kind, stops } | null. typographyMap: { [name]: {fontSizePx|fontSize, fontWeight} }.
+ * Returns { results, failures, missingBackdrop: string[], errors: string[] }.
+ */
+export function checkCompositeContrast(componentMap, backdrop, typographyMap = {}, opts = {}) {
+  const perSegment = opts.perSegment ?? 16;
+  const normalThreshold = opts.normalThreshold ?? COMPOSITE_NORMAL_THRESHOLD;
+  const largeThreshold = opts.largeThreshold ?? COMPOSITE_LARGE_THRESHOLD;
+  const results = [];
+  const failures = [];
+  const missingBackdrop = [];
+  const errors = [];
+  const comps = isPlainObject(componentMap) ? componentMap : {};
+  const samples = backdrop ? sampleBackdrop(validateBackdrop(backdrop).stops, perSegment) : null;
+
+  for (const name of Object.keys(comps).sort()) {
+    const c = comps[name];
+    if (!isPlainObject(c) || c.textColor === undefined) continue;
+    const ownBg = c.backgroundColor !== undefined ? tryParseColor(c.backgroundColor) : null;
+    let surface = null;
+    if (typeof c.onSurface === "string" && c.onSurface !== "") {
+      const host = comps[c.onSurface];
+      const hostBg = isPlainObject(host) && host.backgroundColor !== undefined ? tryParseColor(host.backgroundColor) : null;
+      if (!hostBg) {
+        errors.push(`ONSURFACE_UNKNOWN: ${name}.onSurface "${c.onSurface}" does not reference a component with a parseable backgroundColor.`);
+        continue;
+      }
+      surface = hostBg;
+    }
+    // Layer stack from backdrop upward: [host surface?, own fill?]
+    const layers = [surface, ownBg].filter(Boolean);
+    const translucent = layers.some((l) => l.a < 1);
+    if (!translucent) {
+      if (!surface) continue; // opaque own fill: covered by the solid-pair checks
+      // label on an opaque host surface: still check the declared pairing
+    }
+    const text = tryParseColor(c.textColor);
+    if (!text) {
+      errors.push(`COMPOSITE_INVALID_COLOR: ${name}.textColor "${c.textColor}" is not a parseable color.`);
+      continue;
+    }
+    let bases;
+    if (translucent) {
+      if (!samples) {
+        missingBackdrop.push(name);
+        continue;
+      }
+      bases = samples;
+    } else {
+      bases = [{ r: 0, g: 0, b: 0, a: 1 }]; // unused: first layer is opaque and covers it
+    }
+    let minRatio = Infinity;
+    let worst = bases[0];
+    for (const base of bases) {
+      let eff = base;
+      for (const layer of layers) eff = compositeOver(layer, eff);
+      const fg = text.a < 1 ? compositeOver(text, eff) : text;
+      const ratio = ratioOf(fg, eff);
+      if (ratio < minRatio) {
+        minRatio = ratio;
+        worst = base;
+      }
+    }
+    const typo = typeof c.typography === "string" ? typographyMap[c.typography] : c.typography;
+    const threshold = isLargeText(typo) ? largeThreshold : normalThreshold;
+    const result = {
+      component: name,
+      minRatio: Number(minRatio.toFixed(4)),
+      threshold,
+      worstBackdropHex: translucent ? toHex(worst) : null,
+      pass: minRatio >= threshold,
+    };
+    results.push(result);
+    if (!result.pass) failures.push(result);
+  }
+  return { results, failures, missingBackdrop, errors };
+}
+
+function leafValue(node, rootTokens) {
+  if (isPlainObject(node) && Object.hasOwn(node, "$value") && typeof node.$value === "string") {
+    return resolveTokenValue(node.$value, rootTokens);
+  }
+  return undefined;
+}
+
+/** Builds the componentMap consumed by checkCompositeContrast from a tokens.json `component` layer. */
+export function collectComponentSurfaces(tokens) {
+  const out = {};
+  const layer = tokens?.component;
+  if (!isPlainObject(layer)) return out;
+  for (const name of Object.keys(layer)) {
+    if (name.startsWith("$") || FORBIDDEN_KEYS.has(name)) continue;
+    const node = layer[name];
+    if (!isPlainObject(node) || Object.hasOwn(node, "$value")) continue;
+    const entry = {};
+    for (const prop of ["backgroundColor", "textColor", "onSurface"]) {
+      const v = leafValue(node[prop], tokens);
+      if (v !== undefined) entry[prop] = v;
+    }
+    if (isPlainObject(node.typography)) {
+      const fontSize = leafValue(node.typography["font-size"], tokens);
+      const fontWeight = leafValue(node.typography["font-weight"], tokens);
+      if (fontSize !== undefined || fontWeight !== undefined) entry.typography = { fontSize, fontWeight };
+    }
+    if (Object.keys(entry).length > 0) out[name] = entry;
+  }
+  return out;
+}
+
 export function checkSemanticContrast(semanticMap, modeLabel, minContrast = 4.5) {
   const failures = [];
   const checked = [];
@@ -273,14 +524,49 @@ export function compileTokens(tokens, options = {}) {
     }
   }
 
-  if (contrastFailures.length > 0) {
-    const details = contrastFailures
-      .map(
-        (f) =>
-          `  [${f.mode}] ${f.fg} on ${f.bg} -> ${f.ratio}:1 (minimum ${f.required}:1)`
-      )
-      .join("\n");
-    throw new Error(`WCAG contrast check failed:\n${details}`);
+  let compositeResults = [];
+  if (!skipContrast) {
+    const backdrop = tokens.backdrop === undefined ? null : validateBackdrop(tokens.backdrop);
+    const composite = checkCompositeContrast(collectComponentSurfaces(tokens), backdrop, {}, {});
+    compositeResults = composite.results;
+    const problems = [];
+    let code = null;
+    if (composite.errors.length > 0) {
+      code = "COMPOSITE_CONFIG_ERROR";
+      problems.push(...composite.errors);
+    }
+    if (composite.missingBackdrop.length > 0) {
+      code = "MISSING_BACKDROP";
+      problems.push(
+        `MISSING_BACKDROP: translucent fill(s) need a top-level "backdrop" ({kind, stops}) to be contrast-checked: ${composite.missingBackdrop.join(", ")}`
+      );
+    }
+    if (composite.failures.length > 0) {
+      code = code ?? "COMPOSITE_CONTRAST_FAIL";
+      problems.push(
+        `COMPOSITE_CONTRAST_FAIL:\n${composite.failures
+          .map(
+            (f) =>
+              `  ${f.component} -> min ${f.minRatio}:1 over backdrop ${f.worstBackdropHex ?? "(opaque surface)"} (minimum ${f.threshold}:1)`
+          )
+          .join("\n")}`
+      );
+    }
+    if (problems.length > 0 || contrastFailures.length > 0) {
+      const parts = [];
+      if (contrastFailures.length > 0) {
+        const details = contrastFailures
+          .map((f) => `  [${f.mode}] ${f.fg} on ${f.bg} -> ${f.ratio}:1 (minimum ${f.required}:1)`)
+          .join("\n");
+        parts.push(`WCAG contrast check failed:\n${details}`);
+      }
+      parts.push(...problems);
+      const err = new Error(parts.join("\n"));
+      err.code = contrastFailures.length > 0 && !code ? "WCAG_CONTRAST_FAIL" : code;
+      err.compositeResults = compositeResults;
+      err.contrastResults = contrastResults;
+      throw err;
+    }
   }
 
   const lines = [
@@ -338,6 +624,7 @@ export function compileTokens(tokens, options = {}) {
       dark: Object.keys(darkSemantic).length,
     },
     contrastResults,
+    compositeResults,
   };
 }
 
@@ -352,7 +639,7 @@ function main() {
 
   if (opts.help) {
     console.log(
-      "Usage: node generate-tokens.mjs --config <tokens.json> [--out <tokens.css>] [--format css|tailwind-v4] [--skip-contrast]"
+      "Usage: node generate-tokens.mjs --config <tokens.json> [--out <tokens.css>] [--format css|tailwind-v4] [--skip-contrast] [--json]"
     );
     process.exit(0);
   }
@@ -378,18 +665,52 @@ function main() {
 
   try {
     const result = compileTokens(parsed, opts);
+    let outPath = null;
     if (opts.out) {
-      const outPath = path.resolve(process.cwd(), opts.out);
+      outPath = path.resolve(process.cwd(), opts.out);
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, result.css, "utf8");
+    }
+    if (opts.json) {
+      const report = {
+        status: "PASS",
+        out: outPath,
+        counts: result.counts,
+        contrastResults: result.contrastResults,
+        compositeResults: result.compositeResults,
+      };
+      if (!outPath) report.css = result.css;
+      console.log(JSON.stringify(report, null, 2));
+    } else if (outPath) {
+      const compositeNote =
+        result.compositeResults.length > 0
+          ? `; ${result.compositeResults.length} composite surfaces verified (${result.compositeResults
+              .map((r) => `${r.component} ${r.minRatio}:1`)
+              .join(", ")})`
+          : "";
       console.log(
-        `PASS: Generated ${outPath} (${result.counts.primitive} primitive, ${result.counts.semantic} semantic, ${result.counts.component} component, ${result.counts.dark} dark; ${result.contrastResults.length} WCAG contrast pairs verified).`
+        `PASS: Generated ${outPath} (${result.counts.primitive} primitive, ${result.counts.semantic} semantic, ${result.counts.component} component, ${result.counts.dark} dark; ${result.contrastResults.length} WCAG contrast pairs verified${compositeNote}).`
       );
     } else {
       process.stdout.write(result.css);
     }
     process.exit(0);
   } catch (err) {
+    if (opts.json) {
+      console.log(
+        JSON.stringify(
+          {
+            status: "FAIL",
+            code: err.code ?? "COMPILE_ERROR",
+            message: err.message,
+            contrastResults: err.contrastResults ?? [],
+            compositeResults: err.compositeResults ?? [],
+          },
+          null,
+          2
+        )
+      );
+    }
     console.error(`FAIL: ${err.message}`);
     process.exit(1);
   }

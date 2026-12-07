@@ -47,6 +47,143 @@ export function computeContrastRatio(fgHex: string, bgHex: string): number {
   return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
 }
 
+/* -------------------------------------------------------------------------- */
+/* Glass contrast (spec design-md-integration §3.4 / §5.2, ADR-0010)           */
+/* Same math as skills/cf-design-tokens design-bridge: float sRGB lerp with    */
+/* GLASS_SAMPLES_PER_SEGMENT samples per backdrop segment (stops inclusive),   */
+/* fill composited over each sample without rounding, WCAG 2.x luminance with  */
+/* the 0.03928 knee, minimum ratio wins.                                       */
+/* -------------------------------------------------------------------------- */
+
+export const GLASS_SAMPLES_PER_SEGMENT = 16;
+
+function contrastFromLuminance(a: number, b: number): number {
+  const lighter = Math.max(a, b);
+  const darker = Math.min(a, b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function lerpRgb(from: RgbColor, to: RgbColor, t: number): RgbColor {
+  return {
+    r: from.r + (to.r - from.r) * t,
+    g: from.g + (to.g - from.g) * t,
+    b: from.b + (to.b - from.b) * t,
+  };
+}
+
+/** Source-over composite of `fill` at `alpha` onto opaque `backdrop` (no rounding). */
+export function compositeOver(
+  fill: RgbColor,
+  alpha: number,
+  backdrop: RgbColor,
+): RgbColor {
+  const a = Math.min(1, Math.max(0, alpha));
+  return {
+    r: fill.r * a + backdrop.r * (1 - a),
+    g: fill.g * a + backdrop.g * (1 - a),
+    b: fill.b * a + backdrop.b * (1 - a),
+  };
+}
+
+/**
+ * Samples a linear gradient through `stops`: each segment contributes
+ * `samplesPerSegment` evenly spaced points with both endpoints included.
+ * Shared endpoints between segments are emitted once.
+ */
+export function sampleBackdrop(
+  stops: readonly RgbColor[],
+  samplesPerSegment: number = GLASS_SAMPLES_PER_SEGMENT,
+): RgbColor[] {
+  if (stops.length === 0) return [];
+  if (stops.length === 1) return [{ ...stops[0] }];
+  // n steps per segment => n + 1 points per segment (both stops inclusive),
+  // matching composite-golden.json and generate-tokens.mjs (t = i / n).
+  const n = Math.max(1, Math.floor(samplesPerSegment));
+  const samples: RgbColor[] = [];
+  for (let s = 0; s < stops.length - 1; s += 1) {
+    for (let i = s === 0 ? 0 : 1; i <= n; i += 1) {
+      samples.push(lerpRgb(stops[s], stops[s + 1], i / n));
+    }
+  }
+  return samples;
+}
+
+function toHex({ r, g, b }: RgbColor): string {
+  const ch = (c: number) =>
+    Math.min(255, Math.max(0, Math.round(c))).toString(16).padStart(2, "0");
+  return `#${ch(r)}${ch(g)}${ch(b)}`;
+}
+
+export interface GlassContrastInput {
+  stops: readonly string[];
+  textHex: string;
+  fillHex: string;
+  alpha: number;
+  passThreshold?: number;
+}
+
+export interface GlassContrastStopResult {
+  hex: string;
+  ratio: number;
+}
+
+export interface GlassContrastEvaluation {
+  /** One entry per backdrop STOP (display values; ratio unrounded). */
+  perStop: GlassContrastStopResult[];
+  /** Minimum over the full sampled gradient (unrounded). */
+  minRatio: number;
+  /** Lower-case hex of the (rounded) backdrop sample that produced `minRatio`. */
+  worstStopHex: string;
+  pass: boolean;
+}
+
+export function evaluateGlassContrast({
+  stops,
+  textHex,
+  fillHex,
+  alpha,
+  passThreshold = 4.5,
+}: GlassContrastInput): GlassContrastEvaluation {
+  const text = parseHexColor(textHex);
+  const fill = parseHexColor(fillHex);
+  const parsedStops = stops
+    .map((hex) => parseHexColor(hex))
+    .filter((c): c is RgbColor => c !== null);
+
+  if (!text || !fill || parsedStops.length === 0 || !Number.isFinite(alpha)) {
+    return { perStop: [], minRatio: 1, worstStopHex: "", pass: false };
+  }
+
+  const textLum = relativeLuminance(text);
+  const ratioOver = (backdrop: RgbColor) =>
+    contrastFromLuminance(
+      textLum,
+      relativeLuminance(compositeOver(fill, alpha, backdrop)),
+    );
+
+  const perStop = parsedStops.map((stop) => ({
+    hex: toHex(stop),
+    ratio: ratioOver(stop),
+  }));
+
+  let minRatio = Number.POSITIVE_INFINITY;
+  let worst = parsedStops[0];
+  for (const sample of sampleBackdrop(parsedStops)) {
+    const ratio = ratioOver(sample);
+    if (ratio < minRatio) {
+      minRatio = ratio;
+      worst = sample;
+    }
+  }
+
+  return {
+    perStop,
+    minRatio,
+    worstStopHex: toHex(worst),
+    pass: minRatio >= passThreshold,
+  };
+}
+
 export function classifyWcagContrast(ratio: number): "AAA" | "AA" | "FAIL" {
   if (ratio >= 7) return "AAA";
   if (ratio >= 4.5) return "AA";

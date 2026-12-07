@@ -1,9 +1,9 @@
 {
   "name": "code-factory",
   "displayName": "Enterprise Code Factory",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "logo": "assets/logo.svg",
-  "description": "Lit Software Factory & Spec-Driven Development (SDD) plugin (v3.2.0): invariant quality gates (security, scalability, UI/UX, testing, edge/serverless, loop engineering & context economics), persistent .memory/ handovers & living feature maps, 7 hooks across 5 lifecycle events (SessionStart hydration, PreToolUse HITL + safe overwrite, secret-guard & git-shadow checkpoint-hook.py/cf-rewind, PostToolUse -> PreInvocation <2s lint & loop-breaker, bounded Stop verification gate), a 0600 Unix-socket telemetry/auto-memory sidecar, bundled run_workflow pipelines (workflows/), interactive Mission Control MCP App (mcp_config.json), opt-in companion code-factory-lsp plugin, budget-capped agy -p Headless CI runner (scripts/cf-ci-runner.py), 5 least-privilege personas, and a 20-skill SDLC, Website Factory, Feature Map Verification, Loop Engineering & Dual-Axis Eval pipeline.",
+  "description": "Lit Software Factory & Spec-Driven Development (SDD) plugin (v3.3.0): invariant quality gates (security, scalability, UI/UX, testing, edge/serverless, loop engineering & context economics), persistent .memory/ handovers & living feature maps, 7 hooks across 5 lifecycle events (SessionStart hydration, PreToolUse HITL + safe overwrite, secret-guard & git-shadow checkpoint-hook.py/cf-rewind, PostToolUse -> PreInvocation <2s lint & loop-breaker, bounded Stop verification gate), a 0600 Unix-socket telemetry/auto-memory sidecar, bundled run_workflow pipelines (workflows/), interactive Mission Control MCP App (mcp_config.json), opt-in companion code-factory-lsp plugin, budget-capped agy -p Headless CI runner (scripts/cf-ci-runner.py), DESIGN.md design contracts (pinned @google/design.md adapter, translucent-surface blended-contrast gate, design-regression gate) & hash-pinned skills-lock.json, 5 least-privilege personas, and a 20-skill SDLC, Website Factory, Feature Map Verification, Loop Engineering & Dual-Axis Eval pipeline.",
   "author": {
     "name": "Ralph Behnke",
     "url": "https://github.com/behnker"

@@ -74,6 +74,14 @@ HIGH_IMPACT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(r"(?:^|[\s;&|()])gh\s+repo\s+delete(?:\s|$)", re.IGNORECASE),
     ),
     (
+        "code-factory designmd setup",
+        re.compile(r"(?:^|[\s;&|()])(?:\S*/)?designmd-adapter\.mjs\s+setup(?:\s|$)", re.IGNORECASE),
+    ),
+    (
+        "skills-lock update",
+        re.compile(r"(?:^|[\s;&|()])(?:\S*/)?verify_skills_lock\.py\b[^\n;&|]*\s--update(?:\s|=|$)", re.IGNORECASE),
+    ),
+    (
         "database migration",
         re.compile(
             r"(?:^|[\s;&|()])(?:"

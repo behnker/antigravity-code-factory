@@ -389,3 +389,27 @@ Then a decoupled `cf-reviewer` (`cf-eval` dual-axis) plus a `browser` pass at 37
 - [x] Approved to launch Stage 3 (`cf-implement` / `/teamwork`) against this locked spec.
 
 - [x] **Senior engineer approval to lock: Ralph — 2026-12-06 (locked).** D2 approval covers the pinned `@google/design.md@0.4.0` out-of-repo cache; the `setup` install itself still prompts via the `PreToolUse` HITL gate.
+
+
+---
+
+## 10. Addendum A: Workflow Integration & Cross-Course Reinforcement (approved 2026-12-06)
+
+**Status:** Locked as an amendment (approved by Ralph 2026-12-06). **Scope:** additive only. D1–D5, the §3 contracts, the zero-dependency rule and the 20/20 skill count are unchanged. **Source:** evaluation conversation `bf042659`, items 1–6. **Ships in:** `v3.3.0`, same waves as §8.
+
+| # | Change | Owner (joins §8 partition) | Exclusive files added | Oracle |
+|---|---|---|---|---|
+| A1 | **On-demand spec context:** `designmd-adapter.mjs spec [--rules]` passes through to upstream `spec --rules-only --format json` via the pinned cache (never `npx`). `cf-design-tokens/SKILL.md` tells agents to load the DESIGN.md spec on demand instead of putting it in `AGENTS.md`/rules. | P1 (subcommand + test in `designmd.test.mjs`); P3 (SKILL.md line) | — (files already owned) | `designmd.test.mjs`: `spec --rules` returns JSON with ≥ 1 rule when the cache exists; exits 2 with setup guidance when missing |
+| A2 | **Specs cite design intent:** when `DESIGN.md` exists, `cf-plan` makes UI specs reference DESIGN.md sections (e.g. `DESIGN.md#Colors`, component token names) instead of raw hex values. | P3 | `skills/cf-plan/SKILL.md` (≤ 3 lines); `plans/templates/feature-spec-template.md` (§5 "Design Contract References" row) | `rg -n "DESIGN.md" skills/cf-plan/SKILL.md plans/templates/feature-spec-template.md` ≥ 2 hits |
+| A3 | **Website Factory Stage 2A writes DESIGN.md first:** the creative brief becomes `DESIGN.md` (tokens + rationale, including `x-cf-backdrop` for glass), then `design-bridge.mjs` produces `design/tokens.json`, then the existing `generate-tokens.mjs` gate runs. Projects without DESIGN.md (e.g. GT-Alpaca) keep the tokens.json-only path. | P3 | `skills/cf-website-factory/SKILL.md` (Stage 2A bullet) | `rg -n "DESIGN.md" skills/cf-website-factory/SKILL.md` ≥ 1; existing `tokens.test.mjs` unchanged and passing |
+| A4 | **Catch weakened tests:** add a trajectory check to `tdd-red-green-evidence.md`. Flag (`FAIL` unless an ADR or spec change justifies it) any turn that **edits existing test assertions** (`expect(`, `assert`, `toBe`, snapshot files) in the same diff as the code they cover. Wire the check into the `cf-eval` Trajectory axis rubric. | P3 | `skills/cf-eval/references/eval-rubric.md` (one row) | Rubric row present; `cf-reviewer` applies it in the Stage 4 trajectory review |
+| A5 | **Rubric also used to judge dependencies:** `cf-research` applies `agent-dx-cli-scale.md` (MIT, already vendored per §3.8) when evaluating any third-party CLI/tool, next to the license/CVE checks. A score < 12/21 is recorded as a risk in `.memory/research.md`. | P3 | `skills/cf-research/SKILL.md` (≤ 3 lines) | `rg -n "agent-dx-cli-scale" skills/cf-research/SKILL.md` ≥ 1 |
+| A6 | **Short lessons in other courses** (one step or prompt card each; **no new micro-labs**, since `CourseSchema.microLab` is singular, see D3): **`harness-mastery`** "Scoring CLIs for Agents" (Agent-DX rubric on `gh`, `wrangler`, one `cf-*` script); **`code-factory-sdlc`** "Catch the Gamed Test" (A4 example trajectory); **`lit-software-factory`** "Typed Contracts as Outer-Loop Boundaries" (throwing handler → Spec/Handler + Result); **`pro-setup-playbook`** "Skill Supply Chain" (`skills-lock.json`, hash pinning, and how to decide install / build / adapt / skip). Each item gets a valid `skillRef` (`cf-eval`, `cf-implement` or `cf-bootstrap`). | P4 | `academy/content/courses/{harness-mastery,code-factory-sdlc,lit-software-factory,pro-setup-playbook}/course.json` (append-only) | P5 adds assertions to `academy/tests/design-contracts.test.tsx`: each of the 4 courses contains its new item ID, `CourseSchema` parses, skill traceability stays 20/20 |
+
+**New item IDs (A6):** `hm-step-agent-dx-cli-scoring`, `sdlc-step-catch-gamed-test`, `lsf-step-typed-contracts-boundaries`, `psp-step-skill-supply-chain`.
+
+**Constraints:** A2–A5 add ≤ 3 lines per SKILL.md (context economics, §8.4). `rules/AGENTS.md` gets **no** new bytes from this addendum. A6 appends only: existing step IDs, order and Prompt Vault IDs don't change. `.memory/feature-map.md` changes only if new `data-testid`s appear (none expected).
+
+**Sign-off:**
+- [x] Additive amendment; §8 partitions remain disjoint (new files are assigned to exactly one owner above).
+- [x] **Approved: Ralph — 2026-12-06** (Option A, "add items 1–6 as an addendum, build later in the planned order"). Execution stays gated on the `v3.2.0` merge.

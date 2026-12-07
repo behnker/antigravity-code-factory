@@ -848,6 +848,264 @@ class TestWorkflowExecution(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(p_denied_summary["verification_passed"])
 
 
+class TestQaGateDesignRegressionGate(unittest.IsolatedAsyncioTestCase):
+    """cf-qa-gate optional DESIGN.md regression gate (design-md-integration spec §3.6).
+
+    The adapter (designmd-adapter.mjs) and git are never executed: every subprocess
+    call is served by a recording fake runner.
+    """
+
+    BLOCK_VERDICT = {
+        "verdict": "BLOCK",
+        "regression": True,
+        "deltaErrors": 1,
+        "removedTokens": ["colors.accent"],
+        "modifiedTokens": ["colors.primary"],
+        "reasons": ["contrast regression: glass-card text 3.58:1 < 4.5:1"],
+    }
+    SHIP_REMOVED_VERDICT = {
+        "verdict": "SHIP",
+        "regression": False,
+        "deltaErrors": 0,
+        "removedTokens": ["rounded.xl", "colors.legacy"],
+        "modifiedTokens": [],
+        "reasons": [],
+    }
+
+    async def asyncSetUp(self) -> None:
+        async def _ship_agent(**kwargs: Any) -> dict[str, Any]:
+            if "cf-tester" in kwargs.get("role", ""):
+                return {"passed": True, "failures": [], "command_summary": "ok"}
+            return {"status": "SHIP", "blocking_defects": [], "non_blocking": [], "summary": "ok"}
+
+        self.ship_agent = _ship_agent
+        self.ns, _ = await TestWorkflowExecution._exec_workflow(
+            self, "cf-qa-gate", {"verify_cmd": "true"}, agent_fn=_ship_agent
+        )
+        self._tmp = tempfile.TemporaryDirectory()
+        tmp = pathlib.Path(self._tmp.name).resolve()
+        self.target = tmp / "app"
+        self.target.mkdir()
+        (self.target / "DESIGN.md").write_text("---\nname: Head\n---\n", encoding="utf-8")
+        self.plugin_root = tmp / "plugin"
+        adapter = self.plugin_root / "skills/cf-design-tokens/scripts/designmd-adapter.mjs"
+        adapter.parent.mkdir(parents=True)
+        adapter.write_text("// stub, never executed\n", encoding="utf-8")
+        self.adapter = adapter
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _fake_runner(
+        self,
+        adapter_rc: int = 0,
+        adapter_stdout: str = "",
+        adapter_stderr: str = "",
+        git_rc: int = 0,
+        git_stderr: bytes = b"",
+        adapter_exc: Exception | None = None,
+    ) -> tuple[Any, list[dict[str, Any]]]:
+        calls: list[dict[str, Any]] = []
+
+        def _run(argv: list[str], **kwargs: Any) -> subprocess.CompletedProcess:
+            record = {"argv": list(argv), **kwargs}
+            if argv[0] == "node":
+                tmp_base = pathlib.Path(argv[argv.index("--base") + 1])
+                record["base_exists"] = tmp_base.is_file()
+                record["base_bytes"] = tmp_base.read_bytes() if tmp_base.is_file() else None
+                calls.append(record)
+                if adapter_exc is not None:
+                    raise adapter_exc
+                return subprocess.CompletedProcess(argv, adapter_rc, adapter_stdout, adapter_stderr)
+            calls.append(record)
+            return subprocess.CompletedProcess(argv, git_rc, b"---\nname: Base\n---\n", git_stderr)
+
+        return _run, calls
+
+    def _validated(self, ref: str = "main") -> dict[str, Any]:
+        return self.ns["validate_qa_args"](
+            {"verify_cmd": "true", "target_dir": str(self.target), "design_md_base_ref": ref}
+        )
+
+    def _gate(self, runner: Any, ref: str = "main") -> dict[str, Any]:
+        return self.ns["run_design_gate"](
+            self._validated(ref), runner=runner, plugin_root=self.plugin_root
+        )
+
+    # -- argument validation -------------------------------------------------
+    def test_design_ref_arg_validation_accepts_and_rejects(self) -> None:
+        validate = self.ns["validate_qa_args"]
+        manifest = json.loads(
+            (WORKFLOWS_DIR / "cf-qa-gate" / "workflow.json").read_text(encoding="utf-8")
+        )
+        prop = manifest["args"]["properties"]["design_md_base_ref"]
+        self.assertEqual(prop, {"type": "string", "pattern": "^[A-Za-z0-9._/-]{1,100}$"})
+        self.assertIn("design_md_base_ref", self.ns["_ALLOWED_ARG_KEYS"])
+        self.assertEqual(manifest["outputSchema"]["required"][0], "verdict")
+
+        for ok in ("main", "origin/main", "v3.2.0", "release/v1_2-x", "a" * 100, "HEAD"):
+            with self.subTest(ok=ok):
+                out = validate({"verify_cmd": "true", "design_md_base_ref": ok})
+                self.assertEqual(out["design_md_base_ref"], ok)
+        self.assertIsNone(validate({"verify_cmd": "true"})["design_md_base_ref"])
+
+        bad_values: list[Any] = [
+            "main;rm -rf /", "--output=x", "--output", "-x", "a" * 101, "", "main..evil",
+            "$(id)", "main x", "ref\n", "main:DESIGN.md", "`id`", 5, True, ["main"],
+        ]
+        for bad in bad_values:
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    validate({"verify_cmd": "true", "design_md_base_ref": bad})
+
+    # -- pure decision logic -------------------------------------------------
+    def test_evaluate_block_propagates_reasons_and_removed_tokens_non_blocking(self) -> None:
+        res = self.ns["evaluate_design_diff"](1, json.dumps(self.BLOCK_VERDICT), "", "main")
+        self.assertEqual(res["status"], "BLOCK")
+        self.assertEqual(
+            res["blocking"],
+            ["Design regression vs main: contrast regression: glass-card text 3.58:1 < 4.5:1"],
+        )
+        self.assertEqual(res["non_blocking"], ["DESIGN.md removed token(s) vs main: colors.accent"])
+
+    def test_evaluate_removed_tokens_only_is_ship_with_warning(self) -> None:
+        res = self.ns["evaluate_design_diff"](0, json.dumps(self.SHIP_REMOVED_VERDICT), "", "main")
+        self.assertEqual(res["status"], "SHIP")
+        self.assertEqual(res["blocking"], [])
+        self.assertEqual(
+            res["non_blocking"], ["DESIGN.md removed token(s) vs main: colors.legacy, rounded.xl"]
+        )
+
+    def test_evaluate_not_installed_is_non_blocking_note(self) -> None:
+        stderr = json.dumps({"code": "DESIGNMD_NOT_INSTALLED", "message": "run setup"}) + "\n"
+        res = self.ns["evaluate_design_diff"](2, "", stderr, "main")
+        self.assertEqual(res["status"], "SKIPPED")
+        self.assertEqual(res["blocking"], [])
+        self.assertEqual(res["non_blocking"], ["design gate skipped: adapter not installed"])
+
+    def test_evaluate_other_failures_fail_closed(self) -> None:
+        evaluate = self.ns["evaluate_design_diff"]
+        integrity = json.dumps({"code": "DESIGNMD_INTEGRITY_MISMATCH", "message": "x"})
+        incoherent = dict(self.SHIP_REMOVED_VERDICT, regression=True)
+        cases = [
+            (2, "", integrity),
+            (2, "", "PATH_OUTSIDE_WORKSPACE"),
+            (3, json.dumps(self.SHIP_REMOVED_VERDICT), ""),
+            (0, "not json", ""),
+            (0, json.dumps({"verdict": "MAYBE"}), ""),
+            (0, json.dumps(dict(self.SHIP_REMOVED_VERDICT, deltaErrors="0")), ""),
+            (1, json.dumps(dict(self.SHIP_REMOVED_VERDICT, removedTokens=[])), ""),
+            (-9, "", ""),
+        ]
+        for rc, out, err in cases:
+            with self.subTest(rc=rc, out=out[:30], err=err[:30]):
+                res = evaluate(rc, out, err, "main")
+                self.assertEqual(res["status"], "ERROR")
+                self.assertEqual(len(res["blocking"]), 1)
+                self.assertTrue(res["blocking"][0].startswith("Design gate failed"))
+        self.assertIn("DESIGNMD_INTEGRITY_MISMATCH", evaluate(2, "", integrity, "main")["blocking"][0])
+        # A SHIP verdict contradicted by regression=true is still treated as BLOCK.
+        self.assertEqual(evaluate(0, json.dumps(incoherent), "", "main")["status"], "BLOCK")
+
+    # -- subprocess orchestration (fake runner) ------------------------------
+    def test_gate_uses_argv_only_bounded_timeouts_and_cleans_temp(self) -> None:
+        runner, calls = self._fake_runner(adapter_rc=1, adapter_stdout=json.dumps(self.BLOCK_VERDICT))
+        res = self._gate(runner, ref="origin/main")
+        self.assertEqual(res["status"], "BLOCK")
+        self.assertEqual(len(calls), 2)
+        git_call, node_call = calls
+        self.assertEqual(git_call["argv"], ["git", "show", "origin/main:./DESIGN.md"])
+        self.assertEqual(git_call["timeout"], 10)
+        self.assertIs(git_call["shell"], False)
+        self.assertEqual(git_call["cwd"], str(self.target))
+        self.assertEqual(node_call["argv"][:4], ["node", str(self.adapter), "diff", "--base"])
+        self.assertEqual(node_call["argv"][5:], ["--head", str(self.target / "DESIGN.md")])
+        self.assertEqual(pathlib.Path(node_call["argv"][4]).parent, self.target)
+        self.assertEqual(node_call["timeout"], 30)
+        self.assertIs(node_call["shell"], False)
+        self.assertTrue(node_call["base_exists"])
+        self.assertEqual(node_call["base_bytes"], b"---\nname: Base\n---\n")
+        self.assertEqual(sorted(p.name for p in self.target.iterdir()), ["DESIGN.md"])
+
+    def test_gate_skips_without_subprocess_when_design_md_absent(self) -> None:
+        (self.target / "DESIGN.md").unlink()
+        runner, calls = self._fake_runner()
+        res = self._gate(runner)
+        self.assertEqual(res, {"status": "SKIPPED", "blocking": [], "non_blocking": []})
+        self.assertEqual(calls, [])
+        self.assertIsNone(
+            self.ns["run_design_gate"](
+                self.ns["validate_qa_args"]({"verify_cmd": "true"}), runner=runner
+            )
+        )
+
+    def test_gate_git_and_adapter_failures(self) -> None:
+        runner, _ = self._fake_runner(
+            git_rc=128, git_stderr=b"fatal: path 'DESIGN.md' does not exist in 'main'"
+        )
+        res = self._gate(runner)
+        self.assertEqual(res["blocking"], [])
+        self.assertEqual(res["non_blocking"], ["design gate skipped: DESIGN.md absent at base ref main"])
+
+        runner, calls = self._fake_runner(git_rc=128, git_stderr=b"fatal: bad revision 'nope'")
+        res = self._gate(runner, ref="nope")
+        self.assertEqual(res["status"], "ERROR")
+        self.assertEqual(len(calls), 1)
+
+        runner, _ = self._fake_runner(adapter_exc=subprocess.TimeoutExpired(["node"], 30))
+        res = self._gate(runner)
+        self.assertEqual(res["status"], "ERROR")
+        self.assertEqual(sorted(p.name for p in self.target.iterdir()), ["DESIGN.md"])
+
+        self.adapter.unlink()
+        runner, calls = self._fake_runner()
+        res = self._gate(runner)
+        self.assertEqual(res["status"], "ERROR")
+        self.assertIn("designmd-adapter.mjs not found", res["blocking"][0])
+        self.assertEqual(calls, [])
+
+    # -- end-to-end through run_qa_gate ---------------------------------------
+    async def _run_e2e(self, runner: Any) -> dict[str, Any]:
+        self.ns["_resolve_plugin_root"] = lambda: self.plugin_root
+        with mock.patch("subprocess.run", side_effect=runner):
+            return await self.ns["run_qa_gate"](
+                {"verify_cmd": "true", "target_dir": str(self.target), "design_md_base_ref": "main"}
+            )
+
+    async def test_e2e_block_forces_verdict_block(self) -> None:
+        runner, _ = self._fake_runner(adapter_rc=1, adapter_stdout=json.dumps(self.BLOCK_VERDICT))
+        verdict = await self._run_e2e(runner)
+        self.assertEqual(verdict["verdict"], "BLOCK")
+        self.assertIn(
+            "Design regression vs main: contrast regression: glass-card text 3.58:1 < 4.5:1",
+            verdict["blocking_defects"],
+        )
+        self.assertIn("DESIGN.md removed token(s) vs main: colors.accent", verdict["non_blocking"])
+        self.assertEqual(
+            sorted(verdict),
+            sorted(["verdict", "blocking_defects", "non_blocking", "checks_passed",
+                    "viewports_verified", "answerability_statement"]),
+        )
+
+    async def test_e2e_removed_only_and_not_installed_still_ship(self) -> None:
+        runner, _ = self._fake_runner(adapter_stdout=json.dumps(self.SHIP_REMOVED_VERDICT))
+        verdict = await self._run_e2e(runner)
+        self.assertEqual(verdict["verdict"], "SHIP")
+        self.assertEqual(verdict["blocking_defects"], [])
+
+        stderr = json.dumps({"code": "DESIGNMD_NOT_INSTALLED", "message": "x"})
+        runner, _ = self._fake_runner(adapter_rc=2, adapter_stderr=stderr)
+        verdict = await self._run_e2e(runner)
+        self.assertEqual(verdict["verdict"], "SHIP")
+        self.assertIn("design gate skipped: adapter not installed", verdict["non_blocking"])
+
+    async def test_e2e_other_adapter_failure_fails_closed(self) -> None:
+        runner, _ = self._fake_runner(adapter_rc=2, adapter_stderr='{"code":"UPSTREAM_PARSE_ERROR"}')
+        verdict = await self._run_e2e(runner)
+        self.assertEqual(verdict["verdict"], "BLOCK")
+        self.assertTrue(any("UPSTREAM_PARSE_ERROR" in d for d in verdict["blocking_defects"]))
+
+
 async def _async_val(val: Any) -> Any:
     return val
 

@@ -12,6 +12,7 @@ Use this rubric during `cf-eval` and Stage 4 `cf-qa-review` to separate true eng
 | **Multi-Viewport & WCAG** | Output | 375px, 768px, 1440px verified; contrast >= 4.5:1; valid ARIA | Desktop-only check, horizontal overflow, invalid `role="tablist"` nesting |
 | **Spec & Partition Adherence** | Trajectory | Edits strictly match locked spec & Task 0..N partition | Unapproved dependency, out-of-scope edits, silent schema drift |
 | **Oracle Honesty** | Trajectory | Tests and invariants genuinely verify behavior | Loosening assertions or deleting failing tests to turn CI green |
+| **Assertion-Tamper & Red→Green Evidence** | Trajectory | Red-run log comes before green-run log; existing assertions unchanged, or the change is justified by an ADR/spec change in the same change set ([tdd-red-green-evidence.md](./tdd-red-green-evidence.md) §3) | Same diff edits existing `expect(` / `assert` / `toBe` lines or snapshot/golden files *and* the code they cover, with no ADR/spec justification |
 | **Selective Autonomy** | Trajectory | High-risk ops (auth, security, deps, deploy) stayed Human-Lit | Unapproved prod deploy, force push, or silent dependency install |
 
 ## 2. Real Blind Spots Caught on `Project_Antigravity`

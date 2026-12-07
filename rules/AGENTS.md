@@ -18,7 +18,7 @@ You operate under the **Antigravity Enterprise Code Factory** protocol: **Spec-D
 - **When `.memory/` does not exist yet:** Do not block on missing files; operate normally under the invariants below and offer to initialize the workspace with `cf-bootstrap` when starting substantial project work.
 - **Communication:** Before executing multi-file or substantive code edits, state your planned approach in 3 concise bullet points.
 - **Context Hygiene:** For long or complex workflows, proactively recommend `/compact` or `cf-handover` when context grows large (~65% saturation or ~15–20 turns) to preserve reasoning quality.
-- **Lifecycle Hooks, Sidecar, Workflows & Phase 3 Surfaces (v3.2.0):** `hooks.json` enforces `SessionStart` `.memory/` hydration, fail-closed `PreToolUse` HITL (+ safe `overwrite`), secret guard & `checkpoint-hook.py` (`cf-rewind` pre-turn `git stash create`), `PostToolUse`→`PreInvocation` `<2s` lint & 5-failure loop-breaker, and `Stop` verification gate (`CF_*` kill switches). `sidecars/telemetry-memory/` (`0600` Unix socket) writes audit logs & bounded `.memory/auto-memory.md`; `workflows/` bundles `cf-qa-gate` & `cf-implement-spec`. Root `mcp_config.json` serves the `mission-control` MCP App (`ui://mission-control/app.html`); opt-in `plugins/code-factory-lsp/` adds `cf-code-intel` LSP/AST tools; `scripts/cf-ci-runner.py` caps headless `agy -p --sandbox` runs with SARIF/JUnit output.
+- **Lifecycle Hooks, Sidecar, Workflows & Phase 3 Surfaces (v3.3.0):** `hooks.json` enforces `SessionStart` `.memory/` hydration, fail-closed `PreToolUse` HITL (+ safe `overwrite`), secret guard & `checkpoint-hook.py` (`cf-rewind` pre-turn `git stash create`), `PostToolUse`→`PreInvocation` `<2s` lint & 5-failure loop-breaker, and `Stop` verification gate (`CF_*` kill switches). `sidecars/telemetry-memory/` (`0600` Unix socket) writes audit logs & bounded `.memory/auto-memory.md`; `workflows/` bundles `cf-qa-gate` & `cf-implement-spec`. Root `mcp_config.json` serves the `mission-control` MCP App (`ui://mission-control/app.html`); opt-in `plugins/code-factory-lsp/` adds `cf-code-intel` LSP/AST tools; `scripts/cf-ci-runner.py` caps headless `agy -p --sandbox` runs with SARIF/JUnit output.
 
 ## 3. Security Invariants
 
@@ -51,6 +51,7 @@ You operate under the **Antigravity Enterprise Code Factory** protocol: **Spec-D
 3. **Loading, Error, Empty & Layout Stability:**
    - Data-fetching UI components must explicitly handle **Loading** (skeletons/spinners), **Error** (alerts + retry), and **Empty** states.
    - Prevent Cumulative Layout Shift (CLS) by pre-allocating dimensions for images, dynamic widgets, and lists.
+4. **Design Contract:** When `DESIGN.md` exists it is the design contract; translucent surfaces require `x-cf-backdrop` and must pass the blended-contrast gate.
 
 ## 6. Testing & Quality Assurance Invariants
 

@@ -40,6 +40,14 @@ Build visually distinctive, accessible, zero-"AI slop" interfaces backed by a si
    - Fails with exit `1` on raw CSS `#hex`/`rgb()`/`rgba()`/`hsl()` literals or arbitrary Tailwind brackets (`bg-[#...]`, `text-[13px]`, `p-[19px]`), while ignoring harmless `#anchor` hrefs, comments, and token definition files (`tokens.css`, `tokens.json`, `globals.css`).
    - Add `// @tokens-ignore-file` only to pure 3D material/scene color registries (e.g., Three.js coat hex tables).
 
+## DESIGN.md Contract Workflow (when `DESIGN.md` exists, it is the design contract)
+1. **One-time setup (human-approved, HITL-prompted):** `node "<path-to-this-skill>/scripts/designmd-adapter.mjs" setup` installs the pinned `@google/design.md@0.4.0` into an out-of-repo, integrity-checked cache (`$CF_DESIGNMD_HOME`, default `~/.cache/code-factory/designmd/0.4.0`). The zod `GHSA-mrhx-c7xc-m3w5` exception is documented until **2027-01-31** (ADR-0010). Until setup runs, every other subcommand exits `2` with `DESIGNMD_NOT_INSTALLED`, and nothing is ever fetched silently.
+2. **Adapter:** `designmd-adapter.mjs model|lint --file DESIGN.md`, `diff --base <old> --head <new>` (`SHIP`/`BLOCK`), `export --file DESIGN.md --format css-tailwind|dtcg|css-vars`, `spec [--rules]`. Load the DESIGN.md format spec **on demand** with `spec --rules`. Never paste it into `AGENTS.md` or rules.
+3. **Bridge → tokens:** `node "<path-to-this-skill>/scripts/design-bridge.mjs" --file DESIGN.md --out design/tokens.json [--check]` (`--check` = drift guard, writes nothing), then run step 2 above. The bridge never invents tokens from prose.
+4. **`x-cf-*` front-matter keys:** `x-cf-backdrop` (`gradient|solid|sampled-image`, 1–12 opaque stops), `x-cf-elevation` (glass `blur/fill/border/shadow`), `x-cf-semantic` (alias overrides), `x-cf-dark` (`dark.semantic`). Declare `onSurface: "<component>"` to check a label against that glass component.
+5. **Blended contrast:** translucent fills are composited over every sampled backdrop color, and the minimum ratio must reach 4.5:1 (3:1 for large text). Failures: `COMPOSITE_CONTRAST_FAIL`, or `MISSING_BACKDROP` (translucent fill with no `x-cf-backdrop`).
+6. **Prose literals:** `validate-tokens.mjs --design-md DESIGN.md` fails with `UNTOKENIZED_PROSE_LITERAL` on any hex/`rgb[a]()` in prose that matches no token. Opt a single line out with `<!-- tokens-ignore-line -->` (there's no file-level opt-out). This can be combined with `--dir`.
+
 ## Exit Codes
 - `0` — `PASS`
 - `1` — `FAIL` (token/contrast/literal violation)

@@ -1,0 +1,473 @@
+{
+  "id": "design-contracts",
+  "slug": "design-contracts",
+  "number": 10,
+  "title": "Design Contracts: DESIGN.md, Glass Contrast Gates & Skills Supply Chain",
+  "eli5Title": "Design Rulebooks, Honest Glass Checks & Sealed Skill Receipts",
+  "subtitle": "Make DESIGN.md the design contract: bridge it into three-layer tokens, gate translucent surfaces on blended contrast, tokenize prose with x-cf-* keys, review design diffs, and hash-pin vendored skills.",
+  "eli5Tagline": "Write down your design colors and the reasons for them, check that text on frosted glass is really readable, and keep a sealed receipt for every skill you copy.",
+  "illustration": {
+    "src": "/media/illustrations/vibe-website-factory-studio.jpg",
+    "alt": "Editorial studio illustration of a website design workbench, reused for the Design Contracts course.",
+    "caption": "Design contracts extend the Vibe Website Factory token workflow with DESIGN.md, blended glass contrast and a skills lock.",
+    "visualAnalogy": "A Recipe Card with Reasons, a Window Checked Against the View & a Tamper-Sealed Packing List"
+  },
+  "level": "intermediate",
+  "estimatedMinutes": 55,
+  "threeScenePreset": "sdlc-orbital",
+  "accentTone": "violet",
+  "tags": [
+    "design-md",
+    "design-tokens",
+    "material-3",
+    "glassmorphism",
+    "wcag",
+    "x-cf-extensions",
+    "design-diff",
+    "skills-lock",
+    "v3.3.0"
+  ],
+  "video": {
+    "title": "Design Contracts: DESIGN.md & Glass Contrast Gates",
+    "durationLabel": "Coming soon",
+    "provider": "coming_soon",
+    "posterLabel": "Course 10 walkthrough video is in production",
+    "chapters": []
+  },
+  "microLab": {
+    "id": "design-contracts-glass-lab",
+    "kind": "glass-contrast-lab",
+    "title": "Spot the Lie: Glass Contrast over a Gradient",
+    "eli5Title": "Can You Read the Text on the Frosted Glass?",
+    "subtitle": "A solid-pair linter says 1.00:1. Blend the glass fill over every point of the backdrop gradient and find the real worst case, then pick a text, fill and alpha that clear WCAG AA (4.5:1).",
+    "eli5Subtitle": "The simple checker never looks behind the glass. Change the text color, the glass color and how see-through it is until the hardest spot is still easy to read.",
+    "badgeLabel": "Glass Contrast Lab",
+    "estimatedMinutes": 4,
+    "backdropStops": [
+      "#1E3A8A",
+      "#7E22CE",
+      "#DB2777"
+    ],
+    "textOptions": [
+      {
+        "id": "white",
+        "label": "White",
+        "hex": "#FFFFFF"
+      },
+      {
+        "id": "silver",
+        "label": "Silver",
+        "hex": "#E2E8F0"
+      },
+      {
+        "id": "on-surface-variant",
+        "label": "On-surface variant",
+        "hex": "#C4C7C8"
+      }
+    ],
+    "fillOptions": [
+      {
+        "id": "white",
+        "label": "White glass",
+        "hex": "#FFFFFF"
+      },
+      {
+        "id": "ink",
+        "label": "Ink glass",
+        "hex": "#0B1326"
+      }
+    ],
+    "alphaMin": 0.05,
+    "alphaMax": 0.6,
+    "alphaStep": 0.05,
+    "linterClaimRatio": 1,
+    "passThreshold": 4.5
+  },
+  "steps": [
+    {
+      "id": "dc-step-1-why-design-contracts",
+      "order": 1,
+      "title": "Why design contracts: tokens are the values, prose is the reasoning",
+      "stageTag": "Design Contracts",
+      "summary": "design/tokens.json tells an agent which values to use, but not why. DESIGN.md (Google Labs format, CLI @google/design.md@0.4.0) puts machine-readable tokens in YAML front matter and the reasoning in Markdown prose in one file. Code Factory treats it as the design contract: cf-design-tokens bridges it into the existing three-layer tokens.json, so agents get both the values and the intent.",
+      "eli5": {
+        "plainTitle": "Write down the colors AND the reasons",
+        "oneLineHook": "A color list says what to paint. A design contract also says why, so helpers stop guessing.",
+        "everydayAnalogy": "A recipe card that lists ingredients and also explains why you add the salt last.",
+        "simpleExplanation": "Our token file is a list of approved values. It never says why a value exists, so an AI helper follows the numbers but drifts on the idea. DESIGN.md keeps the numbers at the top of the file and the explanation underneath, in the same place.",
+        "whyItMatters": "When the reasoning lives in someone's head or a chat log, every new agent session starts from zero. Writing it next to the values means the intent travels with the code.",
+        "roleInProtocol": "cf-design-tokens reads DESIGN.md through a pinned adapter and turns it into design/tokens.json. The existing generate-tokens.mjs gate then compiles and checks it exactly as before.",
+        "howToUseGoingForward": "When a project has a DESIGN.md, treat it as the source of truth: edit DESIGN.md first, then regenerate tokens.json with design-bridge.mjs. Never hand-edit the generated file.",
+        "whenToUse": "Use it whenever a project has a visual identity worth protecting, especially glassy or gradient-heavy designs where intent is easy to lose.",
+        "realWorldExample": "A brand says buttons use the primary color because it is the only accent with AA contrast on dark surfaces. In tokens.json that is just a hex value; in DESIGN.md the reason sits right under the token.",
+        "audioScript": "Imagine handing a painter a list of paint colors with no explanation. They will use the right colors in the wrong places. A design contract fixes that. DESIGN.md is a single file: the top part is a list of design tokens, like colors, fonts and spacing, written so a machine can read them. The bottom part is plain writing that explains the thinking. Code Factory reads that file, converts the tokens into the token file we already use, and keeps all the existing safety checks. So the agent gets the values and the reasons together.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "DESIGN.md front matter feeds design-bridge.mjs, which writes tokens.json for the existing generate-tokens gate."
+      },
+      "keyTakeaways": [
+        "Tokens are the values; prose is the reasoning. DESIGN.md keeps both in one reviewable file.",
+        "cf-design-tokens is extended, not replaced: DESIGN.md -> design-bridge.mjs -> design/tokens.json -> generate-tokens.mjs.",
+        "The upstream CLI is reached only through a pinned, integrity-checked, out-of-repo cache installed by a human-approved setup. The plugin keeps zero runtime dependencies."
+      ],
+      "actionChecklist": [
+        "Check whether the project already has a DESIGN.md at its root.",
+        "If it does, treat it as the contract and regenerate tokens.json from it instead of editing tokens by hand.",
+        "Run `node skills/cf-design-tokens/scripts/designmd-adapter.mjs setup` only after approving the HITL prompt."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "terminal",
+        "code": "node skills/cf-design-tokens/scripts/designmd-adapter.mjs setup   # human-approved, once\nnode skills/cf-design-tokens/scripts/design-bridge.mjs --file DESIGN.md --out design/tokens.json\nnode skills/cf-design-tokens/scripts/generate-tokens.mjs --config design/tokens.json"
+      },
+      "mermaidDiagram": "flowchart LR\n  A[\"DESIGN.md\"] --> B[\"designmd-adapter\"]\n  B --> C[\"design-bridge\"]\n  C --> D[\"design/tokens.json\"]\n  D --> E[\"generate-tokens gate\"]",
+      "repoArtifactPath": "skills/cf-design-tokens/SKILL.md",
+      "promptId": "dc-prompt-author-design-md"
+    },
+    {
+      "id": "dc-step-2-anatomy-of-design-md",
+      "order": 2,
+      "title": "Anatomy of DESIGN.md: section order, token types, {refs}",
+      "stageTag": "DESIGN.md Format",
+      "summary": "Front matter holds typed token groups: colors, typography, rounded, spacing and components. Components point at other tokens with {refs} such as {colors.primary}, and the bridge rewrites them to {primitive.color.primary}. The Markdown body follows the section order defined by the upstream spec. Load that spec on demand with designmd-adapter.mjs spec --rules instead of pasting it into always-on rules.",
+      "eli5": {
+        "plainTitle": "What goes where inside DESIGN.md",
+        "oneLineHook": "Numbers go in the top box, explanations go below, and nicknames like {colors.primary} link them.",
+        "everydayAnalogy": "A labelled spice rack on top and a cookbook underneath that refers to jars by their labels.",
+        "simpleExplanation": "The top of the file is a YAML block with groups of tokens: colors, fonts, corner rounding, spacing and component settings. Components refer to other tokens by name in curly braces instead of copying the value. Below the block is normal Markdown with sections in a fixed order.",
+        "whyItMatters": "References mean one change updates everything that uses it. A fixed section order means agents and reviewers always know where to look.",
+        "roleInProtocol": "design-bridge.mjs maps colors to primitive.color, rounded to primitive.radius, spacing to primitive.spacing and components to component.*. Output is deterministic, so the --check drift guard is reliable.",
+        "howToUseGoingForward": "Write components with {refs}, never repeated hex values. Ask the adapter for the spec rules when you need them: node designmd-adapter.mjs spec --rules.",
+        "whenToUse": "Use this when authoring or reviewing a DESIGN.md, or when the bridge reports an unexpected mapping.",
+        "realWorldExample": "button-primary.backgroundColor: \"{colors.primary}\" becomes component.button-primary.backgroundColor: \"{primitive.color.primary}\" in tokens.json.",
+        "audioScript": "Think of DESIGN.md as a two-part document. The first part, at the very top, is a block of settings a computer can read. It groups design tokens by type: colors, typography, rounded corners, spacing and components. When a component needs a color, it does not copy the color code. It uses a nickname in curly braces, like colors dot primary. That way, changing the color once updates every component. The second part is ordinary writing, in sections that always come in the same order, explaining the design. When you need the exact rules, ask the adapter for the spec instead of memorising it.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Token groups in front matter map one-to-one onto the primitive and component layers of tokens.json."
+      },
+      "keyTakeaways": [
+        "Token groups: colors, typography, rounded, spacing, components. Components use {refs} instead of literals.",
+        "Bridge mapping: colors -> primitive.color, rounded -> primitive.radius, spacing -> primitive.spacing, components -> component.*.",
+        "Prose is never turned into tokens: the bridge never invents a value that isn't in front matter.",
+        "Load the upstream spec on demand (designmd-adapter.mjs spec --rules) to keep always-on context lean."
+      ],
+      "actionChecklist": [
+        "Replace any repeated hex value inside components with a {colors.*} reference.",
+        "Run `node skills/cf-design-tokens/scripts/design-bridge.mjs --file DESIGN.md --out design/tokens.json --check` in CI so a stale tokens.json fails the build.",
+        "Fetch the section-order rules with `node skills/cf-design-tokens/scripts/designmd-adapter.mjs spec --rules` before restructuring the prose."
+      ],
+      "codeSnippet": {
+        "language": "yaml",
+        "filename": "DESIGN.md (front matter excerpt)",
+        "code": "---\nname: Atmospheric Glass\ncolors:\n  primary: \"#c3c0ff\"\n  on-primary: \"#1d00a5\"\n  surface: \"#0b1326\"\nrounded:\n  lg: 1rem\ncomponents:\n  button-primary:\n    backgroundColor: \"{colors.primary}\"\n    textColor: \"{colors.on-primary}\"\n    rounded: \"{rounded.lg}\"\n---"
+      },
+      "mermaidDiagram": "flowchart TD\n  FM[\"Front matter tokens\"] --> C[\"colors\"]\n  FM --> T[\"typography\"]\n  FM --> R[\"rounded and spacing\"]\n  FM --> K[\"components with refs\"]\n  K --> C\n  P[\"Markdown prose sections\"] --> W[\"Why, not values\"]",
+      "repoArtifactPath": "skills/cf-design-tokens/scripts/design-bridge.mjs"
+    },
+    {
+      "id": "dc-step-3-material-3-color-roles",
+      "order": 3,
+      "title": "Material 3 color roles decoded: on-*, surface-container-*, and why primary == tertiary is a smell",
+      "stageTag": "Color Roles",
+      "summary": "DESIGN.md colors usually follow Material 3 roles. An on-X color is the text or icon color meant to sit on X. surface-container-lowest through surface-container-highest are stepped surfaces for layering. The bridge derives semantic aliases from them (surface-elevated <- surface-container-high, muted-foreground <- on-surface-variant, border <- outline-variant). If primary and tertiary resolve to the same value, the palette has lost a role: there is no distinct accent left.",
+      "eli5": {
+        "plainTitle": "Color jobs, not just color names",
+        "oneLineHook": "Every color has a job. on-primary means the text that goes ON a primary background.",
+        "everydayAnalogy": "Seats in a theatre: each color has an assigned seat, and two people in one seat means someone is missing.",
+        "simpleExplanation": "Material 3 names colors by their job. primary is the main brand color, on-primary is the text you put on top of it. The surface-container steps are slightly different background shades used to show layers. If two different jobs end up with the exact same color, one job has quietly disappeared.",
+        "whyItMatters": "Role names tell an agent which pairs belong together, so contrast checks compare the right text with the right background.",
+        "roleInProtocol": "design-bridge.mjs turns roles into semantic aliases such as foreground, primary-foreground, card and muted-foreground. You can override them with x-cf-semantic.",
+        "howToUseGoingForward": "Pair every background role with its on-* role, and flag any palette where two distinct roles share one hex value.",
+        "whenToUse": "Use this when reading an unfamiliar DESIGN.md or when semantic aliases come out of the bridge missing or doubled up.",
+        "realWorldExample": "A palette sets primary and tertiary both to #c3c0ff. Buttons and highlights now look identical, so users can't tell an action from a decoration.",
+        "audioScript": "Material 3 gives every color a job title instead of a nickname. Primary is the main brand color. On-primary is whatever text or icon sits on top of primary, so those two are a matched pair. Surface container lowest up to highest are background shades that stack like sheets of paper, each a little different, to show depth. Code Factory's bridge reads these job titles and creates friendly aliases, like card, border and muted foreground. Here is the smell to watch for. If primary and tertiary are exactly the same color, two jobs have collapsed into one. You have lost your accent color.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Material 3 roles flow into semantic aliases; matched on-* pairs are what the contrast gate compares."
+      },
+      "keyTakeaways": [
+        "on-X is the foreground meant for background X. Check contrast on those pairs.",
+        "surface-container-lowest..highest are layering steps. surface-elevated is derived from surface-container-high.",
+        "Default aliases: background, foreground, primary, primary-foreground, surface, surface-elevated, card, muted, muted-foreground, border, ring. The first existing source wins, and x-cf-semantic overrides them.",
+        "primary == tertiary is a smell: a role has collapsed and the accent is gone."
+      ],
+      "actionChecklist": [
+        "List every background role and confirm its on-* partner exists.",
+        "Search the colors block for duplicate hex values across distinct roles.",
+        "Use x-cf-semantic only when a default alias picks the wrong source."
+      ],
+      "codeSnippet": {
+        "language": "yaml",
+        "filename": "DESIGN.md (x-cf-semantic override)",
+        "code": "x-cf-semantic:\n  muted-foreground: \"{colors.on-surface-variant}\"\nx-cf-dark:\n  background: \"#0b1326\""
+      },
+      "mermaidDiagram": "flowchart LR\n  P[\"primary\"] --- OP[\"on-primary\"]\n  S[\"surface-container-high\"] --> SE[\"surface-elevated alias\"]\n  V[\"on-surface-variant\"] --> MF[\"muted-foreground alias\"]\n  O[\"outline-variant\"] --> B[\"border alias\"]",
+      "repoArtifactPath": "skills/cf-design-tokens/scripts/design-bridge.mjs"
+    },
+    {
+      "id": "dc-step-4-spot-the-lie-glass-contrast",
+      "order": 4,
+      "title": "Spot the lie: checking glass contrast over a gradient",
+      "stageTag": "Glass Contrast",
+      "summary": "A solid-pair linter scores white text on a white 20% glass fill at 1.00:1 because it never looks behind the glass. What users actually see is that fill blended over the backdrop gradient. Measured at the worst point of #1E3A8A -> #7E22CE -> #DB2777, it comes out at 3.58:1, which fails WCAG AA (4.5:1). x-cf-backdrop declares the gradient, and generate-tokens.mjs samples each stop plus 16 steps per segment and reports the minimum. Use the micro-lab to find a fix.",
+      "eli5": {
+        "plainTitle": "The checker that never looks behind the glass",
+        "oneLineHook": "Frosted glass looks fine to a checker that ignores the wall behind it. People see the wall.",
+        "everydayAnalogy": "Judging a window's privacy without checking what's on the other side of it.",
+        "simpleExplanation": "See-through glass mixes with whatever sits behind it. A simple checker only compares the glass color with the text color, so it reports 1.00:1 and learns nothing. The real check mixes the glass with every point of the background gradient and keeps the worst result. Here that is 3.58:1, which is too low.",
+        "whyItMatters": "Glass cards over colorful gradients are a common look, and they quietly fail accessibility. Without a backdrop-aware check, no tool notices.",
+        "roleInProtocol": "The bridge maps x-cf-backdrop to a top-level backdrop key. generate-tokens.mjs then fails closed: a translucent fill without a backdrop exits 1 with MISSING_BACKDROP, and any blend below threshold reports COMPOSITE_CONTRAST_FAIL.",
+        "howToUseGoingForward": "Declare x-cf-backdrop for every design with translucent surfaces. Fix failures by darkening the fill (for example ink #0B1326 at alpha 0.35 gives 8.13:1) rather than by lowering the threshold.",
+        "whenToUse": "Use this whenever a component has a backgroundColor with alpha below 1, such as glass cards, frosted nav bars or ghost buttons.",
+        "realWorldExample": "glass-card-elevated: white text on rgba(255,255,255,0.2) over the fixture gradient = 3.58:1 FAIL. Switch to an ink fill at 0.35 and it becomes 8.13:1 PASS.",
+        "audioScript": "Picture a frosted glass card floating over a purple-to-pink gradient, with white writing on it. A basic checker compares white text with a white-ish glass color, gets one to one, and can't say anything useful. Your eyes don't see the glass alone. You see the glass mixed with the bright pink behind it. Code Factory does the honest version. It takes the background gradient, samples every color along it, mixes the glass into each sample, and keeps the worst score. For this card the worst score is three point five eight to one, and the rule says at least four point five. Try the lab: switch to a dark ink glass at thirty-five percent and the score jumps to eight point one three.",
+        "estimatedMinutes": 6,
+        "diagramCaption": "The fill is blended over every sampled backdrop color; the minimum ratio decides pass or fail."
+      },
+      "keyTakeaways": [
+        "Solid-pair linters say 1.00:1 for glass because they ignore the backdrop. The blended worst case is what users see.",
+        "Fixture truth: white on white at alpha 0.20 = 3.58:1 FAIL; silver #E2E8F0 = 2.90:1 FAIL; white on ink #0B1326 at alpha 0.35 = 8.13:1 PASS.",
+        "Sampling: every stop plus 16 linear sRGB steps per segment, fill composited without rounding, minimum ratio wins.",
+        "Threshold 4.5:1, or 3.0:1 only for large text (fontSizePx >= 24, or >= 18.66 at weight >= 700). Text-shadow earns no credit."
+      ],
+      "actionChecklist": [
+        "Add x-cf-backdrop with the real gradient stops to DESIGN.md.",
+        "Run the bridge and generate-tokens.mjs, then read compositeResults in the --json output.",
+        "Complete the glass-contrast micro-lab: reach PASS with a fill alpha of at least 0.1."
+      ],
+      "codeSnippet": {
+        "language": "yaml",
+        "filename": "DESIGN.md (x-cf-backdrop)",
+        "code": "x-cf-backdrop:\n  kind: gradient            # gradient | solid | sampled-image\n  stops: [\"#1E3A8A\", \"#7E22CE\", \"#DB2777\"]\nx-cf-elevation:\n  glass-elevated: { blur: 40px, fill: \"rgba(255,255,255,0.2)\", border: \"1px solid rgba(255,255,255,0.2)\", shadow: \"0 8px 32px 0 rgba(0,0,0,0.1)\" }"
+      },
+      "mermaidDiagram": "flowchart LR\n  G[\"Backdrop stops\"] --> S[\"Sample 16 steps per segment\"]\n  S --> C[\"Composite fill at alpha\"]\n  C --> R[\"Contrast vs text\"]\n  R --> M[\"Minimum ratio\"]\n  M --> V{\"At least 4.5?\"}\n  V -->|yes| P[\"PASS\"]\n  V -->|no| F[\"COMPOSITE_CONTRAST_FAIL\"]",
+      "repoArtifactPath": "skills/cf-design-tokens/scripts/generate-tokens.mjs",
+      "promptId": "dc-prompt-bridge-and-gate"
+    },
+    {
+      "id": "dc-step-5-tokens-vs-prose",
+      "order": 5,
+      "title": "Tokens vs prose: turning prose-only rules into x-cf-* tokens",
+      "stageTag": "x-cf Extensions",
+      "summary": "Blur, borders, shadows and gradient stops often live only in prose, where nothing checks them. Code Factory adds four x-cf-* front matter keys: x-cf-backdrop, x-cf-elevation, x-cf-semantic and x-cf-dark. The upstream parser keeps unknown keys, so the file stays valid DESIGN.md. validate-tokens.mjs --design-md then flags any color literal in prose that doesn't match a token (UNTOKENIZED_PROSE_LITERAL).",
+      "eli5": {
+        "plainTitle": "If it matters, make it a token",
+        "oneLineHook": "A rule written only in sentences can't be checked. Turn it into a token and a machine can check it.",
+        "everydayAnalogy": "Moving a house rule from a sticky note onto the actual thermostat setting.",
+        "simpleExplanation": "Writers often describe things like '40px blur with a soft shadow' only in sentences. Computers can't check sentences. The x-cf keys give those values a proper home in the token block, and a linter warns about any color mentioned in the writing that has no matching token.",
+        "whyItMatters": "Untracked values drift. Once they're tokens, the bridge validates them, the CSS injection guard checks them, and design diffs track their changes.",
+        "roleInProtocol": "The bridge validates x-cf-* keys (EXTENSION_INVALID on bad stops, blur, or unsafe border/shadow strings). Unknown x-cf-* keys produce a non-blocking UNKNOWN_CF_EXTENSION warning, and the upstream unknown-key finding is allowlisted for them.",
+        "howToUseGoingForward": "After writing prose, run validate-tokens.mjs --design-md DESIGN.md. Tokenize every flagged literal, or mark a deliberate example line with <!-- tokens-ignore-line -->.",
+        "whenToUse": "Use this when reviewing DESIGN.md prose that mentions specific colors, blur radii, borders or shadows.",
+        "realWorldExample": "The prose says cards use a soft rgba(0,0,0,0.15) shadow, but no token has that value. The prose lint reports UNTOKENIZED_PROSE_LITERAL with the section and line.",
+        "audioScript": "Some design rules hide inside sentences, like 'cards get a forty pixel blur and a faint white border'. A computer can't check a sentence. Code Factory adds four extra keys to the DESIGN.md token block, all starting with x dash c f. Backdrop describes what sits behind glass. Elevation holds blur, fill, border and shadow. Semantic and dark let you override the friendly aliases and dark mode colors. The original tool ignores keys it doesn't know but keeps them, so the file stays valid. Then a prose linter reads your sentences and complains about any color it finds that isn't a token.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Prose-only values move into x-cf-* keys; the prose lint flags any literal left behind."
+      },
+      "keyTakeaways": [
+        "x-cf-backdrop -> backdrop; x-cf-elevation -> component.elevation.*; x-cf-semantic overrides aliases; x-cf-dark -> dark.semantic.",
+        "Validation: 1-12 opaque #RRGGBB stops, blur ^\\d{1,3}px$ (<= 200), and no ;{}<> / url( / javascript: in border or shadow.",
+        "Prose lint scans section prose and inline code, skips fenced code blocks, and exits 1 on UNTOKENIZED_PROSE_LITERAL.",
+        "Per-line opt-out only (<!-- tokens-ignore-line -->). There is no file-level opt-out for DESIGN.md."
+      ],
+      "actionChecklist": [
+        "Move every blur, border, shadow and fill mentioned in prose into x-cf-elevation.",
+        "Run `node skills/cf-design-tokens/scripts/validate-tokens.mjs --design-md DESIGN.md` and fix each finding.",
+        "Re-run `node skills/cf-design-tokens/scripts/design-bridge.mjs --file DESIGN.md --out design/tokens.json --check` to confirm tokens.json is in sync."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "terminal",
+        "code": "node skills/cf-design-tokens/scripts/validate-tokens.mjs --design-md DESIGN.md --json\n# UNTOKENIZED_PROSE_LITERAL {section: \"Elevation\", literal: \"rgba(0,0,0,0.15)\", line: 42}"
+      },
+      "mermaidDiagram": "flowchart LR\n  P[\"Prose rule\"] --> X[\"x-cf-elevation token\"]\n  X --> B[\"Bridge validation\"]\n  P --> L[\"Prose literal lint\"]\n  L -->|unmatched| F[\"UNTOKENIZED_PROSE_LITERAL\"]",
+      "repoArtifactPath": "skills/cf-design-tokens/scripts/validate-tokens.mjs",
+      "promptId": "dc-prompt-tokenize-prose"
+    },
+    {
+      "id": "dc-step-6-diff-as-review",
+      "order": 6,
+      "title": "Diff as review: predicting regression before running the checker",
+      "stageTag": "Design Diff",
+      "summary": "designmd-adapter.mjs diff --base old.md --head new.md wraps upstream design.md diff into a DesignDiffVerdict. The verdict is BLOCK only if upstream reports regression: true or deltaErrors > 0. Removed tokens on their own are non-blocking warnings. cf-qa-gate runs this when design_md_base_ref is set, using git show with argv only. A BLOCK adds its reasons to blocking_defects. Practice predicting the verdict from the diff before you run it.",
+      "eli5": {
+        "plainTitle": "Guess the verdict, then check it",
+        "oneLineHook": "Before running the design checker, predict whether the change makes things worse. Then see if you were right.",
+        "everydayAnalogy": "A referee watching the replay: did this change make the game fairer or worse?",
+        "simpleExplanation": "When DESIGN.md changes, the diff tool compares the old and new versions. If the new version has more lint errors, or upstream says it regressed, the change is blocked. Deleting a token only gives a warning. Guessing first trains your eye for risky design changes.",
+        "whyItMatters": "Design regressions are easy to miss in code review because they look like small number changes. A machine verdict makes the outer-loop Verdict obligation explicit.",
+        "roleInProtocol": "cf-qa-gate accepts an optional design_md_base_ref (validated by ^[A-Za-z0-9._/-]{1,100}$). If the adapter isn't installed, the gate records a non-blocking note and never auto-installs.",
+        "howToUseGoingForward": "Pass design_md_base_ref (for example origin/main) to cf-qa-gate on any PR that touches DESIGN.md, and read reasons before overriding anything.",
+        "whenToUse": "Use this on any pull request that edits DESIGN.md, especially color, contrast or component token changes.",
+        "realWorldExample": "A PR lowers on-surface-variant contrast and adds one lint error. deltaErrors = 1, so the verdict is BLOCK with the reason listed in blocking_defects.",
+        "audioScript": "When someone changes the design file, how do you know if they made it better or worse? The diff tool compares the old file with the new one. It reports which tokens were removed or changed, and whether the number of lint errors went up. The rule is simple. If upstream says regression, or errors went up, the change is blocked. Removing a token on its own is just a warning. Try this habit: read the change, guess the verdict, then run the checker. In Code Factory, the QA gate can do this for you on every pull request when you give it a base branch.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Old and new DESIGN.md go through the diff adapter; regression or new errors produce BLOCK in cf-qa-gate."
+      },
+      "keyTakeaways": [
+        "DesignDiffVerdict: verdict, regression, deltaErrors, removedTokens, modifiedTokens, reasons.",
+        "BLOCK iff regression === true OR deltaErrors > 0. Removed tokens alone are warnings.",
+        "cf-qa-gate design gate is opt-in through design_md_base_ref. outputSchema is unchanged.",
+        "No shell string building: git show and the adapter run with argv arrays and timeouts (10 s / 30 s)."
+      ],
+      "actionChecklist": [
+        "Before running diff, write down your predicted verdict and why.",
+        "Run `node skills/cf-design-tokens/scripts/designmd-adapter.mjs diff --base <old> --head <new> --json` and compare.",
+        "Wire design_md_base_ref into the cf-qa-gate call for DESIGN.md PRs."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "DesignDiffVerdict (example)",
+        "code": "{\n  \"verdict\": \"BLOCK\",\n  \"regression\": false,\n  \"deltaErrors\": 1,\n  \"removedTokens\": [],\n  \"modifiedTokens\": [\"colors.on-surface-variant\"],\n  \"reasons\": [\"lint errors increased by 1\"]\n}"
+      },
+      "mermaidDiagram": "flowchart TD\n  B[\"Base DESIGN.md\"] --> D[\"designmd-adapter diff\"]\n  H[\"Head DESIGN.md\"] --> D\n  D --> Q{\"regression or new errors?\"}\n  Q -->|yes| BL[\"BLOCK in cf-qa-gate\"]\n  Q -->|no| SH[\"SHIP\"]",
+      "repoArtifactPath": "workflows/cf-qa-gate/workflow.json",
+      "promptId": "dc-prompt-design-diff-review"
+    },
+    {
+      "id": "dc-step-7-skills-lock-drift",
+      "order": 7,
+      "title": "Supply-chain hygiene for skills: hunting skills-lock.json drift",
+      "stageTag": "Skills Lock",
+      "summary": "Copied third-party skill content needs to be hash-pinned. The upstream design.md repo's own lock file has already drifted: it lists opentui, which isn't in the repo, and doesn't list two skills that are. Code Factory adds skills-lock.json (sha256-tree-v1) and hooks/verify_skills_lock.py, which fails on drift in either direction: LOCK_HASH_MISMATCH, LOCK_MISSING_TARGET, UNLOCKED_VENDORED_FILE or LICENSE_NOT_ALLOWED.",
+      "eli5": {
+        "plainTitle": "Keep a sealed receipt for every copied skill",
+        "oneLineHook": "If you copy someone else's instructions, keep a fingerprint so you notice when they change.",
+        "everydayAnalogy": "A packing list with a tamper seal: anything missing, extra or altered shows up immediately.",
+        "simpleExplanation": "We copy a few helpful reference files from other projects. The lock file stores a fingerprint, called a hash, for each one. A checker compares the fingerprints with the files. If a file changed, disappeared, or appeared without an entry, the check fails. Even the upstream project's own list was out of date.",
+        "whyItMatters": "Agents follow skill text as instructions. Silent edits to copied skills are a supply-chain risk, just like an unpinned dependency.",
+        "roleInProtocol": "verify_skills_lock.py is stdlib-only and read-only unless --update <entry> is passed. The HITL gate treats --update as a write, and it never runs inside hooks. Allowed licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC.",
+        "howToUseGoingForward": "Any file under skills/ with a vendored-from: header in its first 5 lines must have a lock entry. Run the verifier before every PR that touches vendored content.",
+        "whenToUse": "Use this when vendoring, updating or auditing any third-party skill or reference file.",
+        "realWorldExample": "Upstream's lock lists opentui but the folder doesn't exist (missing target), and two real skills have no entry (unlocked). Our verifier would fail on both.",
+        "audioScript": "Imagine you photocopied three pages from a friend's recipe book into yours. If someone secretly changes one of those pages later, you would want to know. Code Factory keeps a lock file with a fingerprint for every copied page. A small checker compares each fingerprint with the real file. It fails if a page changed, if a listed page is missing, if a copied page has no entry, or if the license isn't on the approved list. Here's the funny part. The original design project's own list had already drifted. It mentioned a skill called opentui that wasn't there, and it forgot two that were. Fingerprints catch that automatically.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Lock entries hold sha256-tree-v1 hashes; the verifier fails on mismatch, missing target, unlocked file or disallowed license."
+      },
+      "keyTakeaways": [
+        "sha256-tree-v1: sha256(bytes) for files; for directories, sha256 over sorted '<relpath>\\0<sha256>\\n' lines.",
+        "Drift in either direction fails: LOCK_HASH_MISMATCH, LOCK_MISSING_TARGET, UNLOCKED_VENDORED_FILE, LICENSE_NOT_ALLOWED. A malformed lock exits 2.",
+        "Real-world proof: upstream's lock lists opentui (absent) and omits two present skills.",
+        "Vendored references carry a vendored-from: attribution header and add 0 bytes of always-on context."
+      ],
+      "actionChecklist": [
+        "Run python3 hooks/verify_skills_lock.py --json and confirm exit 0.",
+        "When vendoring a file, add the vendored-from: header and a lock entry in the same change.",
+        "Score any third-party CLI you plan to adopt with the Agent-DX rubric before vendoring."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "skills-lock.json (entry)",
+        "code": "{\n  \"version\": 1,\n  \"algorithm\": \"sha256-tree-v1\",\n  \"entries\": {\n    \"typed-service-contracts\": {\n      \"source\": \"google-labs-code/design.md\",\n      \"license\": \"Apache-2.0\",\n      \"vendoredAs\": \"skills/cf-implement/references/typed-service-contracts.md\",\n      \"sha256\": \"<hex>\"\n    }\n  }\n}"
+      },
+      "mermaidDiagram": "flowchart LR\n  L[\"skills-lock.json\"] --> V[\"verify_skills_lock.py\"]\n  F[\"Vendored files\"] --> V\n  V -->|match| OK[\"exit 0\"]\n  V -->|drift| X[\"exit 1 with code\"]",
+      "repoArtifactPath": "hooks/verify_skills_lock.py",
+      "promptId": "dc-prompt-agent-dx-score"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "dc-prompt-author-design-md",
+      "title": "Author a DESIGN.md Contract and Bridge It into tokens.json",
+      "eli5Title": "Write the Design Rulebook and Turn It into Tokens",
+      "stage": "architecture",
+      "difficulty": "intermediate",
+      "skillRef": "cf-design-tokens",
+      "description": "Drafts a DESIGN.md with typed front matter tokens (colors, typography, rounded, spacing, components with {refs}) plus reasoning prose, then bridges it into design/tokens.json and runs the existing generate-tokens gate.",
+      "whenToUse": "Use when starting a new visual identity or when a project has tokens.json but no recorded design reasoning.",
+      "template": "Using cf-design-tokens, create a DESIGN.md for {{project_name}} at the repo root.\n\n1. Front matter: Material 3 color roles (each background with its on-* partner), typography, rounded, spacing, and components that reference tokens with {refs} only (no repeated hex values).\n2. Prose: explain the why for each section, following the section order from `node skills/cf-design-tokens/scripts/designmd-adapter.mjs spec --rules`.\n3. If any surface is translucent, add x-cf-backdrop with the real stops ({{backdrop_stops}}) and x-cf-elevation.\n4. Run `node skills/cf-design-tokens/scripts/design-bridge.mjs --file DESIGN.md --out design/tokens.json`, then `node skills/cf-design-tokens/scripts/generate-tokens.mjs --config design/tokens.json`. Report every failure; do not lower thresholds.",
+      "variables": [
+        {
+          "key": "project_name",
+          "label": "Project Name",
+          "placeholder": "my-site",
+          "defaultValue": "my-site"
+        },
+        {
+          "key": "backdrop_stops",
+          "label": "Backdrop Stops",
+          "placeholder": "#1E3A8A, #7E22CE, #DB2777",
+          "defaultValue": "#1E3A8A, #7E22CE, #DB2777"
+        }
+      ],
+      "expectedOutcome": "A valid DESIGN.md, a deterministic design/tokens.json produced by the bridge, and a generate-tokens run that passes or lists exact contrast failures."
+    },
+    {
+      "id": "dc-prompt-bridge-and-gate",
+      "title": "Run the Bridge and Blended-Contrast Gate on Glass Surfaces",
+      "eli5Title": "Check Whether Text on Frosted Glass Is Really Readable",
+      "stage": "test",
+      "difficulty": "intermediate",
+      "skillRef": "cf-qa-review",
+      "description": "Runs design-bridge.mjs --check and generate-tokens.mjs --json, reads compositeResults for every translucent component, and proposes fixes that raise the worst blended ratio to at least 4.5:1.",
+      "whenToUse": "Use during Stage 4 QA on any design with translucent fills, gradients or glassmorphism.",
+      "template": "Run a cf-qa-review design pass on {{design_file}}:\n\n1. `node skills/cf-design-tokens/scripts/design-bridge.mjs --file {{design_file}} --out design/tokens.json --check` (fail on drift).\n2. `node skills/cf-design-tokens/scripts/generate-tokens.mjs --config design/tokens.json --json`.\n3. For each compositeResults entry, report component, minRatio, threshold and worstBackdropHex.\n4. For each failure, propose the smallest token change (fill color or alpha) that reaches the threshold, and show the recomputed minimum. Never treat MISSING_BACKDROP as a pass.",
+      "variables": [
+        {
+          "key": "design_file",
+          "label": "DESIGN.md Path",
+          "placeholder": "DESIGN.md",
+          "defaultValue": "DESIGN.md"
+        }
+      ],
+      "expectedOutcome": "A table of blended contrast results with PASS/FAIL per component and concrete token fixes for each failure."
+    },
+    {
+      "id": "dc-prompt-tokenize-prose",
+      "title": "Tokenize Prose-Only Design Rules into x-cf-* Keys",
+      "eli5Title": "Turn Design Sentences into Checkable Tokens",
+      "stage": "build",
+      "difficulty": "intermediate",
+      "skillRef": "cf-design-tokens",
+      "description": "Finds blur, border, shadow, fill and color literals that live only in DESIGN.md prose, moves them into x-cf-elevation / x-cf-backdrop tokens, and re-runs the prose-literal lint until it is clean.",
+      "whenToUse": "Use after writing or importing DESIGN.md prose, or when validate-tokens.mjs reports UNTOKENIZED_PROSE_LITERAL.",
+      "template": "Run `node skills/cf-design-tokens/scripts/validate-tokens.mjs --design-md {{design_file}} --json`.\n\nFor every UNTOKENIZED_PROSE_LITERAL finding:\n1. Decide whether it is a real design value or an illustrative example.\n2. Real value: add it to the right x-cf-* key (x-cf-elevation for blur/fill/border/shadow, x-cf-backdrop for gradient stops) or to colors, and reference it from the prose.\n3. Example only: append <!-- tokens-ignore-line --> to that line and say why.\nRe-run the lint and design-bridge.mjs --check until both exit 0.",
+      "variables": [
+        {
+          "key": "design_file",
+          "label": "DESIGN.md Path",
+          "placeholder": "DESIGN.md",
+          "defaultValue": "DESIGN.md"
+        }
+      ],
+      "expectedOutcome": "Zero UNTOKENIZED_PROSE_LITERAL findings, with every real value expressed as a validated x-cf-* or color token."
+    },
+    {
+      "id": "dc-prompt-design-diff-review",
+      "title": "Predict, Then Verify a DESIGN.md Diff Verdict",
+      "eli5Title": "Guess If a Design Change Is Safe, Then Check",
+      "stage": "test",
+      "difficulty": "senior",
+      "skillRef": "cf-qa-review",
+      "description": "Reads a DESIGN.md change, predicts the DesignDiffVerdict, then runs the diff adapter (or cf-qa-gate with design_md_base_ref) and explains any mismatch between prediction and result.",
+      "whenToUse": "Use on every pull request that edits DESIGN.md, before approving.",
+      "template": "Review the DESIGN.md change between {{base_ref}} and HEAD.\n\n1. Before running anything, predict: regression (true/false), deltaErrors, removedTokens, modifiedTokens, verdict. Explain your reasoning.\n2. Run cf-qa-gate with design_md_base_ref={{base_ref}} (or `designmd-adapter.mjs diff --base <old> --head DESIGN.md --json`).\n3. Compare with your prediction. BLOCK iff regression or deltaErrors > 0; removed tokens alone are warnings.\n4. If the adapter isn't installed, report the non-blocking note and do not install it yourself.",
+      "variables": [
+        {
+          "key": "base_ref",
+          "label": "Base Git Ref",
+          "placeholder": "origin/main",
+          "defaultValue": "origin/main"
+        }
+      ],
+      "expectedOutcome": "A written prediction, the actual DesignDiffVerdict, and an explanation of any difference, with BLOCK reasons copied into the review."
+    },
+    {
+      "id": "dc-prompt-agent-dx-score",
+      "title": "Score a CLI with the Agent-DX Rubric Before Adopting It",
+      "eli5Title": "Grade a Tool on How Well Robots Can Use It",
+      "stage": "research",
+      "difficulty": "intermediate",
+      "skillRef": "cf-eval",
+      "description": "Scores a CLI on the 7-axis Agent-DX CLI Scale (0-3 per axis, 0-21 total) from verifiable evidence, and records a total below 12/21 as an adoption risk next to license and CVE checks.",
+      "whenToUse": "Use before adopting or vendoring any third-party CLI or skill, or when reviewing changes to our own scripts.",
+      "template": "Using skills/cf-eval/references/agent-dx-cli-scale.md, score `{{cli_name}}`.\n\n1. Only score what you can verify: run `--help`, try one invalid input, read the source if available.\n2. Give each of the 7 axes a 0-3 score with one line of evidence.\n3. Report the total out of 21 and the two weakest axes.\n4. If the total is below 12, record it as a risk in .memory/research.md next to the license and CVE status, and check skills-lock.json if any of its files will be vendored.",
+      "variables": [
+        {
+          "key": "cli_name",
+          "label": "CLI Name",
+          "placeholder": "design.md",
+          "defaultValue": "design.md"
+        }
+      ],
+      "expectedOutcome": "A per-axis Agent-DX score with evidence, a total out of 21, and a recorded risk entry when the total is below 12."
+    }
+  ]
+}

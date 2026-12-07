@@ -3,21 +3,46 @@
 Self-contained top-level-await workflow script (zero local repo imports).
 Orchestrates parallel decoupled cf-reviewer, cf-tester, and optional 3-viewport
 browser audit (<= 3 concurrent agents), producing a strict SHIP/BLOCK verdict.
+
+Optional deterministic DESIGN.md regression gate (spec design-md-integration §3.6):
+when ``design_md_base_ref`` is set and ``<target_dir>/DESIGN.md`` exists, the
+base revision is extracted with ``git show`` and compared via
+``skills/cf-design-tokens/scripts/designmd-adapter.mjs diff`` (argv only,
+shell=False, bounded timeouts). The gate fails closed except for the documented
+``DESIGNMD_NOT_INSTALLED`` skip; it never auto-installs the adapter.
 """
 # ruff: noqa: F821
 
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
-from typing import Any
+import subprocess
+import tempfile
+from typing import Any, Callable
 
 _ALLOWED_ARG_KEYS = frozenset(
-    {"target_dir", "spec_path", "verify_cmd", "preview_url", "run_browser_audit"}
+    {
+        "target_dir",
+        "spec_path",
+        "verify_cmd",
+        "preview_url",
+        "run_browser_audit",
+        "design_md_base_ref",
+    }
 )
 _PREVIEW_URL_RE = re.compile(r"\Ahttps?://[A-Za-z0-9._-]+(:[0-9]+)?(/.*)?\Z")
 _REQUIRED_VIEWPORTS = (375, 768, 1440)
+
+_DESIGN_REF_RE = re.compile(r"\A[A-Za-z0-9._/-]{1,100}\Z")
+_GIT_SHOW_TIMEOUT_S = 10
+_ADAPTER_TIMEOUT_S = 30
+_MAX_DESIGN_MD_BYTES = 512 * 1024
+_ADAPTER_REL_PARTS = ("skills", "cf-design-tokens", "scripts", "designmd-adapter.mjs")
+DESIGN_GATE_NOT_INSTALLED_NOTE = "design gate skipped: adapter not installed"
+_DETAIL_MAX = 300
 
 
 def _validate_rel_path(value: str, field_name: str) -> str:
@@ -69,13 +94,240 @@ def validate_qa_args(raw_args: Any) -> dict[str, Any]:
     if not isinstance(run_browser_audit, bool):
         raise ValueError("run_browser_audit must be a boolean")
 
+    design_md_base_ref: str | None = None
+    if raw_args.get("design_md_base_ref") is not None:
+        design_md_base_ref = validate_design_ref(raw_args["design_md_base_ref"])
+
     return {
         "target_dir": target_dir,
         "spec_path": spec_path,
         "verify_cmd": verify_cmd.strip(),
         "preview_url": preview_url,
         "run_browser_audit": run_browser_audit,
+        "design_md_base_ref": design_md_base_ref,
     }
+
+
+def validate_design_ref(value: Any) -> str:
+    """Validate a git base ref for the DESIGN.md gate (argv-safe, fail closed).
+
+    Beyond the workflow.json pattern, refs may not start with '-' (git option
+    injection) and may not contain '..' (range syntax / traversal).
+    """
+    if not isinstance(value, str) or not _DESIGN_REF_RE.match(value):
+        raise ValueError("design_md_base_ref must match ^[A-Za-z0-9._/-]{1,100}$")
+    if value.startswith("-") or ".." in value:
+        raise ValueError("design_md_base_ref must not start with '-' or contain '..'")
+    return value
+
+
+def _short(text: Any) -> str:
+    flat = " ".join(str(text or "").split())
+    return flat[:_DETAIL_MAX]
+
+
+def _stderr_error_code(stderr: str) -> str | None:
+    """Extract the adapter's ``{code, message}`` error code from stderr JSON lines."""
+    for line in reversed((stderr or "").splitlines()):
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("code"), str):
+            return obj["code"]
+    return None
+
+
+def _parse_diff_verdict(stdout: str) -> dict[str, Any] | None:
+    """Parse and shape-check a DesignDiffVerdict (spec §3.1); None if invalid."""
+    text = (stdout or "").strip()
+    candidates = [text] + [ln.strip() for ln in reversed(text.splitlines()) if ln.strip()]
+    for cand in candidates:
+        try:
+            obj = json.loads(cand)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        delta = obj.get("deltaErrors")
+        if (
+            obj.get("verdict") in ("SHIP", "BLOCK")
+            and isinstance(obj.get("regression"), bool)
+            and isinstance(delta, int)
+            and not isinstance(delta, bool)
+            and all(
+                isinstance(obj.get(k), list) and all(isinstance(i, str) for i in obj[k])
+                for k in ("removedTokens", "modifiedTokens", "reasons")
+            )
+        ):
+            return obj
+    return None
+
+
+def evaluate_design_diff(
+    returncode: int, stdout: str, stderr: str, base_ref: str = "base"
+) -> dict[str, Any]:
+    """Pure decision logic mapping adapter output to blocking / non-blocking findings.
+
+    * exit 2 + DESIGNMD_NOT_INSTALLED -> non-blocking skip note (never auto-install)
+    * exit 0/1 + valid DesignDiffVerdict -> BLOCK iff verdict BLOCK, regression, or
+      deltaErrors > 0; removed tokens are non-blocking warnings
+    * anything else -> blocking (fail closed)
+    """
+    blocking: list[str] = []
+    non_blocking: list[str] = []
+    code = _stderr_error_code(stderr)
+
+    if returncode == 2 and (code == "DESIGNMD_NOT_INSTALLED" or "DESIGNMD_NOT_INSTALLED" in (stderr or "")):
+        return {"status": "SKIPPED", "blocking": [], "non_blocking": [DESIGN_GATE_NOT_INSTALLED_NOTE]}
+
+    verdict = _parse_diff_verdict(stdout) if returncode in (0, 1) else None
+    if verdict is None:
+        reason = code or _short(stderr) or "no parseable DesignDiffVerdict on stdout"
+        blocking.append(f"Design gate failed (adapter exit {returncode}): {_short(reason)}")
+        return {"status": "ERROR", "blocking": blocking, "non_blocking": []}
+
+    is_block = (
+        verdict["verdict"] == "BLOCK" or verdict["regression"] or verdict["deltaErrors"] > 0
+    )
+    if returncode == 1 and not is_block:
+        blocking.append(
+            "Design gate failed: adapter exited 1 but reported SHIP (inconsistent verdict)"
+        )
+        return {"status": "ERROR", "blocking": blocking, "non_blocking": []}
+
+    if is_block:
+        reasons = [r.strip() for r in verdict["reasons"] if r.strip()]
+        if reasons:
+            blocking.extend(f"Design regression vs {base_ref}: {_short(r)}" for r in reasons)
+        else:
+            blocking.append(
+                f"Design regression vs {base_ref}: regression={verdict['regression']}, "
+                f"deltaErrors={verdict['deltaErrors']}"
+            )
+    if verdict["removedTokens"]:
+        non_blocking.append(
+            f"DESIGN.md removed token(s) vs {base_ref}: "
+            + _short(", ".join(sorted(verdict["removedTokens"])))
+        )
+    return {
+        "status": "BLOCK" if is_block else "SHIP",
+        "blocking": blocking,
+        "non_blocking": non_blocking,
+    }
+
+
+def _resolve_plugin_root() -> pathlib.Path | None:
+    """Plugin root = two levels above this workflow.py (workflows/cf-qa-gate/)."""
+    candidates: list[str] = []
+    file_global = globals().get("__file__")
+    if isinstance(file_global, str):
+        candidates.append(file_global)
+    candidates.append(_resolve_plugin_root.__code__.co_filename)
+    for cand in candidates:
+        path = pathlib.Path(cand)
+        if path.name == "workflow.py" and path.parent.name == "cf-qa-gate":
+            root = path.resolve().parents[2]
+            if root.joinpath(*_ADAPTER_REL_PARTS).is_file():
+                return root
+    return None
+
+
+def run_design_gate(
+    validated: dict[str, Any],
+    *,
+    runner: Callable[..., Any] | None = None,
+    plugin_root: pathlib.Path | None = None,
+    cwd: str | None = None,
+) -> dict[str, Any] | None:
+    """Run the optional DESIGN.md regression gate. Returns None when not requested."""
+    ref = validated.get("design_md_base_ref")
+    if not ref:
+        return None
+    ref = validate_design_ref(ref)
+    run = runner or subprocess.run
+    target = (pathlib.Path(cwd or os.getcwd()) / validated["target_dir"]).resolve()
+    head = target / "DESIGN.md"
+    if head.is_symlink() or not head.is_file():
+        return {"status": "SKIPPED", "blocking": [], "non_blocking": []}
+
+    root = plugin_root if plugin_root is not None else _resolve_plugin_root()
+    adapter = root.joinpath(*_ADAPTER_REL_PARTS) if root is not None else None
+    if adapter is None or not adapter.is_file():
+        return {
+            "status": "ERROR",
+            "blocking": ["Design gate failed: designmd-adapter.mjs not found in plugin root"],
+            "non_blocking": [],
+        }
+
+    try:
+        git = run(
+            ["git", "show", f"{ref}:./DESIGN.md"],
+            cwd=str(target),
+            capture_output=True,
+            timeout=_GIT_SHOW_TIMEOUT_S,
+            check=False,
+            shell=False,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return {
+            "status": "ERROR",
+            "blocking": [f"Design gate failed: git show {ref}:DESIGN.md error: {_short(exc)}"],
+            "non_blocking": [],
+        }
+    git_err = git.stderr.decode("utf-8", "replace") if isinstance(git.stderr, bytes) else str(git.stderr or "")
+    if git.returncode != 0:
+        if "does not exist in" in git_err or "exists on disk, but not in" in git_err:
+            return {
+                "status": "SKIPPED",
+                "blocking": [],
+                "non_blocking": [f"design gate skipped: DESIGN.md absent at base ref {ref}"],
+            }
+        return {
+            "status": "ERROR",
+            "blocking": [
+                f"Design gate failed: git show {ref}:DESIGN.md exit {git.returncode}: {_short(git_err)}"
+            ],
+            "non_blocking": [],
+        }
+    base_bytes = git.stdout if isinstance(git.stdout, bytes) else str(git.stdout or "").encode("utf-8")
+    if len(base_bytes) > _MAX_DESIGN_MD_BYTES:
+        return {
+            "status": "ERROR",
+            "blocking": [f"Design gate failed: base DESIGN.md exceeds {_MAX_DESIGN_MD_BYTES} bytes"],
+            "non_blocking": [],
+        }
+
+    # The adapter confines --base/--head to its cwd, so the temp copy lives in target_dir.
+    fd, tmp_name = tempfile.mkstemp(prefix=".cf-design-base-", suffix=".DESIGN.md", dir=str(target))
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(base_bytes)
+        try:
+            res = run(
+                ["node", str(adapter), "diff", "--base", tmp_name, "--head", str(head)],
+                cwd=str(target),
+                capture_output=True,
+                text=True,
+                timeout=_ADAPTER_TIMEOUT_S,
+                check=False,
+                shell=False,
+            )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            return {
+                "status": "ERROR",
+                "blocking": [f"Design gate failed: adapter error: {_short(exc)}"],
+                "non_blocking": [],
+            }
+    finally:
+        try:
+            os.unlink(tmp_name)
+        except FileNotFoundError:
+            pass
+    return evaluate_design_diff(res.returncode, res.stdout or "", res.stderr or "", ref)
 
 
 def _clean_str_list(raw: Any) -> list[str]:
@@ -97,8 +349,9 @@ def synthesize_qa_verdict(
     tests: dict[str, Any] | None,
     browser_res: dict[str, Any] | None,
     validated_args: dict[str, Any],
+    design_res: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Synthesize reviewer, tester, and optional browser results into SHIP/BLOCK."""
+    """Synthesize reviewer, tester, optional browser and design-gate results into SHIP/BLOCK."""
     blocking: list[str] = []
     non_blocking: list[str] = []
 
@@ -116,6 +369,10 @@ def synthesize_qa_verdict(
     blocking.extend(test_failures)
     if not checks_passed and not test_failures:
         blocking.append(f"Verification command failed: {validated_args['verify_cmd']}")
+
+    if isinstance(design_res, dict):
+        blocking.extend(_clean_str_list(design_res.get("blocking")))
+        non_blocking.extend(_clean_str_list(design_res.get("non_blocking")))
 
     viewports_verified: list[int] = []
     browser_ok = True
@@ -166,10 +423,17 @@ def synthesize_qa_verdict(
 
     review_summary = str(review_obj.get("summary", "")).strip()
     test_summary = str(tests_obj.get("command_summary", "")).strip()
+    design_note = (
+        f"Design gate vs {validated_args.get('design_md_base_ref')}: "
+        f"{design_res.get('status', 'UNKNOWN')}. "
+        if isinstance(design_res, dict)
+        else ""
+    )
     answerability = (
         f"QA Gate {verdict} for target '{validated_args['target_dir']}'. "
         f"Verification '{validated_args['verify_cmd']}' passed={checks_passed}. "
         f"Blocking defects: {len(deduped_blocking)}. "
+        + design_note
         + (f"Review: {review_summary} " if review_summary else "")
         + (f"Tests: {test_summary}" if test_summary else "")
     ).strip()
@@ -208,6 +472,13 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
         f"Starting Stage 4 QA Gate in {workspace_hint} "
         f"(recent_cmd_errors={len(recent_errors)}, browser={validated['run_browser_audit']})"
     )
+
+    design_res: dict[str, Any] | None = None
+    if validated.get("design_md_base_ref"):
+        phase("Design Regression Gate")
+        design_res = run_design_gate(validated)
+        if design_res is not None:
+            log(f"Design gate status: {design_res.get('status')}")
 
     phase("Decoupled Parallel QA")
     review_schema = {
@@ -302,12 +573,14 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
     except Exception as exc:
         if getattr(exc, "denied", False):
             log(f"QA agent call denied by policy: {getattr(exc, 'message', exc)}")
+            design_extra = design_res if isinstance(design_res, dict) else {}
             verdict = {
                 "verdict": "BLOCK",
-                "blocking_defects": [
-                    f"Automated QA tool/agent denied: {getattr(exc, 'message', exc)}"
-                ],
-                "non_blocking": [],
+                "blocking_defects": _clean_str_list(
+                    [f"Automated QA tool/agent denied: {getattr(exc, 'message', exc)}"]
+                    + list(design_extra.get("blocking", []))
+                ),
+                "non_blocking": _clean_str_list(design_extra.get("non_blocking", [])),
                 "checks_passed": False,
                 "viewports_verified": [],
                 "answerability_statement": "QA Gate BLOCKED because a required non-interactive permission was denied.",
@@ -321,7 +594,7 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
     browser_res = results[2] if include_browser and len(results) > 2 else None
 
     phase("Verdict Synthesis")
-    verdict_obj = synthesize_qa_verdict(review_res, tester_res, browser_res, validated)
+    verdict_obj = synthesize_qa_verdict(review_res, tester_res, browser_res, validated, design_res)
     log(json.dumps(verdict_obj))
     print(json.dumps(verdict_obj))
     return verdict_obj

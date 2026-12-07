@@ -589,13 +589,23 @@ describe("InteractiveMicroLab UI rendering & completion persistence", () => {
   });
 });
 
-describe("All 10 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
-  it("verifies all 10 courses have playable MP4 files and posters on disk, and Courses 00–05, 07, 08, 09 include Micro-Labs", () => {
+describe("All 11 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
+  it("verifies Courses 00–09 have playable MP4 files and posters on disk, Course 10 is coming_soon, and Courses 00–05, 07, 08, 09, 10 include Micro-Labs", () => {
     const courses = loadAllCourseBundles();
-    expect(courses).toHaveLength(10);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).
+    expect(courses).toHaveLength(11);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
     for (const course of courses) {
+      // v3.3.0 (spec design-md-integration §5.1): Course 10 ships with "no video"; the exception is
+      // limited to slug design-contracts and must be exactly the coming_soon empty state.
+      if (course.slug === "design-contracts") {
+        expect(course.number).toBe(10);
+        expect(course.video.provider).toBe("coming_soon");
+        expect(course.video.embedUrl).toBeUndefined();
+        expect(course.microLab?.kind).toBe("glass-contrast-lab");
+        continue;
+      }
       expect(course.video.provider).toBe("mp4");
       expect(course.video.embedUrl).toBeTruthy();
       expect(course.video.posterSrc).toBeTruthy();

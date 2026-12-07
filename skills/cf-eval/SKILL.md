@@ -13,6 +13,7 @@ description: >-
 Verification is the line between **vibe coding** and **agentic engineering**. Traditional code review only checks the final diff—and breaks down when agents generate hundreds of lines per minute. `cf-eval` moves quality into the harness and grades **both** the final output and the agent's execution trajectory in a clean context.
 
 Read [references/eval-rubric.md](./references/eval-rubric.md) for the full scoring rubric and real `Project_Antigravity` failure catches.
+On demand: [references/tdd-red-green-evidence.md](./references/tdd-red-green-evidence.md) (the red run must come before the green run, plus the assertion-tamper check) and [references/agent-dx-cli-scale.md](./references/agent-dx-cli-scale.md) (a 0–21 scale for scoring CLIs).
 
 ## Core Rule: Never Let the Generator Grade Its Own Homework
 

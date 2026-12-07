@@ -193,7 +193,8 @@
         "3-Layer W3C Hierarchy: Separate `primitive` (raw values), `semantic` (intent-named aliases like `primary-text` and `foreground`, never `blue-500`), `component` (`button.*`, `card.*`), and `dark.semantic` overrides.",
         "Build-Time Accessibility & Safety: `generate-tokens.mjs` fails with exit `1` on cyclic `{ref}` chains, unsafe CSS injection strings (`</style`, `javascript:`), or any paired foreground/background ratio below `4.5:1`.",
         "GT-Alpaca Verified Pass 2 Compilation: `40` primitive, `24` semantic, `6` component, and `19` dark overrides compiled to `src/styles/tokens.css` (`tailwind-v4`), closing Pass 1's dark-ink blocker to pass `30/30` Light+Dark WCAG pairs (`5.75:1–17.28:1` Light; `7.62:1–17.13:1` Dark) with `0` literal violations across `27` files.",
-        "Zero-Drift Source Guard: `validate-tokens.mjs --dir src/` blocks raw `#hex`, `rgb()`, `rgba()`, `hsl()`, and arbitrary Tailwind brackets (`bg-[#...]`, `p-[19px]`), permitting `// @tokens-ignore-file` only for pure 3D material registries."
+        "Zero-Drift Source Guard: `validate-tokens.mjs --dir src/` blocks raw `#hex`, `rgb()`, `rgba()`, `hsl()`, and arbitrary Tailwind brackets (`bg-[#...]`, `p-[19px]`), permitting `// @tokens-ignore-file` only for pure 3D material registries.",
+        "Go Deeper in Course 10 (design-contracts): make DESIGN.md the design contract, bridge it into this same three-layer tokens.json, and gate glass surfaces on blended contrast over their backdrop, not on solid pairs alone."
       ],
       "actionChecklist": [
         "Author `design/tokens.json` using `skills/cf-design-tokens/resources/tokens.template.json` as your starter structure.",

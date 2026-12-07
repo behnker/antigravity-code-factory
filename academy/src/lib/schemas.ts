@@ -415,6 +415,24 @@ export const CiBudgetSarifLabSchema = MicroLabBaseSchema.extend({
   scenarios: z.array(CiStreamTraceScenarioSchema).min(2).max(4),
 });
 
+const GlassLabOptionSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/).max(60),
+  label: z.string().min(1).max(60),
+  hex: z.string().regex(HEX_COLOR_VALUE_RE),
+});
+
+export const GlassContrastLabSchema = MicroLabBaseSchema.extend({
+  kind: z.literal("glass-contrast-lab"),
+  backdropStops: z.array(z.string().regex(HEX_COLOR_VALUE_RE)).min(1).max(6),
+  textOptions: z.array(GlassLabOptionSchema).min(2).max(4),
+  fillOptions: z.array(GlassLabOptionSchema).min(2).max(4),
+  alphaMin: z.number().min(0).max(1).default(0.05),
+  alphaMax: z.number().min(0).max(1).default(0.6),
+  alphaStep: z.number().min(0.01).max(0.2).default(0.05),
+  linterClaimRatio: z.number().min(1).max(21),
+  passThreshold: z.number().min(3).max(7).default(4.5),
+}).refine((v) => v.alphaMin < v.alphaMax, { message: "alphaMin must be < alphaMax", path: ["alphaMin"] });
+
 export const MicroLabSchema = z.discriminatedUnion("kind", [
   ScenarioDrillLabSchema,
   ContextBudgetLabSchema,
@@ -422,6 +440,7 @@ export const MicroLabSchema = z.discriminatedUnion("kind", [
   SwarmPartitionLabSchema,
   WebsiteFactoryLabSchema,
   CiBudgetSarifLabSchema,
+  GlassContrastLabSchema,
 ]);
 
 export const CodeSnippetSchema = z.object({

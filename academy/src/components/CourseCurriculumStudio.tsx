@@ -361,6 +361,7 @@ export function CourseCurriculumStudio({
               <button
                 key={course.id}
                 type="button"
+                data-testid={`course-card-${course.slug}`}
                 aria-pressed={isSelected}
                 onClick={() => handleSelectCourse(course)}
                 className={`flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl text-left transition-all hover:-translate-y-0.5 hover:bg-void-900/80 ${

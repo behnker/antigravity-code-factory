@@ -6,3 +6,4 @@ allowBuilds:
 overrides:
   tinypool: ">=2.1.2"
   postcss: ">=8.5.18"
+  cross-spawn: "^7.1.1"

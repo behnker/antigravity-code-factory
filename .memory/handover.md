@@ -1,26 +1,27 @@
 # Session Handover Record
 
-**Timestamp:** 2026-12-06 16:35 UTC  
-**Active Model:** Claude Opus 5.5 (Medium)  
-**Git Branch & Commit:** `main` (`07e8ea5`, in sync with `origin/main`; large uncommitted working tree)
+**Timestamp:** 2026-12-07 17:34 UTC  
+**Active Model:** Gemini 4 Hydrogen (High)  
+**Git Branch & Commit:** `main` (`3e5a861`, 1 ahead of `origin/main`; `v3.3.0` uncommitted)
 
 ## 1. Executive Summary
-Shipped a **Docs-Sync Gate**: `README.md` and `.memory/architecture.md` now match the repo (v3.1.0). From now on, docs drift fails the standard Python test suite (`66/66` pass, `ruff` clean, `check_docs_sync.py --changed` OK). Nothing is committed.
+Committed `v3.2.0` (`3e5a861`), then completed Stage 3 + Stage 4 Pass 2 (`SHIP`) for **`code-factory` `v3.3.0`** ("DESIGN.md Design Contracts & Academy Course 10") per [design-md-integration-spec.md](plans/design-md-integration-spec.md) and ADR-0010.
 
 ## 2. Completed Items
-- `.memory/architecture.md` rewritten: v3.1.0 overview (20 skills, 5 personas, 7 hooks / 5 events, sidecar, workflows, 9 courses), current Academy modules, verification gates, §6 maintenance protocol, and a generated inventory block (`<!-- docs-sync:inventory -->`).
-- `README.md`: Academy, `.memory/`/`plans/`, docs-sync sections; `ruff` now also covers `scripts/`.
-- `scripts/check_docs_sync.py` (stdlib): checks version, counts, names, phantom `cf-*`/`hooks/*.py` refs, ADR links and inventory freshness; `--write`, `--changed`, `--staged`.
-- Enforcement: `hooks/test_docs_sync.py` (9 tests), `.agents/rules/docs-sync.md`, `cf-handover` step 1 docs-sync, `.githooks/pre-commit` (**not enabled**).
+- **Baseline (`3e5a861`):** Committed `v3.2.0` Phase 3; added `cross-spawn: ^7.1.1` override in `academy/pnpm-workspace.yaml` (cleared 3 dev-only High/Critical advisories).
+- **`v3.3.0` Token Toolchain (`skills/cf-design-tokens/`):** `designmd-adapter.mjs` (pinned `@google/design.md@0.4.0`, integrity/license sweep, `GHSA-mrhx-c7xc-m3w5` allowlisted to `2027-01-31`, fail-closed `assertAuditReport`, ancestor-symlink `confinePath`, `--json`, `spec --rules`), `design-bridge.mjs`, `generate-tokens.mjs` (`checkCompositeContrast`, `MISSING_BACKDROP`, `onSurface`), `validate-tokens.mjs --design-md`.
+- **Supply Chain, Gate & HITL:** `skills-lock.json` (`6/6`), `hooks/verify_skills_lock.py`, `workflows/cf-qa-gate/` (`design_md_base_ref`), `hooks/hitl-gate.py` + `hitl-evaluator.ts` (`code-factory designmd setup`, `skills-lock update`), 3 vendored refs (0 B always-on), A1–A5 doc links (`rules/AGENTS.md` `9,802 B`).
+- **Academy Course 10 & Pass 2 `SHIP`:** `design-contracts` + `glass-contrast-lab` (`micro-lab-engine.ts` `99.23%`), `course-card-<slug>` testids, A6 steps in Courses `01–04`, Pass 2 `cf-reviewer` **`SHIP`** (`.memory/qa-report.md`).
 
 ## 3. Failed Approaches & Dead Ends
-- Generic "N skills" regex over the whole README false-flags subset counts ("4-skill Vibe Website Factory"). Count checks are therefore scoped to the README intro + architecture §1 only.
+- Pass 1 `cf-reviewer` blocked on `B1` (CLI flags in Course 10), `B2` (offline `npm audit` fail-open), and `B3` (missing `hitl-gate.py` `force_ask` rules); all closed and verified in Pass 2.
+- `pnpm.overrides` in `package.json` is ignored by pnpm 11.9.0; overrides belong in `academy/pnpm-workspace.yaml`.
 
-## 4. Key Modified Files
-- `.memory/architecture.md`, `README.md`, `scripts/check_docs_sync.py`, `hooks/test_docs_sync.py`, `.agents/rules/docs-sync.md`, `skills/cf-handover/SKILL.md`, `.githooks/pre-commit`, `.memory/tasks.md`
-- **Not from this session (parallel work, leave intact):** ADR-0010…0013, `plans/{design-md-integration,visual-assets,frontend-craft,code-factory-v3-2-phase3}-spec.md`, Academy version-label changes (`src/lib/version.ts`, `generated-plugin-version.ts`, `sync-resources.ts`, components/tests).
+## 4. Key Modified / Added Files
+- Plugin: `plugin.json` (`3.3.0`), `README.md`, `rules/AGENTS.md`, `skills-lock.json`, `hooks/`, `workflows/cf-qa-gate/`
+- Toolchain & Memory: `skills/cf-design-tokens/`, `skills/cf-{implement,eval,plan,qa-review,research,website-factory}/`, `agents/cf-backend.md`, `plans/templates/feature-spec-template.md`, `.memory/`
+- Academy: `academy/pnpm-{workspace.yaml,lock.yaml}`, `academy/content/courses/`, `academy/src/`, `academy/tests/`
 
 ## 5. Next Step Action Plan
-1. Commit only the docs-sync files listed above, e.g. `docs(code-factory): docs-sync gate & architecture refresh`. Optionally run `git config core.hooksPath .githooks`.
-2. Any new skill/hook/ADR/version bump (e.g. v3.2.0 DESIGN.md, `cf-visual-assets`) → run `python3 scripts/check_docs_sync.py --write`, update the prose, then `--changed` must print OK.
-3. Resume the milestone in `.memory/tasks.md`: Track C (`herd_and_co`). The v3.2–v3.5 specs are awaiting Stage 2 sign-off.
+1. Commit the `v3.3.0` working tree (`58` status entries) and optionally push `main`.
+2. Start Stage 3 for **`v3.4.0` `cf-visual-assets` + Course 11** (`plans/visual-assets-spec.md`, ADR-0011; Task 0 includes a human-approved Gemini C2PA probe).

@@ -1,0 +1,9 @@
+{
+  "name": "cf-designmd-pin",
+  "private": true,
+  "description": "Code Factory pinned cache manifest for @google/design.md (ADR-0010). Installed out-of-repo via `designmd-adapter.mjs setup`.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@google/design.md": "0.4.0"
+  }
+}
