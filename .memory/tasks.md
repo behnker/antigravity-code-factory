@@ -1,20 +1,20 @@
 # Active Milestone Tasks
 
 ## Current Milestone
-- **Goal:** Commit/merge verified **`code-factory` `v3.5.0` (Frontend Craft + Academy Course 12 `design-taste`)** on `feat/v3.5.0-frontend-craft`, then execute locked **`v3.6.0` (WCAG 2.2 AA Runtime Accessibility Gate + Course 13 `accessible-by-default`)**.
+- **Goal:** Execute locked **`code-factory` `v3.6.0` (WCAG 2.2 AA Runtime Accessibility Gate + Academy Course 13 `accessible-by-default`)** on top of shipped `v3.5.0` (`2d7e4b4`).
 - **Repository:** https://github.com/behnker/antigravity-code-factory
 
 ## In Progress
-- [ ] **Awaiting Human Approval to Commit/Merge `code-factory` `v3.5.0`** (`feat/v3.5.0-frontend-craft`, `cf-reviewer` Pass 2 `SHIP`, S1–S13 green, S12 `4/4` blind A/B win).
+- [ ] **`code-factory` v3.6.0 — WCAG 2.2 AA Runtime Accessibility Gate (`cf-verify-map --a11y`), Chrome DevTools Diagnostic Playbook & Academy Course 13 `accessible-by-default`** (`plans/a11y-runtime-gate-spec.md`, ADR-0014): **Spec LOCKED 2026-12-07**; unblocked now that `v3.5.0` is merged and live (trim `rules/AGENTS.md` from `10,060 B` / `180 B` headroom if needed).
 
 ## Up Next
-- [ ] **`code-factory` v3.6.0 — WCAG 2.2 AA Runtime Accessibility Gate (`cf-verify-map --a11y`), Chrome DevTools Diagnostic Playbook & Academy Course 13 `accessible-by-default`** (`plans/a11y-runtime-gate-spec.md`, ADR-0014): **Spec LOCKED 2026-12-07**; trim `rules/AGENTS.md` (currently `10,060 B`, `180 B` headroom) if needed, then execute after `v3.5.0` merges.
-- [ ] **`code-factory` v3.7.0 — Modern Web Guidance Integration (`mwg-adapter.mjs`, Browser Support Policy, Stage 4 Keep/Drop Triage & Academy Course 14 `native-first-web`)** (`plans/modern-web-guidance-integration-spec.md`, ADR-0016): **Spec LOCKED 2026-12-07** (`modern-web-guidance-plugin` v1.0.4 installed); execution gated on `v3.5.0` and `v3.6.0` merging.
+- [ ] **`code-factory` v3.7.0 — Modern Web Guidance Integration (`mwg-adapter.mjs`, Browser Support Policy, Stage 4 Keep/Drop Triage & Academy Course 14 `native-first-web`)** (`plans/modern-web-guidance-integration-spec.md`, ADR-0016): **Spec LOCKED 2026-12-07** (`modern-web-guidance-plugin` v1.0.4 installed); execution gated on `v3.6.0` merging.
+- [ ] Optional: Delete old `nexite-os/antigravity-academy` project from `ralphb-6281` Vercel dashboard (personal team `ralphbehnke91-9335s-projects/antigravity-academy` is now live at `https://antigravity-academy-azure.vercel.app`).
 - [ ] Optional: Spec & build Academy **"Design Archaeology"** course + 4 micro-labs (deferred from `cf-design-extract` ADR-0015) and/or evaluate remaining `google-labs-code/stitch-skills`.
 - [ ] Optional: Generate a Spanish (`ES`) launch cut or voiceover version of *Herd of Ibiza — GT-Alpaca Edition* inside `/Users/ralphb/Projects_Personal/product-video-studio`.
 
 ## Completed
-- [x] **`code-factory` `v3.5.0` — Frontend Craft + Addenda A1–A4 / B1–B5 + Academy Course 12 `design-taste` (`feat/v3.5.0-frontend-craft`, `cf-reviewer` Pass 2 `SHIP`, pending human commit approval):**
+- [x] **`code-factory` `v3.5.0` — Frontend Craft + Addenda A1–A4 / B1–B5 + Academy Course 12 `design-taste` (`a757621` & `2d7e4b4` pushed to `origin/main`, live at `https://antigravity-academy-azure.vercel.app`, `cf-reviewer` Pass 2 `SHIP`):**
   - Reconciled `vibe-design-and-ux-rules.md` (R1–R6 + §5 deviations + A2), vendored verbatim Apache-2.0 `gemini-frontend-design.md` (`ddb259be…4e23`) + `LICENSE-demolab` (`c95bae1d…efe2c`) + adapted `ui-brief.md` & `ui-vocabulary.md` (all pinned in `skills-lock.json`, `10/10` OK), updated `tokens.template.json` v2 (neutral `paper`/`ink`/`brand`, `cf.placeholder`, typography tokens), extended `generate-tokens.mjs` (`--strict`, `checkCraft`, `--text-*` `@theme`), shipped 10-rule `audit-frontend-craft.mjs` (S6 exact `10/10` match, S7 `0` findings, ReDoS 950 KB in `45.8 ms`), `lint-ui-brief.mjs` (B5), `frontend-craft-critique.md`, 3-axis taste dials (`vibe-brief-template.md` + `cf-grill-me`), targeted-edit clause (`cf-implement`/`cf-triage`), and Academy Course 12 `design-taste` (`spot-the-slop` 6-scenario lab + Course 08/04 updates + `design-taste.test.tsx`).
   - Verified (`cf-reviewer` `pro` Pass 2 `SHIP` after fixing `B1` Google Fonts CSS2 `;` truncation & `B2` `ui-brief.md` §4 edit template): `134/134` Node (`4` skipped), `138/138` Python (`0` Ruff), `2/2` workflows, `10/10` `verify_skills_lock`, `[docs-sync] OK`, `rules/AGENTS.md` `10,060 B <= 10,240 B`, S9 `0` matches, `6/6` `verify-stack.sh` (`193/193` Vitest across `9/9` files, `22/22` skill traceability, `98` resources / `13` courses, `0` High/Critical CVEs, `0` new deps), `18/18` `verify:map`, `11/11` `browser` dogfood on `clean-site`, and **S12 blind A/B `4/4` (`100%`, all High confidence) `v3.5.0` preference**.
 - [x] **`code-factory` `v3.4.0` — `cf-visual-assets` (22nd skill) + Academy Course 11 `creative-direction` (`cf-reviewer` first-pass `SHIP`):**
