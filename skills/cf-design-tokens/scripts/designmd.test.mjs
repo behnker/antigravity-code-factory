@@ -61,10 +61,10 @@ const CACHE_INSTALLED = (() => {
   }
 })();
 
-/** S11 baseline: sha256 of tokens.template.json compiled by the pre-v3.3.0 generate-tokens.mjs (HEAD 07e8ea5). */
+/** S11 baseline: sha256 of tokens.template.json v2 compiled by generate-tokens.mjs (regenerated in v3.5.0 per frontend-craft-spec §6/§8). */
 const S11_BASELINE_SHA256 = {
-  css: "d9b264ed9d1857b792ef9ba9e0154f23a5eb9b8e7429c85dfecd123351671653",
-  "tailwind-v4": "fde4e00fe3d1310384591b62fbc9cd156cdacf3a2182f04af57725f3f0fe185e",
+  css: "4baaf5de2cc041df06e26a4640dcac0f28371760391fb8ebeebfb048ace0cb8f",
+  "tailwind-v4": "70bb6ba9376ecd219b8ef68151e21757818761d69839d1686bf35dba28ecef7a",
 };
 
 function tmpDir(prefix) {

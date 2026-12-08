@@ -168,7 +168,8 @@
         "Verification Is the Narrow Neck: Accelerating code generation without scaling automated verification oracles simply buries human reviewers under larger PR piles.",
         "Dark Factory Anti-Pattern: Shipping autonomous agent outputs verified purely by machines feels fast until silent technical debt, flawed product assumptions, or security gaps compound.",
         "Lit Factory Architecture: Uses identical high-leverage automated inner loops while keeping humans upstream (intent, specs, oracles) and downstream (release verdict).",
-        "Selective Autonomy: Short loops with crisp machine oracles (docs, unit tests, lint/type fixes, Zod JSON bundles) earn Lights-Out status; auth, security/RLS, finance, hooks, and architecture stay Human-Lit."
+        "Selective Autonomy: Short loops with crisp machine oracles (docs, unit tests, lint/type fixes, Zod JSON bundles) earn Lights-Out status; auth, security/RLS, finance, hooks, and architecture stay Human-Lit.",
+        "Dark Loop vs. Lit Factory: Autonomous baton-passing loops like `stitch-loop` generate screens fast without decoupled verification, risking Dark Factory drift; Code Factory pairs `cf-loop-engineer` retry/concurrency caps with `cf-verify-map` DOM oracles and clean-context `cf-eval` grading so humans retain Quality, Verdict, and Answerability."
       ],
       "actionChecklist": [
         "Inspect `skills/cf-plan/SKILL.md` to see how every locked spec now mandates Lights-Out vs. Human-Lit classification and upfront Verification Oracles.",

@@ -589,12 +589,12 @@ describe("InteractiveMicroLab UI rendering & completion persistence", () => {
   });
 });
 
-describe("All 12 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
-  it("verifies Courses 00–09 & 11 have playable MP4 files and posters on disk, Course 10 is coming_soon, and Courses 00–05, 07, 08, 09, 10, 11 include Micro-Labs", () => {
+describe("All 13 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
+  it("verifies Courses 00–09 & 11 have playable MP4 files and posters on disk, Courses 10 & 12 are coming_soon, and Courses 00–05, 07–12 include Micro-Labs", () => {
     const courses = loadAllCourseBundles();
-    // v3.4.0 (spec visual-assets-spec §5.1): 11 -> 12 courses (Course 11 creative-direction).
-    expect(courses).toHaveLength(12);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    // v3.5.0 (spec frontend-craft-spec §5.1 & §10.3): 12 -> 13 courses (Course 12 design-taste).
+    expect(courses).toHaveLength(13);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 
     for (const course of courses) {
       // v3.3.0 (spec design-md-integration §5.1): Course 10 ships with "no video"; the exception is
@@ -604,6 +604,16 @@ describe("All 12 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () =
         expect(course.video.provider).toBe("coming_soon");
         expect(course.video.embedUrl).toBeUndefined();
         expect(course.microLab?.kind).toBe("glass-contrast-lab");
+        continue;
+      }
+      // v3.5.0 (spec frontend-craft-spec §5.1 & §10.3): Course 12 ships with "no video" (coming_soon)
+      // and reuses the scenario-drill micro-lab kind (id: spot-the-slop).
+      if (course.slug === "design-taste") {
+        expect(course.number).toBe(12);
+        expect(course.video.provider).toBe("coming_soon");
+        expect(course.video.embedUrl).toBeUndefined();
+        expect(course.microLab?.kind).toBe("scenario-drill");
+        expect(course.microLab?.id).toBe("spot-the-slop");
         continue;
       }
       expect(course.video.provider).toBe("mp4");

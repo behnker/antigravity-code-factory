@@ -10,7 +10,7 @@
  * W3C token JSON structure inspired by nextlevelbuilder/ui-ux-pro-max-skill (MIT).
  *
  * Usage:
- *   node generate-tokens.mjs --config design/tokens.json --out src/styles/tokens.css --format tailwind-v4
+ *   node generate-tokens.mjs --config design/tokens.json --out src/styles/tokens.css --format tailwind-v4 [--strict]
  */
 
 import fs from "node:fs";
@@ -54,6 +54,7 @@ export function parseArgs(argv) {
     format: "tailwind-v4",
     skipContrast: false,
     minContrast: 4.5,
+    strict: false,
     json: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -66,6 +67,8 @@ export function parseArgs(argv) {
       opts.format = readRequiredFlagValue(argv, ++i, arg);
     } else if (arg === "--skip-contrast") {
       opts.skipContrast = true;
+    } else if (arg === "--strict") {
+      opts.strict = true;
     } else if (arg === "--json") {
       opts.json = true;
     } else if (arg === "--min-contrast") {
@@ -488,6 +491,131 @@ export function checkSemanticContrast(semanticMap, modeLabel, minContrast = 4.5)
   return { checked, failures };
 }
 
+/* ------------------------------------------------------------------ */
+/* Frontend Craft checks — spec §3.4 (v3.5.0)                         */
+/* ------------------------------------------------------------------ */
+
+const EXEMPT_BODY_TEXT_KEYS = new Set(["--text-hero", "--text-wordmark"]);
+const PLAIN_TEXT_SIZE_RE = /^\s*(\d+(?:\.\d+)?|\.\d+)\s*(rem|px)\s*$/i;
+const MIN_TEXT_REM = 0.8125;
+const MIN_TEXT_PX = 13;
+const MAX_CONFIG_BYTES = 1024 * 1024;
+
+function collectPlaceholderWarnings(node, segments, inheritedPlaceholder, inheritedHint, warnings) {
+  if (!isPlainObject(node)) return;
+  const ext = isPlainObject(node.$extensions) ? node.$extensions : null;
+  const isPlaceholder =
+    ext && Object.hasOwn(ext, "cf.placeholder")
+      ? ext["cf.placeholder"] === true
+      : inheritedPlaceholder;
+  const hint =
+    ext && typeof ext["cf.placeholderHint"] === "string" && ext["cf.placeholderHint"].trim() !== ""
+      ? ext["cf.placeholderHint"].trim()
+      : inheritedHint;
+
+  if (Object.hasOwn(node, "$value")) {
+    if (isPlaceholder) {
+      const dotPath = segments.join(".");
+      const suffix = hint ? ` (${hint})` : "";
+      warnings.push({
+        id: "PLACEHOLDER_TOKEN",
+        path: dotPath,
+        message: `Unresolved placeholder primitive token "${dotPath}" must be replaced from the project brief.${suffix}`,
+      });
+    }
+    return;
+  }
+
+  for (const key of Object.keys(node)) {
+    if (key.startsWith("$") || FORBIDDEN_KEYS.has(key)) continue;
+    collectPlaceholderWarnings(node[key], [...segments, key], isPlaceholder, hint, warnings);
+  }
+}
+
+function resolveSemanticForCraft(tokens, flattened) {
+  if (flattened === undefined || flattened === null) {
+    return isPlainObject(tokens) ? flattenLayer(tokens.semantic, tokens, []) : Object.create(null);
+  }
+  if (isPlainObject(flattened)) {
+    if (Object.hasOwn(flattened, "semantic")) {
+      return isPlainObject(flattened.semantic) ? flattened.semantic : Object.create(null);
+    }
+    if (
+      Object.hasOwn(flattened, "primitive") ||
+      Object.hasOwn(flattened, "component") ||
+      Object.hasOwn(flattened, "darkSemantic")
+    ) {
+      return Object.create(null);
+    }
+    return flattened;
+  }
+  return Object.create(null);
+}
+
+/**
+ * Evaluates Frontend Craft warnings (placeholders, font-family count, body text scale, small text).
+ * Returns `{ warnings: Array<{ id: string, path: string, message: string }> }`.
+ */
+export function checkCraft(tokens, flattened) {
+  const warnings = [];
+  if (!isPlainObject(tokens)) {
+    return { warnings };
+  }
+
+  if (isPlainObject(tokens.primitive)) {
+    collectPlaceholderWarnings(tokens.primitive, ["primitive"], false, null, warnings);
+  }
+
+  const semanticMap = resolveSemanticForCraft(tokens, flattened);
+  const rootExt = isPlainObject(tokens.$extensions) ? tokens.$extensions : null;
+  const allowMono = rootExt?.["cf.allowMono"] === true;
+  const dense = rootExt?.["cf.dense"] === true;
+
+  const fontKeys = Object.keys(semanticMap).filter((k) => k.startsWith("--font-"));
+  const maxFonts = allowMono ? 3 : 2;
+  if (fontKeys.length > maxFonts) {
+    warnings.push({
+      id: "TYPO_FONT_FAMILY_LIMIT",
+      path: "semantic.font",
+      message: `Found ${fontKeys.length} semantic font families (${fontKeys.join(", ")}); limit is ${maxFonts}${
+        allowMono ? " (cf.allowMono enabled)" : ' (set root $extensions["cf.allowMono"]: true for code/docs tools)'
+      }.`,
+    });
+  }
+
+  const textKeys = Object.keys(semanticMap).filter((k) => k.startsWith("--text-"));
+  const bodyTextKeys = textKeys.filter((k) => !EXEMPT_BODY_TEXT_KEYS.has(k));
+  const maxBodySteps = dense ? 4 : 3;
+  if (bodyTextKeys.length > maxBodySteps) {
+    warnings.push({
+      id: "TYPO_BODY_SCALE_LIMIT",
+      path: "semantic.text",
+      message: `Found ${bodyTextKeys.length} semantic body text steps (${bodyTextKeys.join(", ")}); limit is ${maxBodySteps} (--text-hero and --text-wordmark are exempt${
+        dense ? "; cf.dense allows max 4" : ""
+      }).`,
+    });
+  }
+
+  for (const key of textKeys) {
+    const rawVal = semanticMap[key];
+    if (typeof rawVal !== "string") continue;
+    const match = PLAIN_TEXT_SIZE_RE.exec(rawVal);
+    if (!match) continue;
+    const amount = Number(match[1]);
+    const unit = match[2].toLowerCase();
+    const tooSmall = (unit === "rem" && amount < MIN_TEXT_REM) || (unit === "px" && amount < MIN_TEXT_PX);
+    if (tooSmall) {
+      warnings.push({
+        id: "TYPO_SMALL_STEP",
+        path: `semantic.text.${key.slice("--text-".length)}`,
+        message: `Text token "${key}" resolves to "${rawVal.trim()}" (< ${MIN_TEXT_REM}rem / ${MIN_TEXT_PX}px minimum).`,
+      });
+    }
+  }
+
+  return { warnings };
+}
+
 export function compileTokens(tokens, options = {}) {
   const format = options.format ?? "tailwind-v4";
   const skipContrast = options.skipContrast ?? false;
@@ -602,11 +730,13 @@ export function compileTokens(tokens, options = {}) {
   if (format === "tailwind-v4") {
     const colorKeys = Object.keys(semantic).filter((k) => k.startsWith("--color-"));
     const fontKeys = Object.keys(semantic).filter((k) => k.startsWith("--font-"));
+    const textKeys = Object.keys(semantic).filter((k) => k.startsWith("--text-"));
     const spacingKeys = Object.keys(semantic).filter((k) => k.startsWith("--spacing-"));
     const radiusKeys = Object.keys(primitive).filter((k) => k.startsWith("--primitive-radius-"));
     lines.push("/* === TAILWIND CSS V4 THEME MAPPING === */", "@theme inline {");
     for (const k of colorKeys) lines.push(`  ${k}: var(${k});`);
     for (const k of fontKeys) lines.push(`  ${k}: var(${k});`);
+    for (const k of textKeys) lines.push(`  ${k}: var(${k});`);
     for (const k of spacingKeys) lines.push(`  ${k}: var(${k});`);
     for (const k of radiusKeys) {
       const shortName = k.replace("--primitive-radius-", "--radius-");
@@ -614,6 +744,8 @@ export function compileTokens(tokens, options = {}) {
     }
     lines.push("}", "");
   }
+
+  const { warnings } = checkCraft(tokens, { primitive, semantic, component, darkSemantic });
 
   return {
     css: lines.join("\n"),
@@ -625,7 +757,55 @@ export function compileTokens(tokens, options = {}) {
     },
     contrastResults,
     compositeResults,
+    warnings,
   };
+}
+
+function isInsideRoot(root, target) {
+  const rel = path.relative(root, target);
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+}
+
+function confineWorkspacePath(targetPath, { cwd = process.cwd(), mustExist = true } = {}) {
+  if (typeof targetPath !== "string" || targetPath === "" || targetPath.includes("\0")) {
+    throw new Error("A non-empty path without null bytes is required.");
+  }
+  const root = fs.realpathSync(cwd);
+  const abs = path.resolve(cwd, targetPath);
+  let real;
+  if (fs.existsSync(abs)) {
+    real = fs.realpathSync(abs);
+  } else if (mustExist) {
+    throw new Error(`Token file not found: ${abs}`);
+  } else {
+    const parts = [];
+    let cur = abs;
+    while (true) {
+      let existsOnDisk = false;
+      try {
+        fs.lstatSync(cur);
+        existsOnDisk = true;
+      } catch {
+        existsOnDisk = false;
+      }
+      if (existsOnDisk) break;
+      const next = path.dirname(cur);
+      if (next === cur) break;
+      parts.unshift(path.basename(cur));
+      cur = next;
+    }
+    let base;
+    try {
+      base = fs.realpathSync(cur);
+    } catch {
+      throw new Error(`PATH_OUTSIDE_WORKSPACE: Dangling or unreadable ancestor in path: ${targetPath}`);
+    }
+    real = path.join(base, ...parts);
+  }
+  if (!isInsideRoot(root, real)) {
+    throw new Error(`PATH_OUTSIDE_WORKSPACE: Path resolves outside workspace root (${root}): ${targetPath}`);
+  }
+  return real;
 }
 
 function main() {
@@ -639,7 +819,7 @@ function main() {
 
   if (opts.help) {
     console.log(
-      "Usage: node generate-tokens.mjs --config <tokens.json> [--out <tokens.css>] [--format css|tailwind-v4] [--skip-contrast] [--json]"
+      "Usage: node generate-tokens.mjs --config <tokens.json> [--out <tokens.css>] [--format css|tailwind-v4] [--skip-contrast] [--strict] [--json]"
     );
     process.exit(0);
   }
@@ -649,10 +829,29 @@ function main() {
     process.exit(2);
   }
 
-  const configPath = path.resolve(process.cwd(), opts.config);
-  if (!fs.existsSync(configPath) || !fs.statSync(configPath).isFile()) {
-    console.error(`CONFIG_ERROR: Token file not found: ${configPath}`);
+  let configPath;
+  try {
+    configPath = confineWorkspacePath(opts.config, { cwd: process.cwd(), mustExist: true });
+    const stat = fs.statSync(configPath);
+    if (!stat.isFile()) {
+      throw new Error(`Token path is not a file: ${configPath}`);
+    }
+    if (stat.size > MAX_CONFIG_BYTES) {
+      throw new Error(`FILE_TOO_LARGE: Token file exceeds ${MAX_CONFIG_BYTES} bytes (${stat.size} bytes).`);
+    }
+  } catch (err) {
+    console.error(`CONFIG_ERROR: ${err.message}`);
     process.exit(2);
+  }
+
+  let outPath = null;
+  if (opts.out) {
+    try {
+      outPath = confineWorkspacePath(opts.out, { cwd: process.cwd(), mustExist: false });
+    } catch (err) {
+      console.error(`CONFIG_ERROR: ${err.message}`);
+      process.exit(2);
+    }
   }
 
   let parsed;
@@ -665,9 +864,43 @@ function main() {
 
   try {
     const result = compileTokens(parsed, opts);
-    let outPath = null;
-    if (opts.out) {
-      outPath = path.resolve(process.cwd(), opts.out);
+    const warnings = result.warnings ?? [];
+
+    if (opts.strict && warnings.length > 0) {
+      const placeholderWarnings = warnings.filter((w) => w.id === "PLACEHOLDER_TOKEN");
+      const hasPlaceholders = placeholderWarnings.length > 0;
+      const failCode = hasPlaceholders ? "PLACEHOLDER_TOKENS_UNRESOLVED" : "CRAFT_WARNINGS";
+      const failCount = hasPlaceholders ? placeholderWarnings.length : warnings.length;
+
+      console.error(`FAIL ${failCode} (${failCount})`);
+      for (const w of warnings) {
+        console.error(`WARN [${w.id}] ${w.path}: ${w.message}`);
+      }
+      if (opts.json) {
+        console.log(
+          JSON.stringify(
+            {
+              status: "FAIL",
+              code: failCode,
+              message: `${failCode} (${failCount})`,
+              counts: result.counts,
+              contrastResults: result.contrastResults,
+              compositeResults: result.compositeResults,
+              warnings,
+            },
+            null,
+            2
+          )
+        );
+      }
+      process.exit(1);
+    }
+
+    for (const w of warnings) {
+      console.error(`WARN [${w.id}] ${w.path}: ${w.message}`);
+    }
+
+    if (outPath) {
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, result.css, "utf8");
     }
@@ -678,6 +911,7 @@ function main() {
         counts: result.counts,
         contrastResults: result.contrastResults,
         compositeResults: result.compositeResults,
+        warnings,
       };
       if (!outPath) report.css = result.css;
       console.log(JSON.stringify(report, null, 2));

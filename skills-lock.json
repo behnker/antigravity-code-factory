@@ -33,6 +33,23 @@
       "sourcePath": "examples/atmospheric-glass/DESIGN.md",
       "vendoredAs": "skills/cf-design-tokens/scripts/fixtures/atmospheric-glass.upstream.DESIGN.md"
     },
+    "gemini-frontend-design": {
+      "license": "Apache-2.0",
+      "sha256": "52c2a0fbcb351ab790c31dc588d7015bbe085aa7abba471b7a614fc3ee2e572f",
+      "source": "google-gemini/demolab",
+      "sourceCommit": "6a5e364114af46a31afd64f833a41e3d83271da6",
+      "sourcePath": "skills/gemini-frontend-design/SKILL.md",
+      "upstreamSha256": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23",
+      "vendoredAs": "skills/cf-design-tokens/references/upstream/gemini-frontend-design.md"
+    },
+    "gemini-frontend-design-license": {
+      "license": "Apache-2.0",
+      "sha256": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
+      "source": "google-gemini/demolab",
+      "sourceCommit": "6a5e364114af46a31afd64f833a41e3d83271da6",
+      "sourcePath": "LICENSE",
+      "vendoredAs": "skills/cf-design-tokens/references/upstream/LICENSE-demolab"
+    },
     "tdd-red-green-evidence": {
       "license": "Apache-2.0",
       "sha256": "518ed1f9fdd8caf4767473df9bc60c96e76918d2c851f7f3f4134be20af5e1e3",
@@ -48,6 +65,22 @@
       "sourceCommit": "db977b3c1d1f309269f43d5d17ae828d54bd6ae3",
       "sourcePath": ".agents/skills/typed-service-contracts/SKILL.md",
       "vendoredAs": "skills/cf-implement/references/typed-service-contracts.md"
+    },
+    "ui-brief": {
+      "license": "Apache-2.0",
+      "sha256": "cf20f356f22522557000ad7a6ca4dd6044f503fa334af42bb43af8badf755ca3",
+      "source": "google-labs-code/stitch-skills",
+      "sourceCommit": "7a82e1b",
+      "sourcePath": "plugins/stitch-utilities/skills/enhance-prompt/SKILL.md",
+      "vendoredAs": "skills/cf-website-factory/references/ui-brief.md"
+    },
+    "ui-vocabulary": {
+      "license": "Apache-2.0",
+      "sha256": "c2142d78c79c08b0ef1082de2eebb14ce29ce75c028557656f36be55a5014429",
+      "source": "google-labs-code/stitch-skills",
+      "sourceCommit": "7a82e1b",
+      "sourcePath": "plugins/stitch-utilities/skills/enhance-prompt/references/KEYWORDS.md",
+      "vendoredAs": "skills/cf-design-tokens/references/ui-vocabulary.md"
     }
   },
   "version": 1

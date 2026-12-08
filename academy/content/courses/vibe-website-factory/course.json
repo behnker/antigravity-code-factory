@@ -100,7 +100,8 @@
         "Proof #01 (`cf-bootstrap`): Creates `.memory/`, `plans/`, `.memory/feature-map.md`, `.agents/rules/`, and `proof-pack/` before any framework files are written.",
         "Zero Fabricated Claims (`cf-research`): Every stat on `gt-alpaca-website` (`22` alpacas, `7` Ibiza routes, `23` tracks, `45s` `60fps` trailer, `4.52 MB` raw `avalon_poc.glb`) traces directly to `herd_and_co`, `product-video-studio`, and `Project_herd_and_co`.",
         "License & CVE Hygiene: Verified 100% MIT / ISC / Apache-2.0 runtime and dev packages (excluding MPL-2.0 `@axe-core/playwright`) and upgraded `vitest@3.2.4` -> `5.1.2` after `pnpm audit --audit-level=high` caught `3` Critical CVEs.",
-        "Creative Brief Lock (`cf-grill-me`): Resolves palette polarity, 50% Hero anchor, target audiences, and commercial goals before touching design tokens or components."
+        "Creative Brief Lock (`cf-grill-me`): Resolves palette polarity, Visual Direction + Opening-Screen Contract, target audiences, and commercial goals before touching design tokens or components.",
+        "Go Deeper in Course 12 (`design-taste`): derive Visual Direction from subject materials, set 3-axis taste dials, compile strict v2 typography tokens, and pair `audit-frontend-craft` with rendered browser critique."
       ],
       "actionChecklist": [
         "Run `cf-bootstrap` on a new website repo and add `.tmp/` to `.gitignore` so temporary screenshots stay untracked.",

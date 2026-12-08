@@ -121,8 +121,8 @@ describe("style-from-tokens buildStyleFromTokens", () => {
       rootDir: REPO_ROOT,
       mode: "light",
     });
-    assert.ok(res.sentence.startsWith("Color palette anchored on background #FAF2E6"));
-    assert.equal(res.colors.primary, "#0F5E57");
+    assert.ok(res.sentence.startsWith("Color palette anchored on background #F4F6F8"));
+    assert.equal(res.colors.primary, "#2B4FD8");
   });
 });
 

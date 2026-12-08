@@ -1,0 +1,5 @@
+/* Intentional transition: all violation */
+
+.feature-card {
+  transition: all 300ms ease;
+}

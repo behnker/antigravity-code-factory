@@ -18,6 +18,8 @@ Interrogate the problem space so the locked spec contains zero implicit assumpti
    - **API Contracts & Errors:** Inputs, outputs, pagination bounds, validation schemas, error codes, idempotency.
    - **Authentication & Access Control:** Roles, tenant isolation, least-privilege boundaries, rate limits.
    - **UI/UX States:** Loading, error, empty states, responsive breakpoints (375px / 768px / 1440px), WCAG 2.1 AA details.
+   - **UI Brief & Taste Calibration:** When product/brand details (platform, audience, Visual Direction, polarity) are missing, interrogate using [skills/cf-website-factory/references/ui-brief.md](../cf-website-factory/references/ui-brief.md) — ask before inventing, and never "amplify the vibe" without human sign-off.
+   - **3-Axis Taste Dials:** For UI/web briefs, capture human-chosen ratings (`1–10`) for **Density**, **Layout Variance**, and **Motion Intensity** in `vibe-brief-template.md`.
    - **Operational Bounds:** Timeouts, retries, background jobs, rollback expectations.
 3. Ask the user **up to 5 clear, numbered, high-impact questions** to resolve the most important ambiguities (group related sub-decisions concisely; include a recommended default where helpful).
 4. **Hard Gate:** Do **NOT** write implementation code or lock a spec until the questions are answered and confirmed by the user. Once answered, proceed to `cf-plan`.

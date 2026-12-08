@@ -19,6 +19,7 @@ Turn staging telemetry, error logs, and user feedback into actionable, prioritiz
    - **Reproduction Steps & Blast Radius**
    - **Root-Cause Hypothesis:** Pinpoint suspected files, invariants violated, or missing edge-case coverage.
    - **Recommended Remediation Path:** Quick patch vs. spec amendment (`cf-plan`).
+   - **UI Patch Briefs (`--mode edit`):** Require the scope clause `"Targeted edit: apply only the specified change and preserve all unrelated layout, tokens, and behaviour."`
 3. Update `.memory/tasks.md` with prioritized remediation items under `In Progress` or `Up Next`, referencing the issue severity and affected modules.
 4. Present the triage summary to the user for prioritization.
 5. Remind the user to run `cf-learn` once any P0/P1/systemic bug is resolved so a permanent invariant or regression test prevents recurrence.

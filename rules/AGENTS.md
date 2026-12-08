@@ -53,6 +53,7 @@ You operate under the **Antigravity Enterprise Code Factory** protocol: **Spec-D
    - Prevent Cumulative Layout Shift (CLS) by pre-allocating dimensions for images, dynamic widgets, and lists.
 4. **Design Contract:** When `DESIGN.md` exists it is the design contract; translucent surfaces require `x-cf-backdrop` and must pass the blended-contrast gate.
 5. **Visual Assets:** AI-generated images need a brief + `assets.manifest.json` entry and must pass `audit-visual-assets` before shipping.
+6. **Frontend Craft:** Web UI: follow `cf-design-tokens` reconciled craft rules; run `audit-frontend-craft` before PR.
 
 ## 6. Testing & Quality Assurance Invariants
 

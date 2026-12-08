@@ -1,0 +1,12 @@
+[
+  { "file": "eyebrow.tsx", "line": 4, "id": "CRAFT_EYEBROW" },
+  { "file": "filler.tsx", "line": 4, "id": "CRAFT_FILLER_COPY" },
+  { "file": "fonts.css", "line": 12, "id": "CRAFT_FONT_FAMILY_LIMIT" },
+  { "file": "motion.css", "line": 3, "id": "CRAFT_REDUCED_MOTION_MISSING" },
+  { "file": "numbering.tsx", "line": 4, "id": "CRAFT_DECORATIVE_NUMBERING" },
+  { "file": "persona.tsx", "line": 4, "id": "CRAFT_PLACEHOLDER_PERSONA" },
+  { "file": "punctuation.tsx", "line": 5, "id": "CRAFT_EM_DASH" },
+  { "file": "telemetry.tsx", "line": 4, "id": "CRAFT_FAKE_TELEMETRY" },
+  { "file": "transition.css", "line": 4, "id": "CRAFT_TRANSITION_ALL" },
+  { "file": "viewport.tsx", "line": 3, "id": "CRAFT_VH_SCREEN" }
+]

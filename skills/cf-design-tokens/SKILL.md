@@ -14,6 +14,8 @@ Build visually distinctive, accessible, zero-"AI slop" interfaces backed by a si
 
 ## References & Resources
 - Vibe Design & UX Guidelines: [references/vibe-design-and-ux-rules.md](./references/vibe-design-and-ux-rules.md)
+- Upstream Craft Depth Reference (on-demand; normative rules win on conflict): [references/upstream/gemini-frontend-design.md](./references/upstream/gemini-frontend-design.md)
+- UI Vocabulary & Radius Token Mapping (on-demand): [references/ui-vocabulary.md](./references/ui-vocabulary.md)
 - W3C 3-Layer Starter Template: [resources/tokens.template.json](./resources/tokens.template.json)
 
 ## Workflow

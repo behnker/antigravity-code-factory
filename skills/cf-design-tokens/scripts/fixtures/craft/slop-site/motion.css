@@ -1,0 +1,10 @@
+/* Intentional missing prefers-reduced-motion across slop-site */
+
+@keyframes float-card {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}

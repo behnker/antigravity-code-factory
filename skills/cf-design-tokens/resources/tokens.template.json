@@ -2,31 +2,63 @@
   "$schema": "https://design-tokens.org/schema.json",
   "primitive": {
     "color": {
-      "sand": {
-        "50": { "$value": "#FAF2E6", "$type": "color" },
-        "100": { "$value": "#F3E4CE", "$type": "color" },
-        "200": { "$value": "#E5CEB0", "$type": "color" }
+      "paper": {
+        "$extensions": {
+          "cf.placeholder": true,
+          "cf.placeholderHint": "Tint from the subject's materials (Visual Direction)."
+        },
+        "50": { "$value": "#F4F6F8", "$type": "color" },
+        "100": { "$value": "#E8ECF0", "$type": "color" },
+        "200": { "$value": "#CDD4DC", "$type": "color" }
       },
-      "pine": {
-        "300": { "$value": "#6EE7D8", "$type": "color" },
-        "600": { "$value": "#0F5E57", "$type": "color" },
-        "700": { "$value": "#0B4944", "$type": "color" },
-        "900": { "$value": "#072E2B", "$type": "color" }
+      "ink": {
+        "600": { "$value": "#4A5361", "$type": "color" },
+        "700": { "$value": "#3A424E", "$type": "color" },
+        "800": { "$value": "#262C35", "$type": "color" },
+        "900": { "$value": "#14181E", "$type": "color" },
+        "950": { "$value": "#0A0D11", "$type": "color" }
       },
-      "terracotta": {
-        "300": { "$value": "#FDBA99", "$type": "color" },
-        "500": { "$value": "#D96240", "$type": "color" },
-        "600": { "$value": "#B8492A", "$type": "color" },
-        "700": { "$value": "#963A1F", "$type": "color" }
-      },
-      "espresso": {
-        "700": { "$value": "#4A3C36", "$type": "color" },
-        "900": { "$value": "#211916", "$type": "color" },
-        "950": { "$value": "#140F0D", "$type": "color" }
+      "brand": {
+        "$extensions": {
+          "cf.placeholder": true,
+          "cf.placeholderHint": "Choose brand accent from the subject's Visual Direction."
+        },
+        "300": { "$value": "#9DB4FF", "$type": "color" },
+        "600": { "$value": "#2B4FD8", "$type": "color" },
+        "700": { "$value": "#2140B0", "$type": "color" },
+        "800": { "$value": "#1A3390", "$type": "color" }
       },
       "white": { "$value": "#FFFFFF", "$type": "color" },
       "crimson": {
         "600": { "$value": "#B91C1C", "$type": "color" }
+      }
+    },
+    "font": {
+      "family": {
+        "display": {
+          "$value": "system-ui, sans-serif",
+          "$type": "fontFamily",
+          "$extensions": {
+            "cf.placeholder": true,
+            "cf.placeholderHint": "Choose deliberate display/body typefaces for the subject."
+          }
+        },
+        "body": {
+          "$value": "system-ui, sans-serif",
+          "$type": "fontFamily",
+          "$extensions": {
+            "cf.placeholder": true,
+            "cf.placeholderHint": "Choose deliberate display/body typefaces for the subject."
+          }
+        }
+      }
+    },
+    "text": {
+      "size": {
+        "hero": { "$value": "clamp(3.5rem, 7.5vw, 8rem)", "$type": "dimension" },
+        "heading": { "$value": "1.75rem", "$type": "dimension" },
+        "body": { "$value": "1.0625rem", "$type": "dimension" },
+        "sm": { "$value": "0.875rem", "$type": "dimension" }
       }
     },
     "spacing": {
@@ -47,7 +79,7 @@
     },
     "duration": {
       "fast": { "$value": "150ms", "$type": "duration" },
-      "normal": { "$value": "240ms", "$type": "duration" },
+      "normal": { "$value": "200ms", "$type": "duration" },
       "slow": { "$value": "420ms", "$type": "duration" }
     },
     "a11y": {
@@ -57,22 +89,44 @@
   },
   "semantic": {
     "color": {
-      "background": { "$value": "{primitive.color.sand.50}", "$type": "color" },
+      "background": { "$value": "{primitive.color.paper.50}", "$type": "color" },
       "surface": { "$value": "{primitive.color.white}", "$type": "color" },
-      "surface-elevated": { "$value": "{primitive.color.sand.100}", "$type": "color" },
-      "foreground": { "$value": "{primitive.color.espresso.900}", "$type": "color" },
-      "muted-foreground": { "$value": "{primitive.color.espresso.700}", "$type": "color" },
-      "primary": { "$value": "{primitive.color.pine.600}", "$type": "color" },
-      "primary-hover": { "$value": "{primitive.color.pine.700}", "$type": "color" },
+      "surface-elevated": { "$value": "{primitive.color.paper.100}", "$type": "color" },
+      "foreground": { "$value": "{primitive.color.ink.900}", "$type": "color" },
+      "muted-foreground": { "$value": "{primitive.color.ink.700}", "$type": "color" },
+      "primary": { "$value": "{primitive.color.brand.600}", "$type": "color" },
+      "primary-hover": { "$value": "{primitive.color.brand.700}", "$type": "color" },
       "primary-foreground": { "$value": "{primitive.color.white}", "$type": "color" },
-      "primary-text": { "$value": "{primitive.color.pine.700}", "$type": "color" },
-      "accent": { "$value": "{primitive.color.terracotta.600}", "$type": "color" },
-      "accent-foreground": { "$value": "{primitive.color.white}", "$type": "color" },
-      "accent-text": { "$value": "{primitive.color.terracotta.700}", "$type": "color" },
+      "primary-text": { "$value": "{primitive.color.brand.700}", "$type": "color" },
+      "accent": {
+        "$value": "{primitive.color.brand.600}",
+        "$type": "color",
+        "$description": "Set a distinct accent only if the brief justifies a second deliberate color."
+      },
+      "accent-foreground": {
+        "$value": "{primitive.color.white}",
+        "$type": "color",
+        "$description": "Set a distinct accent only if the brief justifies a second deliberate color."
+      },
+      "accent-text": {
+        "$value": "{primitive.color.brand.700}",
+        "$type": "color",
+        "$description": "Set a distinct accent only if the brief justifies a second deliberate color."
+      },
       "destructive": { "$value": "{primitive.color.crimson.600}", "$type": "color" },
       "destructive-foreground": { "$value": "{primitive.color.white}", "$type": "color" },
-      "border": { "$value": "{primitive.color.sand.200}", "$type": "color" },
-      "ring": { "$value": "{primitive.color.pine.600}", "$type": "color" }
+      "border": { "$value": "{primitive.color.paper.200}", "$type": "color" },
+      "ring": { "$value": "{primitive.color.brand.600}", "$type": "color" }
+    },
+    "font": {
+      "display": { "$value": "{primitive.font.family.display}", "$type": "fontFamily" },
+      "body": { "$value": "{primitive.font.family.body}", "$type": "fontFamily" }
+    },
+    "text": {
+      "hero": { "$value": "{primitive.text.size.hero}", "$type": "dimension" },
+      "heading": { "$value": "{primitive.text.size.heading}", "$type": "dimension" },
+      "body": { "$value": "{primitive.text.size.body}", "$type": "dimension" },
+      "sm": { "$value": "{primitive.text.size.sm}", "$type": "dimension" }
     },
     "a11y": {
       "focus-outline-width": { "$value": "{primitive.a11y.focus-outline}", "$type": "dimension" },
@@ -93,18 +147,30 @@
   "dark": {
     "semantic": {
       "color": {
-        "background": { "$value": "{primitive.color.espresso.950}", "$type": "color" },
-        "surface": { "$value": "{primitive.color.espresso.900}", "$type": "color" },
-        "surface-elevated": { "$value": "{primitive.color.pine.900}", "$type": "color" },
-        "foreground": { "$value": "{primitive.color.sand.50}", "$type": "color" },
-        "muted-foreground": { "$value": "{primitive.color.sand.200}", "$type": "color" },
-        "primary": { "$value": "{primitive.color.pine.600}", "$type": "color" },
+        "background": { "$value": "{primitive.color.ink.950}", "$type": "color" },
+        "surface": { "$value": "{primitive.color.ink.900}", "$type": "color" },
+        "surface-elevated": { "$value": "{primitive.color.ink.800}", "$type": "color" },
+        "foreground": { "$value": "{primitive.color.paper.50}", "$type": "color" },
+        "muted-foreground": { "$value": "{primitive.color.paper.200}", "$type": "color" },
+        "primary": { "$value": "{primitive.color.brand.600}", "$type": "color" },
         "primary-foreground": { "$value": "{primitive.color.white}", "$type": "color" },
-        "primary-text": { "$value": "{primitive.color.pine.300}", "$type": "color" },
-        "accent": { "$value": "{primitive.color.terracotta.600}", "$type": "color" },
-        "accent-foreground": { "$value": "{primitive.color.white}", "$type": "color" },
-        "accent-text": { "$value": "{primitive.color.terracotta.300}", "$type": "color" },
-        "border": { "$value": "{primitive.color.espresso.700}", "$type": "color" }
+        "primary-text": { "$value": "{primitive.color.brand.300}", "$type": "color" },
+        "accent": {
+          "$value": "{primitive.color.brand.600}",
+          "$type": "color",
+          "$description": "Set a distinct accent only if the brief justifies a second deliberate color."
+        },
+        "accent-foreground": {
+          "$value": "{primitive.color.white}",
+          "$type": "color",
+          "$description": "Set a distinct accent only if the brief justifies a second deliberate color."
+        },
+        "accent-text": {
+          "$value": "{primitive.color.brand.300}",
+          "$type": "color",
+          "$description": "Set a distinct accent only if the brief justifies a second deliberate color."
+        },
+        "border": { "$value": "{primitive.color.ink.700}", "$type": "color" }
       }
     }
   }

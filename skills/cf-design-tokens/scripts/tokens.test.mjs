@@ -19,7 +19,7 @@ test("compileTokens compiles starter template to Tailwind v4 @theme with WCAG AA
   assert.ok(out.css.includes(":root {"));
   assert.ok(out.css.includes(".dark {"));
   assert.ok(out.css.includes("@theme inline {"));
-  assert.ok(out.css.includes("--color-primary: #0F5E57;"));
+  assert.ok(out.css.includes("--color-primary: #2B4FD8;"));
   assert.ok(out.css.includes("--color-primary: var(--color-primary);"));
   assert.ok(out.contrastResults.length >= 6);
 });

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kestrel Field Press | 2026 Coastal Tide Almanac</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a class="wordmark" href="#top">Kestrel Field Press</a>
+        <nav aria-label="Primary navigation" class="primary-nav">
+          <a href="#survey">Survey Folio</a>
+          <a href="#stations">Tide Stations</a>
+          <a href="#colophon">Colophon</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-backdrop" aria-hidden="true">
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="bathymetry-svg">
+            <rect width="1440" height="900" fill="var(--color-ink-950)" />
+            <g fill="none" stroke="var(--color-chart-line)" stroke-width="1.25">
+              <path d="M -80 640 C 260 540, 560 720, 920 590 C 1180 495, 1340 560, 1520 510" />
+              <path d="M -80 710 C 310 620, 620 790, 980 660 C 1220 570, 1360 630, 1520 590" />
+              <path d="M -80 780 C 340 700, 670 850, 1040 730 C 1260 660, 1390 705, 1520 675" />
+              <path d="M -80 560 C 220 470, 510 635, 860 510 C 1120 420, 1300 480, 1520 420" opacity="0.55" />
+            </g>
+            <circle cx="1140" cy="240" r="180" fill="none" stroke="var(--color-brand-300)" stroke-opacity="0.22" stroke-width="1" />
+            <circle cx="1140" cy="240" r="110" fill="none" stroke="var(--color-brand-300)" stroke-opacity="0.32" stroke-width="1" />
+          </svg>
+        </div>
+
+        <div class="hero-content">
+          <h1 id="hero-title">Chart every tide along the northern sound.</h1>
+          <p class="hero-support">
+            Waterproof pocket almanacs and harbor sounding plates compiled from year-round buoy logs for working coastal skippers.
+          </p>
+          <a class="cta-primary" href="#stations">Inspect the 2026 Almanac</a>
+        </div>
+      </section>
+
+      <section id="survey" class="editorial-spread" aria-labelledby="survey-heading">
+        <div class="spread-visual">
+          <figure class="plate-frame">
+            <svg viewBox="0 0 720 480" role="img" aria-label="Bathymetric depth contour plate for Casco Sound channel" class="plate-svg">
+              <rect width="720" height="480" fill="var(--color-paper-100)" />
+              <g fill="none" stroke="var(--color-ink-700)" stroke-opacity="0.24" stroke-width="1">
+                <line x1="0" y1="120" x2="720" y2="120" />
+                <line x1="0" y1="240" x2="720" y2="240" />
+                <line x1="0" y1="360" x2="720" y2="360" />
+                <line x1="180" y1="0" x2="180" y2="480" />
+                <line x1="360" y1="0" x2="360" y2="480" />
+                <line x1="540" y1="0" x2="540" y2="480" />
+              </g>
+              <g fill="none" stroke="var(--color-brand-600)" stroke-width="2">
+                <path d="M 40 360 C 170 290, 290 340, 430 230 C 530 150, 610 175, 680 120" />
+                <path d="M 40 410 C 190 350, 320 390, 470 285 C 560 220, 630 235, 680 190" stroke-opacity="0.55" />
+              </g>
+              <g fill="var(--color-ink-900)" font-size="14" class="plate-labels">
+                <text x="52" y="88">Plate IV, Casco Sound Approach</text>
+                <text x="52" y="444">Soundings in meters at mean lower low water</text>
+              </g>
+            </svg>
+            <figcaption>Plate IV lithograph printed on 140 gsm cotton-rag chart stock.</figcaption>
+          </figure>
+        </div>
+
+        <div class="spread-copy">
+          <h2 id="survey-heading">Printed for spray, headlamp glare, and open helm tables.</h2>
+          <p>
+            Standard digital chart plotters flatten subtle shoal transitions when rain hits glass. Each folio plate separates five-meter contour intervals with high-contrast cobalt rules on matte chalk paper so watchkeepers read bearings at a glance.
+          </p>
+          <p>
+            Every binding lies flat at 180 degrees with stitched linen signatures that survive damp lockers across a full fishing season.
+          </p>
+        </div>
+      </section>
+
+      <section id="stations" class="ledger-section" aria-labelledby="stations-heading">
+        <div class="section-intro">
+          <h2 id="stations-heading">Reference tide stations in the 2026 edition</h2>
+          <p>
+            Harmonic offsets verified against primary coastal gauges. Figures use tabular numerals for rapid vertical scanning.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="station-table">
+            <thead>
+              <tr>
+                <th scope="col">Station</th>
+                <th scope="col">Latitude</th>
+                <th scope="col">Mean Range (m)</th>
+                <th scope="col">Spring Range (m)</th>
+                <th scope="col">Gauge Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Portland Head</td>
+                <td class="num">43.6230 N</td>
+                <td class="num">2.78</td>
+                <td class="num">3.19</td>
+                <td><span class="status-cell">Verified</span></td>
+              </tr>
+              <tr>
+                <td>Mount Desert Rock</td>
+                <td class="num">43.9685 N</td>
+                <td class="num">3.24</td>
+                <td class="num">3.71</td>
+                <td><span class="status-cell">Verified</span></td>
+              </tr>
+              <tr>
+                <td>Cutler Farris Wharf</td>
+                <td class="num">44.6572 N</td>
+                <td class="num">4.12</td>
+                <td class="num">4.74</td>
+                <td><span class="status-cell">Verified</span></td>
+              </tr>
+              <tr>
+                <td>Eastport Breakwater</td>
+                <td class="num">44.9033 N</td>
+                <td class="num">5.61</td>
+                <td class="num">6.48</td>
+                <td><span class="status-cell">Verified</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="colophon" class="colophon-section" aria-labelledby="colophon-heading">
+        <div class="colophon-inner">
+          <h2 id="colophon-heading">Production colophon and visual direction</h2>
+          <p>
+            Visual direction: wet basalt slate, bleached chart-paper chalk, and maritime signal cobalt drawn from hydrographic survey folios and coastal harbor beacons.
+          </p>
+          <p>
+            Set in two type families with a three-step body scale above 14 px and tabular numerals for every sounding table. Printed in Bath, Maine in numbered runs of 600 copies.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>Kestrel Field Press, Bath, Maine. Coastal almanacs and hydrographic plates.</p>
+        <a href="#top">Back to top</a>
+      </div>
+    </footer>
+
+    <script>
+      const header = document.getElementById("site-header");
+      const updateHeader = () => {
+        if (!header) return;
+        header.classList.toggle("is-scrolled", window.scrollY > 32);
+      };
+      window.addEventListener("scroll", updateHeader, { passive: true });
+      updateHeader();
+    </script>
+  </body>
+</html>

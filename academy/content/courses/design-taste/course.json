@@ -1,0 +1,659 @@
+{
+  "id": "design-taste",
+  "slug": "design-taste",
+  "number": 12,
+  "title": "Design Taste: Reconciled Frontend Craft, Type Discipline & Rendered Critique",
+  "eli5Title": "Breaking AI Look-Alike Templates: Taste Rules, Clean Type & Real Screen Checks",
+  "subtitle": "Escape model-default AI slop with Opening-Screen Fit, subject-derived Visual Direction, 3-axis taste dials, 2-family typography tokens, honest copy and motion hygiene, deterministic craft gates, and rendered browser critique.",
+  "eli5Tagline": "Learn why AI websites often look identical, how to pick colors and layouts from the real subject, how to keep text and motion clean, and how to test taste with both scripts and real eyes.",
+  "illustration": {
+    "src": "/media/illustrations/vibe-website-factory-studio.jpg",
+    "alt": "Editorial studio illustration of a website craft workbench, reused for the Design Taste course.",
+    "caption": "Design Taste reconciles frontend craft rules, neutral placeholder tokens, deterministic anti-slop gates, and rendered browser critique.",
+    "visualAnalogy": "A Craft Director's Swatch Desk, Type Ruler, Anti-Slop Checklist & Live Stage Review"
+  },
+  "level": "intermediate",
+  "estimatedMinutes": 55,
+  "threeScenePreset": "sdlc-orbital",
+  "accentTone": "emerald",
+  "tags": [
+    "frontend-craft",
+    "design-taste",
+    "anti-ai-slop",
+    "visual-direction",
+    "opening-screen-contract",
+    "typography-tokens",
+    "audit-frontend-craft",
+    "rendered-critique",
+    "v3.5.0"
+  ],
+  "video": {
+    "title": "Design Taste: Reconciled Frontend Craft, Type Discipline & Rendered Critique",
+    "durationLabel": "Coming soon",
+    "provider": "coming_soon",
+    "posterLabel": "Course 12 walkthrough video is in production",
+    "chapters": []
+  },
+  "microLab": {
+    "id": "spot-the-slop",
+    "kind": "scenario-drill",
+    "title": "Spot the AI Slop & Fabricated Metrics",
+    "eli5Title": "Hands-On Drill: Spot 6 Common AI Website Clichés",
+    "subtitle": "Inspect six realistic brief, layout, token, copy, and motion snippets. Pick the reconciled Code Factory v3.5.0 craft fix for each one.",
+    "eli5Subtitle": "Look at six everyday AI web design mistakes and pick the cleaner, more honest fix for each one.",
+    "badgeLabel": "Course 12 · Craft Drill",
+    "estimatedMinutes": 5,
+    "scenarios": [
+      {
+        "id": "s1-news-front-page",
+        "prompt": "Brief: Build the front page for an independent regional newsroom publishing 12 daily stories. How should the opening screen at 1440x900 be structured?",
+        "eli5Prompt": "You are building a local newspaper homepage with twelve fresh articles today. What should visitors see first?",
+        "options": [
+          {
+            "id": "open-content-first",
+            "label": "Open directly into the masthead and story grid (content-first, no oversized hero banner)",
+            "isCorrect": true,
+            "feedback": "Correct! Under R1 (Opening-Screen Fit), news, blogs, docs, dashboards, tools, directories, and CVs open directly into content instead of wasting the viewport on a marketing hero.",
+            "eli5Feedback": "Spot on! Readers visit a newspaper to read headlines right away, so start with the masthead and top stories instead of a giant ad banner."
+          },
+          {
+            "id": "force-50-percent-hero",
+            "label": "Lead with a full-viewport 50% Hero headline, two gradient buttons, and a 4-stat subscriber strip",
+            "isCorrect": false,
+            "feedback": "Forcing a marketing hero onto a news front page violates R1 and hides the actual stories below the fold.",
+            "eli5Feedback": "That hides the actual news! A big promotional banner works for a store launch, not a daily newspaper."
+          },
+          {
+            "id": "add-splash-modal",
+            "label": "Cover the masthead with an animated full-screen welcome card and a 'SCROLL' indicator",
+            "isCorrect": false,
+            "feedback": "Splash gates and fake 'SCROLL' cues block immediate reading and trip CRAFT_FAKE_TELEMETRY.",
+            "eli5Feedback": "A splash screen gets in the way of reading, and a blinking 'SCROLL' arrow is a classic AI cliché."
+          }
+        ]
+      },
+      {
+        "id": "s2-split-hero-slop",
+        "prompt": "A generated storefront hero puts an H1, a 45-word paragraph, and 2 stacked CTA buttons on the left, a stock photo on the right, and a 4-stat KPI strip across the bottom. What needs fixing?",
+        "eli5Prompt": "A product page puts a long text block and two buttons on the left, a picture on the right, and four big numbers along the bottom. What is wrong with it?",
+        "options": [
+          {
+            "id": "fix-split-cta-stats",
+            "label": "Replace the 50/50 split template, trim supporting copy to <= 25 words, keep one primary CTA, and remove the 4-stat strip",
+            "isCorrect": true,
+            "feedback": "Exact match! Rules R2 and R3 retire the 50/50 split hero, secondary competing CTA, verbose support copy, and 3-4 item stat strip.",
+            "eli5Feedback": "Nailed it! Give the headline room to breathe, keep the blurb short, offer one clear button, and cut the generic four-number bar."
+          },
+          {
+            "id": "add-border-beam-glow",
+            "label": "Keep the 50/50 split and stat strip, but add a glowing border-beam on the primary button so it stands out",
+            "isCorrect": false,
+            "feedback": "Glowing border-beam buttons and fixed stat strips are retired model-default patterns removed in v3.5.0.",
+            "eli5Feedback": "Adding a glowing outline does not fix a crowded layout; it just adds another predictable AI template trick."
+          },
+          {
+            "id": "add-third-cta",
+            "label": "Add a third outline CTA and an eyebrow kicker above the H1 to clarify the value proposition",
+            "isCorrect": false,
+            "feedback": "Extra CTAs dilute action focus (R2), and eyebrow kickers above headings trigger CRAFT_EYEBROW.",
+            "eli5Feedback": "More buttons and tiny all-caps labels above the title make the page busier and harder to scan."
+          }
+        ]
+      },
+      {
+        "id": "s3-bakery-visual-direction",
+        "prompt": "Brief: 'Artisan sourdough bakery in Lisbon. Open aesthetic.' What should you write before editing design/tokens.json?",
+        "eli5Prompt": "A Lisbon sourdough bakery asks for a website and leaves the look up to you. How do you choose the colors and feel?",
+        "options": [
+          {
+            "id": "materials-plus-dials",
+            "label": "Write a 1-sentence Visual Direction from real materials (flour-dusted stone, blistered crust, azulejo cobalt) and set the 3-axis taste dials",
+            "isCorrect": true,
+            "feedback": "Correct! Grounding Visual Direction in concrete subject materials and explicit Density, Layout Variance, and Motion Intensity dials breaks beige/terracotta autopilot.",
+            "eli5Feedback": "Great choice! Drawing colors from real crust, stone, and Lisbon tile plus setting clear layout dials creates a look that fits this specific bakery."
+          },
+          {
+            "id": "default-sand-terracotta",
+            "label": "Use the classic warm sand background with terracotta accents and an editorial serif without writing a Visual Direction",
+            "isCorrect": false,
+            "feedback": "Beige/cream plus rust/terracotta is a model-default aesthetic that requires explicit brief justification, never reflex reuse.",
+            "eli5Feedback": "Warm beige and terracotta is the first reflex AI reaches for on every lifestyle site, so it makes the bakery blend into the crowd."
+          },
+          {
+            "id": "ship-placeholder-tokens",
+            "label": "Keep tokens.template.json's placeholder paper/brand hex values untouched and compile without --strict",
+            "isCorrect": false,
+            "feedback": "Template v2 marks paper, brand, and fonts with cf.placeholder: true so greenfield builds fail --strict until replaced with brief-derived values.",
+            "eli5Feedback": "The starter palette is only a neutral placeholder. Leaving it untouched means skipping design direction altogether."
+          }
+        ]
+      },
+      {
+        "id": "s4-pricing-typography",
+        "prompt": "A SaaS pricing page uses a display serif for headings, a geometric sans for body text, and loads JetBrains Mono as a 3rd font family solely to render monthly prices.",
+        "eli5Prompt": "A pricing table loads a third coding font just to show dollar amounts, on top of a heading font and a body font. How should you clean it up?",
+        "options": [
+          {
+            "id": "use-tabular-nums",
+            "label": "Drop the 3rd font family and apply font-variant-numeric: tabular-nums on the body font (<= 2 families)",
+            "isCorrect": true,
+            "feedback": "Spot on! Rule R5 caps sites at <= 2 font families and aligns figures cleanly with tabular-nums, reserving monospace (cf.allowMono) for code, docs, or terminal tools.",
+            "eli5Feedback": "Exactly! Turning on tabular-nums lines up every price neatly using the body font you already loaded, keeping the page faster and cleaner."
+          },
+          {
+            "id": "keep-mono-enable-flag",
+            "label": "Keep JetBrains Mono and set cf.allowMono: true on every marketing site so the check passes",
+            "isCorrect": false,
+            "feedback": "cf.allowMono is reserved for genuine code, docs, or terminal interfaces, not marketing price figures.",
+            "eli5Feedback": "Silencing the rule without a coding interface misses the point: prices do not need a programmer font to line up."
+          },
+          {
+            "id": "shrink-price-captions",
+            "label": "Replace the monospace font with an 11px uppercase label font so numbers take less space",
+            "isCorrect": false,
+            "feedback": "Adding another family still breaks R5, and text under 13px above the fold violates R6 (TYPO_SMALL_STEP).",
+            "eli5Feedback": "Tiny 11px text is hard to read on phones and still adds an extra font style."
+          }
+        ]
+      },
+      {
+        "id": "s5-copy-and-metrics-slop",
+        "prompt": "A landing section header reads: '01 / Seamlessly elevate your workflow — trusted by Acme Corp with 99.99% uptime'. Which fix resolves every craft defect?",
+        "eli5Prompt": "A heading says '01 / Seamlessly elevate your workflow — trusted by Acme Corp with 99.99% uptime'. How do you rewrite it honestly?",
+        "options": [
+          {
+            "id": "benefit-real-data",
+            "label": "Drop '01 /', filler words, em-dash, and fake Acme/99.99% claims; lead with a concrete benefit and real data or explicit [metric] placeholders",
+            "isCorrect": true,
+            "feedback": "Correct! That single heading tripped decorative numbering, filler copy, em-dash, and placeholder persona/fabricated uptime rules (CRAFT_DECORATIVE_NUMBERING, CRAFT_FILLER_COPY, CRAFT_EM_DASH, CRAFT_PLACEHOLDER_PERSONA).",
+            "eli5Feedback": "Bullseye! Cut the fake numbers, buzzwords, and pretend company names. Say what the tool actually helps people do, using real facts or clear [metric] slots."
+          },
+          {
+            "id": "swap-roman-numerals",
+            "label": "Change '01 /' to 'I.' and swap 'Acme Corp' for 'John Doe at Nexus' while keeping '99.99% uptime'",
+            "isCorrect": false,
+            "feedback": "Roman-numeral prefixes, John Doe/Nexus dummy personas, and invented 99.99% uptime are all explicitly flagged anti-slop patterns.",
+            "eli5Feedback": "Swapping one fake name and decorative number for another still leaves made-up claims on the page."
+          },
+          {
+            "id": "keep-copy-wrap-badge",
+            "label": "Keep the copy verbatim, wrap '01' in a decorative pill badge, and add a pulsing 'LIVE' dot next to uptime",
+            "isCorrect": false,
+            "feedback": "Decorative non-interactive chips and fake 'LIVE' dots add two more anti-patterns instead of fixing the copy.",
+            "eli5Feedback": "Adding decorative badges and a fake 'LIVE' dot piles even more visual noise on top of hollow copy."
+          }
+        ]
+      },
+      {
+        "id": "s6-motion-and-viewport",
+        "prompt": "A feature card uses `transition-all duration-500 ease-in`, floats endlessly via an idle bobbing `@keyframes` loop without reduced-motion support, and sits inside a `min-h-screen` hero.",
+        "eli5Prompt": "A card animates every CSS property slowly, bobs up and down forever, and sits inside a `min-h-screen` box that clips on iPhone Safari. What is the clean fix?",
+        "options": [
+          {
+            "id": "explicit-transform-dvh",
+            "label": "Animate only transform/opacity at 140-240 ms ease-out, remove the idle loop, add prefers-reduced-motion, and switch min-h-screen to min-h-[100dvh]",
+            "isCorrect": true,
+            "feedback": "Correct! This clears CRAFT_TRANSITION_ALL, CRAFT_REDUCED_MOTION_MISSING, and CRAFT_VH_SCREEN while matching §3 motion timing and mobile Safari viewport safety.",
+            "eli5Feedback": "Perfect! Keep hover motion crisp and light, stop endless bouncing, respect reduced-motion settings, and use 100dvh so mobile browsers never clip the screen."
+          },
+          {
+            "id": "keep-transition-all-faster",
+            "label": "Change duration-500 to duration-200 while keeping transition-all, the idle bobbing loop, and min-h-screen",
+            "isCorrect": false,
+            "feedback": "transition-all is still a hard error (CRAFT_TRANSITION_ALL), idle loops without reduced-motion fail CRAFT_REDUCED_MOTION_MISSING, and min-h-screen triggers CRAFT_VH_SCREEN.",
+            "eli5Feedback": "Speeding it up is not enough: animating 'all' properties hurts smoothness, endless bouncing distracts readers, and 100vh clips on mobile."
+          },
+          {
+            "id": "ignore-file-comment",
+            "label": "Add // @craft-ignore-file at the top of the component so audit-frontend-craft exits 0",
+            "isCorrect": false,
+            "feedback": "Silencing a gate without fixing real layout/motion defects violates Oracle Honesty and leaves broken mobile Safari sizing in production.",
+            "eli5Feedback": "Muting the alarm does not fix the leak! Fix the animation and screen height so visitors get a smooth experience."
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "dt-step-1-model-default-aesthetics",
+      "order": 1,
+      "title": "Why every AI site looks the same: model-default aesthetics",
+      "stageTag": "Anti-AI-Slop",
+      "summary": "Frontier models converge on the same visual defaults when given an open brief: a 50/50 split hero, a glassmorphic sticky header, glowing border-beam CTAs, a 3-to-4 item stat strip, warm beige-and-terracotta or dark-slate-and-neon palettes, and a 3-card bento grid. Code Factory v3.5.0 reconciles vibe-design-and-ux-rules.md against upstream craft findings so our normative rules reject template slop by default.",
+      "eli5": {
+        "plainTitle": "Why AI Websites All Seem to Wear the Same Uniform",
+        "oneLineHook": "Without clear design rules, AI reaches for the same safe template over and over until every site looks like a clone.",
+        "everydayAnalogy": "Asking ten chefs for 'a nice dinner' without naming ingredients and watching all ten serve the exact same plate of pasta.",
+        "simpleExplanation": "When you tell an AI to build a modern website without strong taste guardrails, it falls back on its most average memory: a half-text half-photo banner, two glowing buttons, four brag numbers in a row, and a generic beige or neon-purple theme. Worse, our own older guidance used to ask for several of those clichés! Version 3.5.0 cleans out those defaults so every site earns its own look.",
+        "whyItMatters": "Visitors spot generic AI templates in half a second and trust the product less. Removing reflex templates lets real content and brand personality lead.",
+        "roleInProtocol": "skills/cf-design-tokens/references/vibe-design-and-ux-rules.md is the normative source of truth, reconciling six core craft rules (R1-R6) while keeping four deliberate Code Factory deviations documented in §5.",
+        "howToUseGoingForward": "Before accepting any generated layout, scan for the six classic AI tells: forced heroes, 50/50 split templates, stat strips, glass headers over flat backgrounds, third monospace fonts, and decorative badges.",
+        "whenToUse": "Read this before kicking off any greenfield website brief or reviewing an AI-generated marketing or product page.",
+        "realWorldExample": "Our own v3.4.0 rules once prescribed a '50% Hero', a glowing border-beam CTA, a Trust/Live Stats Strip, and JetBrains Mono for metrics. All four are now retired in v3.5.0.",
+        "audioScript": "Have you noticed how easy it is to spot an AI-generated website within a single second? Half the time it has the exact same opening layout: a split hero with text on the left, two glowing buttons, four brag numbers stretched across the bottom, and either beige-and-terracotta colors or dark neon purple. That happens because language models average everything they have seen into one safe uniform. Even our earlier Code Factory rules accidentally encouraged a few of those habits. In this course, we replace template autopilot with reconciled craft rules so every site matches its real subject instead of looking mass-produced.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "Model-default clichés give way to reconciled R1-R6 craft rules in vibe-design-and-ux-rules.md."
+      },
+      "keyTakeaways": [
+        "Six retired model defaults (R1-R6): forced universal heroes, 50/50 split hero + dual CTA, fixed stat-strip / 3-card section rhythm, blanket glass headers, 3rd monospace metric font, and unbounded type scales.",
+        "vibe-design-and-ux-rules.md stays normative for Code Factory; vendored upstream craft guidance is on-demand depth and never overrides house rules.",
+        "Four documented deliberate deviations stay in §5: GEO/AEO FAQ kept where discovery applies, glass allowed over dynamic media with x-cf-backdrop composite contrast, em-dashes warned (not blocked), and semantic status cells allowed in data tables.",
+        "Scope discipline (D7): v3.5.0 governs future greenfield builds and opt-in audits without forcing unrequested restyles of already shipped sites."
+      ],
+      "actionChecklist": [
+        "Read the reconciled §1-§5 rules in skills/cf-design-tokens/references/vibe-design-and-ux-rules.md.",
+        "Verify zero retired cliché terms remain in active skill instructions outside references/upstream/.",
+        "Note the four documented Code Factory deviations in §5 before starting a new brief."
+      ],
+      "codeSnippet": {
+        "language": "text",
+        "filename": "Six Reconciled Rules (R1-R6 Summary)",
+        "code": "R1 Opening-Screen Fit : Content-first for news/docs/tools; hero only when earned\nR2 Non-Split Hero     : Full-width/centered/depth H1, <= 25 words, 1 primary CTA\nR3 Varied Rhythm      : No fixed Hero -> Stat Strip -> 3-Card Bento template\nR4 Borderless Header  : Hero bleeds to y=0; glass only over media + x-cf-backdrop\nR5 <= 2 Font Families : Use tabular-nums for metrics; mono only for code/docs\nR6 3-Size Body Budget : heading / body / sm (hero exempt); >= 13px above the fold"
+      },
+      "mermaidDiagram": "flowchart LR\n  D[\"Model-Default Autopilot\"] --> X[\"Split Hero + Stat Strip + Slop\"]\n  R[\"Reconciled Rules R1-R6\"] --> C[\"Subject-Fit Opening + Crisp Craft\"]\n  C --> G[\"Deterministic Gate + Browser Critique\"]",
+      "repoArtifactPath": "skills/cf-design-tokens/references/vibe-design-and-ux-rules.md"
+    },
+    {
+      "id": "dt-step-2-opening-screen-fit",
+      "order": 2,
+      "title": "Opening-screen fit: hero-led vs. content-first",
+      "stageTag": "Opening Contract",
+      "summary": "The old '50% Hero Rule' forced every site into a marketing banner. Rule R1 replaces it with an explicit Opening-Screen Contract: news, blogs, documentation, dashboards, tools, directories, and CVs open directly into content; brand, product, storefront, event, portfolio, and long-form pages earn a hero. When hero-led, rule R2 demands a non-split composition, dominant H1, <= 25 words of support copy, one primary CTA, and a borderless header where the hero bleeds to y = 0 (R4).",
+      "eli5": {
+        "plainTitle": "Match the Front Door to What Visitors Came to Do",
+        "oneLineHook": "Do not put a giant billboard in front of a newspaper or a tool; save big heroes for brands and launches.",
+        "everydayAnalogy": "A hardware store puts aisles and signs right at the entrance, while a gallery gives its centerpiece sculpture an open foyer.",
+        "simpleExplanation": "Every page has a job on the first screen. People opening a blog, reference guide, dashboard, or news site want the real content immediately, not a giant slogan. People visiting a brand story, storefront, or event page benefit from one bold, focused opening scene. Decide 'content-first' or 'hero-led' in the brief before laying out a single box.",
+        "whyItMatters": "Picking the wrong opening format wastes the entire first viewport, pushes real value below the fold, and makes utility apps feel like generic promo templates.",
+        "roleInProtocol": "skills/cf-website-factory/references/vibe-brief-template.md replaces the 50% Hero Stage Contract with the Opening-Screen Contract (`hero-led | content-first`), checked visually during rendered critique.",
+        "howToUseGoingForward": "Classify the page type first in Stage 1 (`cf-grill-me`). If hero-led, write the H1, <= 25-word support copy, single primary action, and lead visual in the brief before coding.",
+        "whenToUse": "Run this check on every new route or landing page during Stage 1 brief locking.",
+        "realWorldExample": "A regional newsroom opens straight into its masthead and lead story grid (content-first). An Ibiza sculpture storefront opens into a full-bleed hero with one clear action and zero bottom stat strip (hero-led).",
+        "audioScript": "Imagine walking into a library and finding a giant billboard blocking the shelves, asking you to click two buttons before you can see a single book. That is what happens when we force a marketing hero onto every webpage. Rule R1 fixes that with an Opening-Screen Contract. If you are building news, docs, blogs, dashboards, tools, directories, or CVs, open straight into the content. Save a hero for brands, storefronts, events, portfolios, and feature launches. And when you do use a hero, skip the tired fifty-fifty text-left split: let the headline command the stage, keep support copy to twenty-five words or fewer, offer one primary action, and let the visual bleed cleanly to the top edge.",
+        "estimatedMinutes": 6,
+        "diagramCaption": "Page type chooses content-first vs. hero-led; hero-led contracts enforce non-split layout, <= 25 words, and one CTA."
+      },
+      "keyTakeaways": [
+        "Content-first (R1): news, blogs, docs, dashboards, tools, directories, and CVs open directly into usable content with no marketing hero barrier.",
+        "Hero-led (R1 + R2): brand, product, storefront, event, portfolio, and long-form pages use a non-split hero, dominant H1, <= 25 words of support, and strictly ONE primary CTA.",
+        "No fixed section rhythm (R3): retire the Hero -> Trust/Stats Strip -> 3-Card Bento formula; vary pacing across editorial splits, interactive stages, and reading moments.",
+        "Borderless header (R4): hero bleeds cleanly to y = 0 with solid surface separation once scrolled; glass is allowed only over dynamic media with x-cf-backdrop composite contrast."
+      ],
+      "actionChecklist": [
+        "Fill in the Opening-Screen Contract (`hero-led | content-first`) in vibe-brief-template.md before Stage 2.",
+        "Count the hero's supporting words (<= 25) and verify there is only one primary action and zero 3-4 item stat strips.",
+        "Confirm desktop navigation stays on one clean line with the wordmark visually stronger than links."
+      ],
+      "codeSnippet": {
+        "language": "markdown",
+        "filename": "Opening-Screen Contract (vibe-brief-template.md)",
+        "code": "## Opening-Screen Contract\n- **Format:** `hero-led` | `content-first`\n- **If hero-led:**\n  - Spatial direction: Full-bleed stage (non-split, hero bleeds to y=0)\n  - H1: <Concrete headline>\n  - Supporting copy (<= 25 words): <One crisp sentence>\n  - Primary action (1 max): <Action label>\n  - Lead visual: <3D asset + fallback | ImageBrief ref | interactive stage>"
+      },
+      "mermaidDiagram": "flowchart TD\n  P[\"Page Type in Brief\"] --> Q{\"News, docs, tool, dashboard, blog?\"}\n  Q -->|yes| CF[\"Content-First Opening\\n(Masthead + Real Content)\"]\n  Q -->|no| HL[\"Hero-Led Opening\\n(Non-split H1, <=25w, 1 CTA, y=0)\"]",
+      "repoArtifactPath": "skills/cf-website-factory/references/vibe-brief-template.md",
+      "promptId": "cf-prompt-opening-screen-contract"
+    },
+    {
+      "id": "dt-step-3-visual-direction-and-dials",
+      "order": 3,
+      "title": "Visual Direction: from subject materials to tokens & 3-axis taste dials",
+      "stageTag": "Visual Direction",
+      "summary": "Starter templates used to leak a warm sand/terracotta palette into every project. tokens.template.json v2 replaces it with a cool neutral ink/paper placeholder ramp and marks brief-owned primitives with `$extensions[\"cf.placeholder\"]: true`, so `generate-tokens.mjs --strict` blocks unresolved defaults. Pair your one-sentence material-derived Visual Direction with human-chosen 3-Axis Taste Calibration dials: Density (1-10), Layout Variance (1-10), and Motion Intensity (1-10).",
+      "eli5": {
+        "plainTitle": "Pull Colors From Real Materials and Set Three Clear Taste Dials",
+        "oneLineHook": "Never ship the starter palette; describe the real-world materials first and dial in density, variety, and motion.",
+        "everydayAnalogy": "A paint store mixing colors from a real stone and leaf you brought in, plus three simple dials on the wall for crowding, variety, and movement.",
+        "simpleExplanation": "Our old starter template came painted in warm beige and terracotta, so new projects accidentally copied that mood without thinking. Template v2 starts with neutral gray placeholders labeled 'replace me'. If you forget to replace them, strict mode stops the build! Before picking colors, write one sentence naming your subject's real materials and environment, and set three 1-to-10 dials with the human owner: how dense, how varied, and how lively the motion should feel.",
+        "whyItMatters": "Concrete material references and numeric 1-to-10 dials eliminate vague words like 'clean' or 'modern', giving agents unmistakable visual constraints before code is written.",
+        "roleInProtocol": "vibe-brief-template.md captures Visual Direction and the 3-Axis Taste Calibration dials (interrogated in cf-grill-me), while tokens.template.json v2 and generate-tokens.mjs --strict enforce placeholder replacement and WCAG >= 4.5:1 contrast.",
+        "howToUseGoingForward": "In Stage 1, lock the Visual Direction sentence plus Density, Layout Variance, and Motion Intensity (1-10). In Stage 2, replace every cf.placeholder primitive in design/tokens.json and compile with --strict.",
+        "whenToUse": "Use this on every greenfield site or rebrand before compiling design/tokens.json.",
+        "realWorldExample": "For a coastal ceramic studio: 'Sun-bleached limestone, raw wet stoneware clay, and kiln-ash charcoal -> high-contrast chalk ground with cobalt glaze accent; Density 4/10, Layout Variance 7/10, Motion Intensity 3/10.'",
+        "audioScript": "Starter templates are sneaky. Our older token starter shipped warm sand and terracotta, which meant every new site quietly inherited the exact same color mood unless someone fought it. Version two replaces those colors with neutral ink-and-paper placeholders tagged with a placeholder marker. In strict mode, the token compiler refuses to pass until you swap in colors earned from your brief. How do you earn them? Start with one Visual Direction sentence grounded in the subject's real materials, lighting, and audience. Then set three simple 1-to-10 Taste Calibration dials with the human owner: Density, Layout Variance, and Motion Intensity. Suddenly the agent has exact creative coordinates instead of guesswork.",
+        "estimatedMinutes": 6,
+        "diagramCaption": "Subject materials + 3-axis taste dials replace cf.placeholder tokens before --strict compilation."
+      },
+      "keyTakeaways": [
+        "Material-grounded Visual Direction: name the subject's physical materials, environment, and audience; beige/terracotta or dark slate/neon require explicit justification in the brief.",
+        "3-Axis Taste Calibration (Addendum A4): capture human-chosen Density (1-10), Layout Variance (1-10), and Motion Intensity (1-10) in vibe-brief-template.md during cf-grill-me.",
+        "Template v2 placeholder guard: color.paper.*, color.brand.*, and font.family.* carry `$extensions[\"cf.placeholder\"]: true`; semantic key names stay unchanged for backward compatibility.",
+        "Strict build gate: `generate-tokens.mjs --strict` exits 1 with `PLACEHOLDER_TOKENS_UNRESOLVED` if any starter placeholder remains unreplaced."
+      ],
+      "actionChecklist": [
+        "Write a 1-sentence Visual Direction and record Density (1-10), Layout Variance (1-10), and Motion Intensity (1-10) in your brief.",
+        "Replace every cf.placeholder color and font primitive in design/tokens.json and remove the placeholder markers.",
+        "Run `node skills/cf-design-tokens/scripts/generate-tokens.mjs --config design/tokens.json --out src/styles/tokens.css --strict` and confirm exit 0."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "design/tokens.json (Template v2 Placeholder Marker)",
+        "code": "\"paper\": {\n  \"$extensions\": {\n    \"cf.placeholder\": true,\n    \"cf.placeholderHint\": \"Tint from the subject's materials (Visual Direction).\"\n  },\n  \"50\": { \"$value\": \"#F4F6F8\", \"$type\": \"color\" }\n}"
+      },
+      "mermaidDiagram": "flowchart LR\n  M[\"Real Subject Materials\"] --> VD[\"1-Sentence Visual Direction\"]\n  D[\"3-Axis Dials\\n(Density, Variance, Motion 1-10)\"] --> TJ[\"design/tokens.json\\n(Replace cf.placeholder)\"]\n  VD --> TJ\n  TJ --> GT[\"generate-tokens.mjs --strict\"]\n  GT -->|exit 0| CSS[\"tokens.css (@theme inline)\"]",
+      "repoArtifactPath": "skills/cf-design-tokens/resources/tokens.template.json",
+      "promptId": "cf-prompt-visual-direction"
+    },
+    {
+      "id": "dt-step-4-type-discipline",
+      "order": 4,
+      "title": "Type discipline: 2 families, 3 body sizes & tabular-nums",
+      "stageTag": "Typography Tokens",
+      "summary": "Uncontrolled typography makes interfaces feel noisy and uncalibrated. Rules R5 and R6 establish a crisp budget enforced directly by `generate-tokens.mjs`: at most 2 font families (`font.display` and `font.body`, with a 3rd monospace family allowed only when root `$extensions[\"cf.allowMono\"]: true` for code/docs/terminals), a 3-size body scale (`text.heading`, `text.body`, `text.sm`; hero H1 and wordmark exempt; 4 steps only with `cf.dense`), no step under 13 px above the fold, and `font-variant-numeric: tabular-nums` for aligned metrics.",
+      "eli5": {
+        "plainTitle": "Two Fonts, Three Body Sizes & Cleanly Aligned Numbers",
+        "oneLineHook": "Fewer fonts and a tight size ladder create instant visual calm; let tabular-nums align your numbers without a third font.",
+        "everydayAnalogy": "A tidy book printed in one crisp heading voice and one readable body voice, instead of a ransom note mixing five random fonts.",
+        "simpleExplanation": "Adding a third font or seven slightly different text sizes makes a page look messy and slows down loading. Our updated token compiler checks your type budget automatically: at most two font families, three everyday text sizes (heading, body, small) plus your big hero title, and nothing tinier than thirteen pixels above the fold. Need prices or numbers to line up in columns? Turn on tabular-nums on your body font instead of loading a coding font.",
+        "whyItMatters": "Type hierarchy carries 80% of visual clarity. Machine-checking font counts and minimum sizes stops illegible 11px captions and font-loading bloat before code review.",
+        "roleInProtocol": "generate-tokens.mjs emits `--font-*` and `--text-*` into both `:root` and Tailwind v4 `@theme inline`, and `checkCraft()` reports `TYPO_FONT_FAMILY_LIMIT`, `TYPO_BODY_SCALE_LIMIT`, and `TYPO_SMALL_STEP` (hard errors under `--strict`).",
+        "howToUseGoingForward": "Define `font.display`, `font.body`, and `text.{hero,heading,body,sm}` in design/tokens.json, keep body lines <= 65ch, use sentence-case labels, and reserve `cf.allowMono` / `cf.dense` for real technical tools.",
+        "whenToUse": "Apply whenever authoring typography tokens or auditing headings, pricing tables, and UI labels.",
+        "realWorldExample": "A pricing table drops JetBrains Mono (cutting a 3rd webfont request) and applies `tabular-nums` to the existing sans body font so every price column lines up cleanly.",
+        "audioScript": "Great typography feels effortless because it is restrained. Version three point five puts that restraint right into the token compiler. Keep every site to at most two font families: one for display, one for body—or even a single versatile family. Do not load a third monospace font just to style numbers or prices; apply font-variant-numeric tabular-nums to your body font so digits align neatly on their own. Save monospace and the allow-mono flag for genuine code, docs, or terminal tools. Keep your everyday body hierarchy to three sizes—heading, body, and small—with your hero title exempt and nothing smaller than thirteen pixels above the fold.",
+        "estimatedMinutes": 5,
+        "diagramCaption": "generate-tokens.mjs maps --font-* and --text-* to @theme inline and enforces the 2-family / 3-size / >=13px craft budget."
+      },
+      "keyTakeaways": [
+        "Font-family cap (R5): <= 2 semantic `--font-*` families (`TYPO_FONT_FAMILY_LIMIT`); 3 allowed only with root `$extensions[\"cf.allowMono\"]: true` for code/docs/terminal tools.",
+        "Body scale budget (R6): <= 3 body `--text-*` steps (`heading`, `body`, `sm`; `hero` and `wordmark` exempt; `TYPO_BODY_SCALE_LIMIT`), expanding to 4 only for dense dashboards (`cf.dense`).",
+        "Readability & rhythm: no plain `rem`/`px` step below `0.8125rem` / `13px` (`TYPO_SMALL_STEP`; `clamp()` skipped), body measure <= 65ch, sentence-case labels, and display tracking -0.02em to -0.05em.",
+        "Numeric alignment: apply `font-variant-numeric: tabular-nums` on your body font for stats, prices, and tables instead of importing a 3rd monospace font."
+      ],
+      "actionChecklist": [
+        "Map semantic `font.display`, `font.body`, and `text.{hero,heading,body,sm}` in design/tokens.json.",
+        "Confirm `--text-*` variables appear in both `:root` and Tailwind v4 `@theme inline` after running generate-tokens.mjs.",
+        "Replace any decorative metric monospace class with `tabular-nums` on the body font."
+      ],
+      "codeSnippet": {
+        "language": "css",
+        "filename": "src/styles/tokens.css (@theme inline excerpt)",
+        "code": "@theme inline {\n  --font-display: var(--font-display);\n  --font-body: var(--font-body);\n  --text-hero: var(--text-hero);\n  --text-heading: var(--text-heading);\n  --text-body: var(--text-body);\n  --text-sm: var(--text-sm);\n}"
+      },
+      "mermaidDiagram": "flowchart LR\n  T[\"tokens.json\\n(font.* + text.*)\"] --> CC[\"checkCraft()\"]\n  CC --> F[\"<= 2 fonts (cf.allowMono?)\"]\n  CC --> S[\"<= 3 body sizes (cf.dense?)\"]\n  CC --> M[\">= 13px minimum\"]\n  F --> OUT[\"@theme inline CSS\"]\n  S --> OUT\n  M --> OUT",
+      "repoArtifactPath": "skills/cf-design-tokens/scripts/generate-tokens.mjs"
+    },
+    {
+      "id": "dt-step-5-copy-motion-metrics-hygiene",
+      "order": 5,
+      "title": "Copy, motion & honest metrics: no filler, no fake uptime, 44px targets & 100dvh",
+      "stageTag": "Copy & Motion",
+      "summary": "Visual polish collapses when copy sounds robotic or motion feels sluggish. Write concrete, benefit-led headings free of filler words ('seamless', 'elevate', 'reimagined'), eyebrow kickers, decorative '01/' prefixes, em-dashes in generated copy, and fabricated metrics or dummy personas ('John Doe', 'Acme Corp', '99.99% uptime'). Keep transitions to 140-240 ms ease-out on transform/opacity/clip-path only, enforce 44px minimum tap targets, honor prefers-reduced-motion, and use 100dvh instead of 100vh.",
+      "eli5": {
+        "plainTitle": "Honest Words, Snappy Motion & Mobile-Safe Sizing",
+        "oneLineHook": "Cut hollow buzzwords and fake '99.99% uptime' claims, keep animations crisp and respectful, and size full-height sections with 100dvh.",
+        "everydayAnalogy": "A clear road sign that tells you the real distance instead of bragging 'Seamlessly elevate your highway experience'.",
+        "simpleExplanation": "AI copy loves empty buzzwords like 'seamless', fake names like 'Acme Corp', and invented '99.99% uptime' stats. Never make up numbers: use verified data or an explicit [metric] placeholder. For motion, skip sluggish `transition-all` and idle bobbing loops; use 140-240 ms ease-out on transform or opacity, honor reduced-motion, make buttons >= 44px, and use `100dvh` so mobile Safari bars never clip your hero.",
+        "whyItMatters": "Fabricated testimonials destroy user credibility, `transition-all` causes layout jank, missing reduced-motion causes motion sickness, and `100vh` clips content behind mobile browser chrome.",
+        "roleInProtocol": "vibe-design-and-ux-rules.md §3-§4 and Addendum A1/A2 codify these rules, and `audit-frontend-craft.mjs` scans TSX/HTML/CSS automatically for `CRAFT_TRANSITION_ALL`, `CRAFT_REDUCED_MOTION_MISSING`, `CRAFT_VH_SCREEN`, `CRAFT_PLACEHOLDER_PERSONA`, `CRAFT_FILLER_COPY`, `CRAFT_EYEBROW`, `CRAFT_DECORATIVE_NUMBERING`, `CRAFT_EM_DASH`, and `CRAFT_FAKE_TELEMETRY`.",
+        "howToUseGoingForward": "Replace every unverified stat with `[metric]` until grounded, animate only GPU-friendly properties with ease-out, keep interactive targets >= 44x44px, and run `audit-frontend-craft.mjs` before every PR.",
+        "whenToUse": "Apply during Stage 3 UI authoring and Stage 4 QA for every page, component, and landing copy pass.",
+        "realWorldExample": "Changing `h-screen transition-all` and '01 / Seamlessly elevate your workflow (Acme Corp, 99.99% uptime)' into `min-h-[100dvh] transition-transform duration-200 ease-out` and a verified benefit heading clears four craft alerts at once.",
+        "audioScript": "Even a gorgeous color palette feels cheap if the copy sounds like a robot wrote it or the animations feel sticky. Start with honest words: lead headings with a concrete user benefit, skip filler words like seamless or elevate, drop decorative oh-one prefixes and fake LIVE dots, and never invent dummy personas like Acme Corp or John Doe or made-up ninety-nine point nine nine percent uptime numbers. If you do not have real data yet, write an explicit bracketed metric placeholder so a human supplies the truth. Then tune your motion and mobile hygiene: animate only transform, opacity, or clip-path at one hundred forty to two hundred forty milliseconds ease-out, never transition-all, stop perpetual bobbing loops, support prefers-reduced-motion, keep tap targets at least forty-four pixels, and use one hundred dvh instead of one hundred vh so mobile Safari never clips the bottom of your hero.",
+        "estimatedMinutes": 6,
+        "diagramCaption": "Honest copy, grounded metrics, 140-240 ms GPU motion, 44px targets, and 100dvh prevent both AI slop and mobile bugs."
+      },
+      "keyTakeaways": [
+        "No Fabricated Metrics (Addendum A2/A4): ship only grounded real data or explicit `[metric]` placeholders; dummy personas (`John Doe`, `Jane Doe`, `Acme Corp`, `Nexus`) and invented `99.99% uptime` trigger `CRAFT_PLACEHOLDER_PERSONA`.",
+        "Copy hygiene: lead with concrete benefits; avoid filler words (`seamless`, `elevate`, `reimagined`, `unleash`), eyebrow kickers, decorative `01/` or Roman prefixes, fake `LIVE`/`SCROLL` cues, and em-dashes in generated JSX/HTML (JSON/Markdown user copy is untouched).",
+        "Motion hygiene (§3): 140-240 ms ease-out (`cubic-bezier(0.22, 1, 0.36, 1)`), never `ease-in`, only `transform`/`opacity`/`clip-path`, never `transition: all` (`CRAFT_TRANSITION_ALL`), no perpetual idle bobbing loops, and mandatory `prefers-reduced-motion` (`CRAFT_REDUCED_MOTION_MISSING`).",
+        "Mobile ergonomics: enforce `44px` minimum tap targets and use `100dvh` / `min-h-[100dvh]` instead of `100vh` / `min-h-screen` (`CRAFT_VH_SCREEN`) to avoid mobile Safari viewport clipping."
+      ],
+      "actionChecklist": [
+        "Search new UI components for invented stats or placeholder names and swap them for verified facts or explicit `[metric]` slots.",
+        "Replace every `transition-all` with explicit `transition-transform` or `transition-opacity` at 140-240 ms ease-out plus `motion-reduce:` support.",
+        "Switch full-height `h-screen` / `min-h-screen` containers to `min-h-[100dvh]` and verify interactive controls meet >= 44px touch targets."
+      ],
+      "codeSnippet": {
+        "language": "tsx",
+        "filename": "Clean Motion, Mobile Viewport & Honest Copy Pattern",
+        "code": "<section className=\"min-h-[100dvh] bg-background text-foreground\">\n  <h1 className=\"font-display text-hero tracking-tight\">Bake with live fermentation logs</h1>\n  <button className=\"min-h-[44px] min-w-[44px] transition-transform duration-200 ease-out hover:-translate-y-0.5 motion-reduce:transition-none\">\n    Start a batch log\n  </button>\n</section>"
+      },
+      "mermaidDiagram": "flowchart TD\n  UI[\"Authored UI Component\"] --> C1[\"Honest Copy + Real/[metric] Data\"]\n  UI --> C2[\"140-240ms ease-out transform/opacity\"]\n  UI --> C3[\"prefers-reduced-motion + 44px + 100dvh\"]\n  C1 --> AFC[\"audit-frontend-craft.mjs\"]\n  C2 --> AFC\n  C3 --> AFC",
+      "repoArtifactPath": "skills/cf-design-tokens/references/vibe-design-and-ux-rules.md",
+      "promptId": "cf-prompt-craft-audit"
+    },
+    {
+      "id": "dt-step-6-taste-as-a-gate",
+      "order": 6,
+      "title": "Taste as a gate: deterministic scripts vs. rendered browser critique",
+      "stageTag": "Craft Gates & QA",
+      "summary": "Taste cannot be verified by scripts alone, and humans should not waste time spotting `transition-all` by eye. Code Factory v3.5.0 splits craft QA into two complementary layers: deterministic zero-dep CLIs (`lint-ui-brief.mjs`, `generate-tokens.mjs --strict`, `audit-frontend-craft.mjs`) catch mechanical slop in milliseconds, while the `browser` subagent runs a 7-point rendered critique rubric at desktop `1440x900` (opening + 1x/2x/3x scroll) and mobile `390x844`, followed by one focused fix pass.",
+      "eli5": {
+        "plainTitle": "Fast Robot Checkers for Rules, Real Eyes for Visual Taste",
+        "oneLineHook": "Let scripts catch every mechanical slip instantly, then look at real rendered screenshots to judge layout, spacing, and visual ambition.",
+        "everydayAnalogy": "Spellcheck fixes typos in one second so the human editor can focus completely on whether the story actually reads well.",
+        "simpleExplanation": "Regex alone cannot judge whole-page taste, and humans should not hunt for `min-h-screen` across fifty files. So we split quality in two. Layer one is fast scripts: `lint-ui-brief` checks briefs, `generate-tokens` checks placeholders and type scale, and `audit-frontend-craft` catches AI slop and fake metrics. Layer two is rendered browser critique: inspect live desktop and mobile screenshots, score seven visual checks, and apply one focused fix pass.",
+        "whyItMatters": "Pairing instant static scripts with structured visual inspection stops both mechanical regressions and 'looks great at the top, turns into generic 3-card soup below the fold' failures.",
+        "roleInProtocol": "Wired into cf-website-factory Stage 4 (`--strict` on greenfield builds) and cf-qa-review (warnings recorded with explicit disposition in `.memory/qa-report.md`), backed by `skills/cf-qa-review/references/frontend-craft-critique.md`.",
+        "howToUseGoingForward": "Run `lint-ui-brief.mjs` before coding, run `audit-frontend-craft.mjs --dir src/ --strict` on greenfield builds, then run the 7-row rendered critique at 1440x900 and 390x844 from a live local server so real webfonts load.",
+        "whenToUse": "Execute both layers during Stage 4 QA before invoking `cf-reviewer` for a SHIP verdict.",
+        "realWorldExample": "Static audit passes with 0 findings, but the 1440x900 2x-scroll screenshot reveals the page collapses into a generic 3-card bento below the fold (Rubric Row 4 FAIL) and gets fixed in one targeted pass.",
+        "audioScript": "Good quality gates split work between what machines check best and what real eyes check best. Machines are unbeatable at mechanical craft rules: linting the UI brief for missing states or raw hex codes, blocking unresolved placeholder tokens, and running audit-frontend-craft to catch transition-all, missing reduced-motion, fake uptime stats, or one hundred vh traps in under a second. Once those scripts pass, switch to the seven-point rendered browser critique. Open the running local server so real fonts load, capture desktop at fourteen forty by nine hundred—at the opening screen and scrolled one, two, and three viewports down—plus mobile at three ninety by eight forty four. Grade every row pass or fail with one sentence of evidence, apply one focused fix pass, and re-capture.",
+        "estimatedMinutes": 6,
+        "diagramCaption": "Deterministic CLIs catch mechanical craft errors first; the 7-row rendered critique evaluates real screenshots at 1440x900 and 390x844."
+      },
+      "keyTakeaways": [
+        "Deterministic layer: `lint-ui-brief.mjs` validates required UI brief sections, zero raw hex, and `--mode edit` targeted-edit scope; `audit-frontend-craft.mjs` flags errors (`CRAFT_TRANSITION_ALL`, `CRAFT_REDUCED_MOTION_MISSING`) and warnings (promotable via `--strict`).",
+        "Greenfield vs. brownfield policy (D4): `cf-website-factory` greenfield builds run `--strict`; brownfield repos and `cf-qa-review` log warnings in `.memory/qa-report.md` with an explicit disposition.",
+        "7-row rendered critique (`frontend-craft-critique.md`): captures live local server (real webfonts) at 1440x900 (opening + 1x/2x/3x scroll) and 390x844 (opening + 1x scroll) to judge opening fit, hero restraint, nav hierarchy, below-fold ambition, zero collisions/overflow, body type scale, and Visual Direction alignment.",
+        "One focused fix pass: apply fixes once, re-capture proof screenshots (`03b-below-fold-1440px.png`), and complete the `spot-the-slop` micro-lab below to sharpen your eye for AI slop and fabricated metrics."
+      ],
+      "actionChecklist": [
+        "Run `node skills/cf-design-tokens/scripts/lint-ui-brief.mjs --file <brief.md>` before Stage 3 implementation.",
+        "Run `node skills/cf-design-tokens/scripts/audit-frontend-craft.mjs --dir src/ --strict` on greenfield builds and inspect every finding.",
+        "Execute the 7-point rendered critique in `skills/cf-qa-review/references/frontend-craft-critique.md` at 1440x900 and 390x844, then complete the Spot the Slop micro-lab."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "Stage 4 Deterministic Craft Gates",
+        "code": "# 1. Validate UI brief structure & zero raw hex literals\nnode skills/cf-design-tokens/scripts/lint-ui-brief.mjs --file plans/ui-brief.md\n\n# 2. Run static anti-slop & fabricated-metrics audit (--strict on greenfield)\nnode skills/cf-design-tokens/scripts/audit-frontend-craft.mjs --dir src/ --strict --json"
+      },
+      "mermaidDiagram": "flowchart LR\n  B[\"Brief\"] --> LB[\"lint-ui-brief.mjs\"]\n  S[\"src/**\"] --> AFC[\"audit-frontend-craft.mjs\"]\n  LB --> BR[\"Browser Critique\\n(1440x900 + 390x844)\"]\n  AFC --> BR\n  BR --> FIX[\"1 Focused Fix Pass + Re-capture\"]\n  FIX --> REV[\"cf-reviewer SHIP/BLOCK\"]",
+      "repoArtifactPath": "skills/cf-qa-review/SKILL.md",
+      "promptId": "cf-prompt-rendered-critique"
+    },
+    {
+      "id": "dt-step-7-evaluating-third-party-skills",
+      "order": 7,
+      "title": "Evaluating third-party skills: vendor claims, conflicts, pinning & blind A/B",
+      "stageTag": "Skill Governance",
+      "summary": "Third-party agent skills often carry valuable craft depth alongside hidden conflicts with house invariants. Code Factory v3.5.0 demonstrates the disciplined adoption workflow on `google-gemini/demolab` (`gemini-frontend-design`, Apache-2.0): inspect license and claims, resolve every conflict inside our normative rules file, vendor the upstream file verbatim under `references/upstream/` (0 bytes always-on, never auto-triggering), hash-pin it in `skills-lock.json` (see Course 10 `design-contracts` Step 7 for lock mechanics), and validate impact with a clean-context blind A/B via `cf-eval`.",
+      "eli5": {
+        "plainTitle": "How to Borrow Great Ideas From Outside Skills Without Breaking Your Rules",
+        "oneLineHook": "Test outside skills like a careful editor: check the license, settle disagreements in your own rules, lock the copy with a fingerprint, and prove it really helps.",
+        "everydayAnalogy": "Keeping a guest chef's cookbook on a labeled reference shelf while your restaurant's own kitchen manual settles every house rule.",
+        "simpleExplanation": "Installing random third-party AI skills directly is risky: they can contradict house rules, bloat every prompt, or drift upstream. Instead, follow four calm steps: check the license, settle conflicts inside your own normative rules file, store the original verbatim as an on-demand reference with a hash seal in `skills-lock.json`, and run a blind side-by-side comparison judged by a separate reviewer to prove it really helps.",
+        "whyItMatters": "Blindly trusting vendor claims imports regressions and prompt bloat. Reconciling, hash-pinning, and blind-testing keeps your harness coherent, auditable, and measurably better.",
+        "roleInProtocol": "Upstream `gemini-frontend-design.md` lives verbatim at `skills/cf-design-tokens/references/upstream/` with `LICENSE-demolab` and a `skills-lock.json` entry verified by `hooks/verify_skills_lock.py` (covered in detail in Course 10 `design-contracts` Step 7); Stage 4 runs a blind A/B judged by clean-context `cf-eval` (target >= 3/4 briefs).",
+        "howToUseGoingForward": "Never drop an external `SKILL.md` straight into `skills/<name>/SKILL.md` where it auto-triggers. Reconcile conflicts in house rules, vendor verbatim under `references/upstream/` with a `vendored-from:` header, lock its sha256, and test blind A/B.",
+        "whenToUse": "Follow this protocol whenever evaluating any community or vendor Agent Skill for adoption into Code Factory.",
+        "realWorldExample": "Evaluating `gemini-frontend-design` surfaced 6 conflicts with our v3.4.0 rules (R1-R6) plus 4 deliberate Code Factory deviations (GEO FAQ, backdrop-gated glass, warning-only em-dash, table status chips), all resolved cleanly with 0 bytes added to always-on rules.",
+        "audioScript": "Great external skills can sharpen your craft, but installing them blindly creates rule collisions and supply-chain drift. Here is the four-step Code Factory playbook we used when evaluating Google's frontend design skill. First, inspect the license and verify every claim against your actual codebase. Second, list every conflict with house rules and resolve them inside your own normative file—keeping deliberate deviations written down in plain sight. Third, vendor the upstream file verbatim inside a references folder so it never auto-triggers as a competing skill, and hash-pin it in skills-lock dot json—review Course ten step seven for the full lock verifier mechanics. Fourth, never take taste gains on faith: run a blind A/B test on real briefs judged by a clean-context evaluator to prove the updated rules genuinely win.",
+        "estimatedMinutes": 6,
+        "diagramCaption": "Adopt external skills by auditing license/conflicts, updating house rules, pinning verbatim references, and verifying via blind A/B."
+      },
+      "keyTakeaways": [
+        "Normative precedence (D2): resolve every disagreement inside your own house rules file; keep deliberate deviations explicit (§5) so agents never face contradictory instructions.",
+        "Zero-bloat, zero-trigger vendoring: place verbatim upstream files under `references/upstream/` with a 2-line `vendored-from:` header and Apache-2.0 `LICENSE-*`, adding 0 bytes to always-on context.",
+        "Supply-chain pinning: record the entry in `skills-lock.json` and gate with `python3 hooks/verify_skills_lock.py --json` (cross-reference Course 10 `design-contracts` Step 7 for `sha256-tree-v1` drift detection).",
+        "Empirical proof (S12): validate taste improvements via a blind A/B comparison across 4 briefs judged in a clean `cf-eval` context (never let the generator grade its own homework)."
+      ],
+      "actionChecklist": [
+        "Audit any candidate third-party skill for license compatibility (MIT / Apache-2.0 / BSD) and rule conflicts before adopting.",
+        "Verify `python3 hooks/verify_skills_lock.py --json` exits 0 for `skills/cf-design-tokens/references/upstream/gemini-frontend-design.md`.",
+        "Cross-reference Course 10 (`design-contracts`) Step 7 to review `skills-lock.json` mechanics and run a blind A/B before promoting rule changes."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "Verify Vendored Upstream Pin & Zero Cliché Drift",
+        "code": "# 1. Verify sha256 lock integrity of vendored upstream reference\npython3 hooks/verify_skills_lock.py --json\n\n# 2. Confirm retired cliché phrases appear nowhere outside references/upstream/\nrg -n -i \"50% hero|border-beam|stats strip|JetBrains Mono\" skills/"
+      },
+      "mermaidDiagram": "flowchart LR\n  EXT[\"Candidate 3P Skill\"] --> LIC[\"License + Conflict Matrix\"]\n  LIC --> HOUSE[\"Update Normative House Rules\"]\n  LIC --> VEND[\"Vendor Verbatim in references/upstream/\"]\n  VEND --> LOCK[\"Pin in skills-lock.json (Course 10 Step 7)\"]\n  HOUSE --> AB[\"Blind A/B via clean cf-eval\"]\n  LOCK --> AB",
+      "repoArtifactPath": "skills/cf-design-tokens/references/upstream/gemini-frontend-design.md",
+      "promptId": "cf-prompt-skill-conflict-review"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "cf-prompt-visual-direction",
+      "title": "Author Visual Direction, 3-Axis Taste Dials & Strict v2 Tokens",
+      "eli5Title": "Turn Real Subject Materials & Taste Dials Into Checked Design Tokens",
+      "stage": "architecture",
+      "difficulty": "intermediate",
+      "skillRef": "cf-design-tokens",
+      "description": "Derives a 1-sentence material-grounded Visual Direction and 3-axis taste dials (Density, Layout Variance, Motion Intensity), replaces every cf.placeholder in tokens.template.json v2, and compiles with --strict.",
+      "whenToUse": "Use in Stage 1-2 of any greenfield website or visual refresh before writing UI components.",
+      "template": "Using cf-design-tokens and skills/cf-design-tokens/references/vibe-design-and-ux-rules.md, define the visual system for {{project_subject}} (audience: {{target_audience}}):\n\n1. Write a 1-sentence Visual Direction grounded in real physical materials, lighting, and environment. Explicitly justify any beige/terracotta or dark slate/neon palette if chosen.\n2. Record human-chosen 3-Axis Taste Calibration dials (1-10): Density ({{density_dial}}), Layout Variance ({{variance_dial}}), Motion Intensity ({{motion_dial}}).\n3. Author design/tokens.json from tokens.template.json v2: replace every cf.placeholder primitive (paper, brand, display/body fonts), enforce <= 2 font families and <= 3 body text sizes (>= 13px), and keep semantic key names intact.\n4. Compile with `node skills/cf-design-tokens/scripts/generate-tokens.mjs --config design/tokens.json --out src/styles/tokens.css --strict` and report exit 0 with WCAG >= 4.5:1 ratios.",
+      "variables": [
+        {
+          "key": "project_subject",
+          "label": "Project Subject & Materials",
+          "placeholder": "Lisbon sourdough bakery (stone hearth, blistered crust, azulejo cobalt)",
+          "defaultValue": "Lisbon sourdough bakery (stone hearth, blistered crust, azulejo cobalt)"
+        },
+        {
+          "key": "target_audience",
+          "label": "Target Audience",
+          "placeholder": "Neighborhood regulars and weekend pastry visitors",
+          "defaultValue": "Neighborhood regulars and weekend pastry visitors"
+        },
+        {
+          "key": "density_dial",
+          "label": "Density (1-10)",
+          "placeholder": "5",
+          "defaultValue": "5"
+        },
+        {
+          "key": "variance_dial",
+          "label": "Layout Variance (1-10)",
+          "placeholder": "7",
+          "defaultValue": "7"
+        },
+        {
+          "key": "motion_dial",
+          "label": "Motion Intensity (1-10)",
+          "placeholder": "4",
+          "defaultValue": "4"
+        }
+      ],
+      "expectedOutcome": "A material-grounded Visual Direction, explicit 1-10 taste dials, and a compiled tokens.css that passes generate-tokens.mjs --strict with zero unresolved placeholders and >= 4.5:1 WCAG contrast."
+    },
+    {
+      "id": "cf-prompt-opening-screen-contract",
+      "title": "Lock the Opening-Screen Contract & UI Brief Before Coding",
+      "eli5Title": "Pick Hero-Led vs. Content-First and Lint Your UI Brief",
+      "stage": "spec",
+      "difficulty": "intermediate",
+      "skillRef": "cf-website-factory",
+      "description": "Decides hero-led vs. content-first per R1-R4, drafts a complete UI brief using vibe-brief-template.md and ui-brief.md (states, viewports, a11y, data-testid), and validates it with lint-ui-brief.mjs.",
+      "whenToUse": "Use during Stage 1-2 brief authoring before partitioning frontend work or generating page layouts.",
+      "template": "Using cf-website-factory (`references/vibe-brief-template.md` and `references/ui-brief.md`), draft the Opening-Screen Contract and UI brief for {{page_name}} (page type: {{page_type}}):\n\n1. Choose `content-first` (news, blogs, docs, dashboards, tools, directories, CVs) or `hero-led` (brand, product, storefront, event, portfolio, long-form) per R1.\n2. If `hero-led`: specify a non-split spatial direction, dominant H1, <= 25 words of supporting copy, strictly ONE primary action, borderless y=0 header behavior, and zero 3-4 item stat strips.\n3. Include mandatory Code Factory rows: Loading/Error/Empty states, WCAG 2.1 AA, 375/768/1440 viewports, data-testid selectors, semantic token names only (zero raw hex), and real data or explicit `[metric]` placeholders.\n4. Save to {{brief_path}} and validate with `node skills/cf-design-tokens/scripts/lint-ui-brief.mjs --file {{brief_path}}` until exit 0.",
+      "variables": [
+        {
+          "key": "page_name",
+          "label": "Page or Route Name",
+          "placeholder": "Regional Newsroom Front Page",
+          "defaultValue": "Regional Newsroom Front Page"
+        },
+        {
+          "key": "page_type",
+          "label": "Page Type",
+          "placeholder": "news | docs | dashboard | storefront | portfolio",
+          "defaultValue": "storefront"
+        },
+        {
+          "key": "brief_path",
+          "label": "Brief Output Path",
+          "placeholder": "plans/ui-brief.md",
+          "defaultValue": "plans/ui-brief.md"
+        }
+      ],
+      "expectedOutcome": "A locked Opening-Screen Contract and UI brief that passes lint-ui-brief.mjs with exit 0 and zero unresolved design clichés."
+    },
+    {
+      "id": "cf-prompt-craft-audit",
+      "title": "Run Static Frontend Craft & Anti-Slop Audit (audit-frontend-craft)",
+      "eli5Title": "Scan Frontend Code for AI Clichés, Bad Motion & Fake Metrics",
+      "stage": "test",
+      "difficulty": "intermediate",
+      "skillRef": "cf-design-tokens",
+      "description": "Runs audit-frontend-craft.mjs and validate-tokens.mjs against a source directory, triages every error and warning without silent ignores, and applies targeted fixes for motion, viewport, typography, copy, and fabricated metrics.",
+      "whenToUse": "Use after Stage 3 UI implementation and before opening a pull request or running browser QA.",
+      "template": "Run the cf-design-tokens craft and token gates on `{{src_dir}}` (mode: `{{audit_mode}}`):\n\n1. Execute `node skills/cf-design-tokens/scripts/audit-frontend-craft.mjs --dir {{src_dir}} {{strict_flag}} --json` and `node skills/cf-design-tokens/scripts/validate-tokens.mjs --dir {{src_dir}}`.\n2. List every finding grouped by rule ID (CRAFT_TRANSITION_ALL, CRAFT_REDUCED_MOTION_MISSING, CRAFT_VH_SCREEN, CRAFT_PLACEHOLDER_PERSONA, CRAFT_FONT_FAMILY_LIMIT, CRAFT_EYEBROW, CRAFT_DECORATIVE_NUMBERING, CRAFT_FILLER_COPY, CRAFT_EM_DASH, CRAFT_FAKE_TELEMETRY).\n3. Fix root causes cleanly: explicit transform/opacity 140-240 ms ease-out, prefers-reduced-motion, 100dvh, real or `[metric]` data, and <= 2 font families with tabular-nums. Do not add `@craft-ignore-file` to hide real defects.\n4. Re-run both scripts and report final PASS output.",
+      "variables": [
+        {
+          "key": "src_dir",
+          "label": "Source Directory",
+          "placeholder": "src",
+          "defaultValue": "src"
+        },
+        {
+          "key": "audit_mode",
+          "label": "Build Mode",
+          "placeholder": "greenfield | brownfield",
+          "defaultValue": "greenfield"
+        },
+        {
+          "key": "strict_flag",
+          "label": "Strict Flag",
+          "placeholder": "--strict (empty for brownfield)",
+          "defaultValue": "--strict"
+        }
+      ],
+      "expectedOutcome": "A clean audit-frontend-craft.mjs and validate-tokens.mjs report with concrete root-cause fixes and zero silent rule suppressions."
+    },
+    {
+      "id": "cf-prompt-rendered-critique",
+      "title": "Run the 7-Row Rendered Craft Critique at 1440x900 & 390x844",
+      "eli5Title": "Inspect Live Desktop & Phone Screenshots With the 7-Point Taste Checklist",
+      "stage": "test",
+      "difficulty": "senior",
+      "skillRef": "cf-qa-review",
+      "description": "Guides the browser subagent through skills/cf-qa-review/references/frontend-craft-critique.md against a live local server, scoring all 7 craft rows with evidence and executing at most one focused fix pass.",
+      "whenToUse": "Use during Stage 4 QA after static audits pass, before requesting cf-reviewer SHIP sign-off.",
+      "template": "Using cf-qa-review and `skills/cf-qa-review/references/frontend-craft-critique.md`, inspect `{{local_url}}` (Visual Direction: \"{{visual_direction}}\"):\n\n1. Capture live rendered screenshots (with real webfonts loaded) at desktop `1440x900` (opening, 1x scroll, 2x scroll, 3x scroll) and mobile `390x844` (opening + 1x scroll).\n2. Score all 7 rubric rows PASS or FAIL with one sentence of concrete visual evidence each: (1) Opening format fits page type, (2) Hero restraint if present, (3) Single-line nav & wordmark hierarchy, (4) Sustained ambition below the fold, (5) Zero collisions/clipping/overflow, (6) <= 3 body sizes & >= 13px above fold, (7) Palette matches quoted Visual Direction.\n3. If any row FAILS, apply ONE focused fix pass, re-capture screenshots (including `03b-below-fold-1440px.png`), and update the verdict table in `.memory/qa-report.md`.",
+      "variables": [
+        {
+          "key": "local_url",
+          "label": "Local Server URL",
+          "placeholder": "http://127.0.0.1:3000",
+          "defaultValue": "http://127.0.0.1:3000"
+        },
+        {
+          "key": "visual_direction",
+          "label": "Quoted Visual Direction",
+          "placeholder": "Chalk limestone ground, stoneware ink, cobalt glaze accent",
+          "defaultValue": "Chalk limestone ground, stoneware ink, cobalt glaze accent"
+        }
+      ],
+      "expectedOutcome": "A completed 7-row rendered critique table with desktop 1440x900 and mobile 390x844 visual evidence plus one verified fix pass if needed."
+    },
+    {
+      "id": "cf-prompt-skill-conflict-review",
+      "title": "Audit a Third-Party Skill for Conflicts, Pinning & Blind A/B Proof",
+      "eli5Title": "Safely Check an Outside AI Skill Before Adopting Its Ideas",
+      "stage": "research",
+      "difficulty": "senior",
+      "skillRef": "cf-qa-review",
+      "description": "Evaluates a third-party Agent Skill for license safety, rule conflicts with house standards, verbatim non-triggering vendoring, skills-lock.json pinning, and a clean-context blind A/B test plan.",
+      "whenToUse": "Use before adopting, adapting, or vendoring any third-party Agent Skill into Code Factory.",
+      "template": "Run a cf-qa-review governance evaluation of third-party skill `{{upstream_skill}}` (source: `{{upstream_repo}}`):\n\n1. License & supply-chain check: verify OSI permissive license (MIT / Apache-2.0 / BSD / ISC) and exact commit SHA.\n2. Conflict matrix: compare every rule against our normative house rules (`rules/AGENTS.md` and relevant `skills/cf-*/references/`). Classify each item as Adopt, Deliberate Deviation (with rationale), or Reject.\n3. Integration plan: update our normative file first; vendor upstream verbatim only under `references/upstream/` with a 2-line `vendored-from:` header (0 bytes always-on, never auto-triggering) and pin via `skills-lock.json` (`python3 hooks/verify_skills_lock.py --json`).\n4. Empirical gate: design a 4-brief blind A/B evaluation graded by clean-context `cf-eval` (require >= 3/4 wins before promoting).",
+      "variables": [
+        {
+          "key": "upstream_skill",
+          "label": "Upstream Skill Name",
+          "placeholder": "gemini-frontend-design",
+          "defaultValue": "gemini-frontend-design"
+        },
+        {
+          "key": "upstream_repo",
+          "label": "Upstream Repo & Commit",
+          "placeholder": "google-gemini/demolab@6a5e364",
+          "defaultValue": "google-gemini/demolab@6a5e364"
+        }
+      ],
+      "expectedOutcome": "A license audit, conflict/deviation matrix, non-triggering vendoring + skills-lock.json plan, and a 4-brief blind A/B evaluation design."
+    }
+  ]
+}

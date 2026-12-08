@@ -1,0 +1,60 @@
+{
+  "$schema": "https://design-tokens.org/schema.json",
+  "primitive": {
+    "color": {
+      "paper": {
+        "50": { "$value": "#F4F6F8", "$type": "color" },
+        "100": { "$value": "#E8ECF0", "$type": "color" },
+        "200": { "$value": "#CDD4DC", "$type": "color" }
+      },
+      "ink": {
+        "700": { "$value": "#3A424E", "$type": "color" },
+        "900": { "$value": "#14181E", "$type": "color" }
+      },
+      "brand": {
+        "600": { "$value": "#2B4FD8", "$type": "color" },
+        "700": { "$value": "#2140B0", "$type": "color" }
+      },
+      "white": { "$value": "#FFFFFF", "$type": "color" }
+    },
+    "font": {
+      "family": {
+        "display": { "$value": "\"Newsreader\", Georgia, serif", "$type": "fontFamily" },
+        "body": { "$value": "\"Plus Jakarta Sans\", system-ui, sans-serif", "$type": "fontFamily" },
+        "mono": { "$value": "\"IBM Plex Mono\", ui-monospace, monospace", "$type": "fontFamily" }
+      }
+    },
+    "text": {
+      "size": {
+        "hero": { "$value": "clamp(3.5rem, 7.5vw, 8rem)", "$type": "dimension" },
+        "heading": { "$value": "1.75rem", "$type": "dimension" },
+        "body": { "$value": "1.0625rem", "$type": "dimension" },
+        "sm": { "$value": "0.875rem", "$type": "dimension" }
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "background": { "$value": "{primitive.color.paper.50}", "$type": "color" },
+      "surface": { "$value": "{primitive.color.white}", "$type": "color" },
+      "surface-elevated": { "$value": "{primitive.color.paper.100}", "$type": "color" },
+      "foreground": { "$value": "{primitive.color.ink.900}", "$type": "color" },
+      "muted-foreground": { "$value": "{primitive.color.ink.700}", "$type": "color" },
+      "primary": { "$value": "{primitive.color.brand.600}", "$type": "color" },
+      "primary-foreground": { "$value": "{primitive.color.white}", "$type": "color" },
+      "primary-text": { "$value": "{primitive.color.brand.700}", "$type": "color" },
+      "border": { "$value": "{primitive.color.paper.200}", "$type": "color" }
+    },
+    "font": {
+      "display": { "$value": "{primitive.font.family.display}", "$type": "fontFamily" },
+      "body": { "$value": "{primitive.font.family.body}", "$type": "fontFamily" },
+      "mono": { "$value": "{primitive.font.family.mono}", "$type": "fontFamily" }
+    },
+    "text": {
+      "hero": { "$value": "{primitive.text.size.hero}", "$type": "dimension" },
+      "heading": { "$value": "{primitive.text.size.heading}", "$type": "dimension" },
+      "body": { "$value": "{primitive.text.size.body}", "$type": "dimension" },
+      "sm": { "$value": "{primitive.text.size.sm}", "$type": "dimension" }
+    }
+  }
+}

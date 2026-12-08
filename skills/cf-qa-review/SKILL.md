@@ -40,11 +40,13 @@ Verify quality, security, accessibility, and visual fidelity before staging depl
    - **Bundled `run_workflow` Gate (`workflows/cf-qa-gate/workflow.py`):** To orchestrate `cf-reviewer` (`pro`), `cf-tester`, and optional 3-viewport `browser` (`flash`) in parallel and emit a strict JSON-schema `SHIP`/`BLOCK` verdict, run `run_workflow(ScriptPath="<plugin-root>/workflows/cf-qa-gate/workflow.py", Args={"target_dir": ".", "verify_cmd": "..."}, Description="Stage 4 QA Gate")`.
    - **Design-regression gate:** when `DESIGN.md` exists, also pass `"design_md_base_ref": "<base-ref>"`. A `designmd-adapter.mjs diff` regression (or a new lint error) is a **BLOCK**; if the adapter isn't installed, the gate is skipped and recorded as non-blocking.
    - **Visual-asset provenance gate:** when `design/assets/assets.manifest.json` or generated imagery exists, run `node skills/cf-visual-assets/scripts/audit-visual-assets.mjs --root . --json` (or pass `"visual_assets_manifest"` to `workflows/cf-qa-gate/workflow.py`) — any C2PA stripping, missing Human-Lit approval, hash/dimension mismatch, or missing alt text is a **BLOCK**.
+   - **Frontend-craft gate:** run `node skills/cf-design-tokens/scripts/audit-frontend-craft.mjs --dir <src>` (greenfield builds add `--strict`); errors fail Stage 4, and warnings must be listed in `.memory/qa-report.md` with an explicit disposition.
 3. **Feature Map Smoke Gate & Visual UI/UX Audit (if UI/route/API files were modified):**
    - Verify `.memory/feature-map.md` was updated in the same commit whenever routes, endpoints, or `data-testid` selectors changed.
    - Run `cf-verify-map` against `.memory/feature-map.md` (`--all-viewports`) as the deterministic pre-flight gate (Playwright headless runner when installed, or `browser` subagent fallback).
    - Start the local dev server (as a daemon/background process if not already running).
    - Delegate visual inspection to the **`browser` subagent** to open the modified pages and verify:
+     - Rendered frontend craft critique (`1440×900` opening + scrolled, `390×844` mobile) per [references/frontend-craft-critique.md](./references/frontend-craft-critique.md)
      - Responsive rendering at **Mobile (375px)**, **Tablet (768px)**, and **Desktop (1440px)**
      - Loading, Error, and Empty UI states + layout stability (no obvious CLS)
      - Keyboard focus visibility, labels, and contrast (WCAG 2.1 AA)
