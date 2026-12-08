@@ -1,27 +1,28 @@
 # Session Handover Record
 
-**Timestamp:** 2026-12-07 17:34 UTC  
+**Timestamp:** 2026-12-08 05:49 UTC  
 **Active Model:** Gemini 4 Hydrogen (High)  
-**Git Branch & Commit:** `main` (`3e5a861`, 1 ahead of `origin/main`; `v3.3.0` uncommitted)
+**Git Branch & Commit:** `main` (`895eea9` pushed to `origin/main`; handover + `v3.6.0` locked spec commit pending)
 
 ## 1. Executive Summary
-Committed `v3.2.0` (`3e5a861`), then completed Stage 3 + Stage 4 Pass 2 (`SHIP`) for **`code-factory` `v3.3.0`** ("DESIGN.md Design Contracts & Academy Course 10") per [design-md-integration-spec.md](plans/design-md-integration-spec.md) and ADR-0010.
+Closed `v3.3.0` (`895eea9` — DESIGN.md contracts, blended-contrast gate, `skills-lock.json`, `cf-design-extract`, Course 10 `design-contracts`), pushed `v3.2.0` (`3e5a861`) + `v3.3.0` (`895eea9`) to `origin/main`, deployed Academy to `https://antigravity-academy-ten.vercel.app` (verified live), and prepared the workspace for **`v3.4.0` (`cf-visual-assets` + Course 11)**.
 
 ## 2. Completed Items
-- **Baseline (`3e5a861`):** Committed `v3.2.0` Phase 3; added `cross-spawn: ^7.1.1` override in `academy/pnpm-workspace.yaml` (cleared 3 dev-only High/Critical advisories).
-- **`v3.3.0` Token Toolchain (`skills/cf-design-tokens/`):** `designmd-adapter.mjs` (pinned `@google/design.md@0.4.0`, integrity/license sweep, `GHSA-mrhx-c7xc-m3w5` allowlisted to `2027-01-31`, fail-closed `assertAuditReport`, ancestor-symlink `confinePath`, `--json`, `spec --rules`), `design-bridge.mjs`, `generate-tokens.mjs` (`checkCompositeContrast`, `MISSING_BACKDROP`, `onSurface`), `validate-tokens.mjs --design-md`.
-- **Supply Chain, Gate & HITL:** `skills-lock.json` (`6/6`), `hooks/verify_skills_lock.py`, `workflows/cf-qa-gate/` (`design_md_base_ref`), `hooks/hitl-gate.py` + `hitl-evaluator.ts` (`code-factory designmd setup`, `skills-lock update`), 3 vendored refs (0 B always-on), A1–A5 doc links (`rules/AGENTS.md` `9,802 B`).
-- **Academy Course 10 & Pass 2 `SHIP`:** `design-contracts` + `glass-contrast-lab` (`micro-lab-engine.ts` `99.23%`), `course-card-<slug>` testids, A6 steps in Courses `01–04`, Pass 2 `cf-reviewer` **`SHIP`** (`.memory/qa-report.md`).
+- **Evaluated `google-labs-code/design.md` & amended locked spec:** Added §10 Addendum A1–A6 (`spec --rules`, `cf-plan`/Website-Factory DESIGN.md-first, assertion-tamper check, Agent-DX in `cf-research`, 4 cross-course lessons) to `plans/design-md-integration-spec.md`.
+- **Remediated `v3.3.0` Pass 1 Blockers & Verified:** Closed `B1`–`B3` and `N1`, `N2`, `N4`, `N6`; Pass 2 `cf-reviewer` **`SHIP`** (`74/74` Node w/ `36/36` integration, `129/129` Python, `0` Ruff, `2/2` workflows, `6/6` `verify_skills_lock.py`, `158/158` Academy Vitest, `0` tsc/eslint/depcruise/High-Critical CVEs, `18/18` live 3-viewport `verify:map`).
+- **Pushed & Deployed Live:** `git push origin main` (`ffc3d2c..895eea9`); `vercel --prod` (`https://antigravity-academy-ten.vercel.app`) serving `11` courses (`design-contracts` included), `90` resources, and `force_ask` HITL simulator (`POST /api/hitl/simulate`).
 
 ## 3. Failed Approaches & Dead Ends
-- Pass 1 `cf-reviewer` blocked on `B1` (CLI flags in Course 10), `B2` (offline `npm audit` fail-open), and `B3` (missing `hitl-gate.py` `force_ask` rules); all closed and verified in Pass 2.
-- `pnpm.overrides` in `package.json` is ignored by pnpm 11.9.0; overrides belong in `academy/pnpm-workspace.yaml`.
+- `gemini-api` CLI is **not installed** in standard `$PATH` bins (`/usr/local/bin`, `/opt/homebrew/bin`, `~/.local/bin`) and `GEMINI_API_KEY` is not exported in this shell; confirm install/auth or use `image-generator` subagent for the `v3.4.0` Task 0 C2PA probe.
+- `check_docs_sync.py --changed` fails if a new ADR (`.memory/decisions/0014-*`) is added without touching `.memory/architecture.md` or `README.md`.
 
-## 4. Key Modified / Added Files
-- Plugin: `plugin.json` (`3.3.0`), `README.md`, `rules/AGENTS.md`, `skills-lock.json`, `hooks/`, `workflows/cf-qa-gate/`
-- Toolchain & Memory: `skills/cf-design-tokens/`, `skills/cf-{implement,eval,plan,qa-review,research,website-factory}/`, `agents/cf-backend.md`, `plans/templates/feature-spec-template.md`, `.memory/`
-- Academy: `academy/pnpm-{workspace.yaml,lock.yaml}`, `academy/content/courses/`, `academy/src/`, `academy/tests/`
+## 4. Key Modified Files
+- `.memory/tasks.md` (marked `v3.3.0` pushed/deployed; noted `cf-design-extract` as skill #21 so `cf-visual-assets` is #22)
+- `.memory/architecture.md` (referenced locked roadmap ADRs `0011`, `0012`, `0014`)
+- `.memory/decisions/0014-wcag-2-2-a11y-runtime-gate-and-academy-course.md`, `plans/a11y-runtime-gate-spec.md` (locked `v3.6.0` spec/ADR)
+- `.memory/handover.md` (this record)
 
 ## 5. Next Step Action Plan
-1. Commit the `v3.3.0` working tree (`58` status entries) and optionally push `main`.
-2. Start Stage 3 for **`v3.4.0` `cf-visual-assets` + Course 11** (`plans/visual-assets-spec.md`, ADR-0011; Task 0 includes a human-approved Gemini C2PA probe).
+1. Start **`code-factory` `v3.4.0` (`cf-visual-assets` + Course 11 `creative-direction`)** per `plans/visual-assets-spec.md` & ADR-0011.
+2. Execute **Task 0 (`Human-Lit`)**: re-verify `model-capabilities.json` against Gemini docs, resolve `gemini-api` CLI/auth vs `image-generator` with human approval for the C2PA probe, log `c2paEmbedded` in ADR-0011, build `brief-schema.mjs` + tests, and add `ImageBriefLabSchema` (`academy/src/lib/schemas.ts`).
+3. Note: `cf-design-extract` already landed as skill #21 in `895eea9`, so `cf-visual-assets` brings traceability to **22/22** (not 21/21).
