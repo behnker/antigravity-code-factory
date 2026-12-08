@@ -1,0 +1,696 @@
+{
+  "id": "creative-direction",
+  "slug": "creative-direction",
+  "number": 11,
+  "title": "Creative Direction & Visual Asset Provenance: Nano Banana Briefs, C2PA & Ship Gates",
+  "eli5Title": "Directing AI Images Like a Film Set, Plus Sealed Origin Checks",
+  "subtitle": "Direct Nano Banana with structured ImageBrief contracts, edit iteratively with preserve lists, localize typography cleanly, and gate every shipped visual on C2PA provenance, dimensions, alt text, and Human-Lit sign-off.",
+  "eli5Tagline": "Stop rolling dice on random AI pictures: write a clear shot list, edit what works instead of starting over, and check every image's sealed origin stamp before publishing.",
+  "illustration": {
+    "src": "/media/creative-direction/pair-1-after.jpg",
+    "alt": "Minimalist studio ceramic mug and brushed aluminum desk lamp bathed in warm golden-hour window light after a targeted conversational edit.",
+    "caption": "AI-generated with Nano Banana · C2PA + SynthID — refined from a neutral baseline via a governed ImageBrief.",
+    "visualAnalogy": "A Film Director's Shot List Paired with a Tamper-Evident Studio Stamp"
+  },
+  "level": "all-levels",
+  "estimatedMinutes": 75,
+  "threeScenePreset": "harness-constellation",
+  "accentTone": "violet",
+  "tags": [
+    "nano-banana",
+    "image-generation",
+    "provenance",
+    "cf-visual-assets"
+  ],
+  "video": {
+    "title": "Creative Direction: Structured Image Briefs, C2PA & Provenance Gates",
+    "durationLabel": "0:24",
+    "provider": "mp4",
+    "embedUrl": "/media/creative-direction-explainer.mp4",
+    "posterSrc": "/media/creative-direction/pair-1-after.jpg",
+    "chapters": [
+      {
+        "id": "cd-ch-1",
+        "title": "Edit, Don't Re-Roll",
+        "timestampSeconds": 0,
+        "summary": "Why conversational edits with preserve lists beat starting over from scratch."
+      },
+      {
+        "id": "cd-ch-2",
+        "title": "5-Part Brief & Linter",
+        "timestampSeconds": 6,
+        "summary": "Compose deterministic Nano Banana prompts from versioned ImageBrief JSON."
+      },
+      {
+        "id": "cd-ch-3",
+        "title": "Typography & References",
+        "timestampSeconds": 12,
+        "summary": "Quote on-image text in text[], localize cleanly, and composite up to 14 refs."
+      },
+      {
+        "id": "cd-ch-4",
+        "title": "C2PA & Human-Lit Ship Gate",
+        "timestampSeconds": 18,
+        "summary": "Record sha256, verify C2PA bytes, and require force_ask sign-off on high-risk tags."
+      }
+    ],
+    "transcriptSummary": "Course 11 introduces cf-visual-assets: authoring structured ImageBrief contracts, linting negative phrasing and tag soup, composing deterministic prompts for gemini-api image without executing model calls from the plugin, and gating production assets on C2PA provenance, exact output dimensions, alt text, and force_ask human approval."
+  },
+  "microLab": {
+    "kind": "image-brief-lab",
+    "id": "creative-direction-brief-lab",
+    "title": "Direct, Lint & Govern an Image Brief",
+    "eli5Title": "Build a Clear Picture Plan, Fix Prompt Traps & Pick Human Sign-Offs",
+    "subtitle": "Classify the 5-part Nano Banana prompt anatomy, rewrite a flawed prompt until brief-lint-rules.json reports zero findings, and route assets to Lights-Out vs. Human-Lit force_ask sign-off.",
+    "eli5Subtitle": "Sort each scene detail into its slot, fix a broken prompt until every warning clears, and choose which images need a human's final approval.",
+    "badgeLabel": "Image Brief Lab",
+    "estimatedMinutes": 6,
+    "instructions": "Complete all three rounds — Prompt Anatomy, Brief Linter Rewrite, and Human-Lit Sign-off — to pass the lab and persist completion locally.",
+    "anatomy": {
+      "fragments": [
+        {
+          "id": "frag-subject",
+          "text": "a matte anodized aluminum espresso tamper beside a ceramic demitasse cup",
+          "slot": "subject"
+        },
+        {
+          "id": "frag-action",
+          "text": "catching soft morning light across brushed metal grain",
+          "slot": "action"
+        },
+        {
+          "id": "frag-location",
+          "text": "on a warm travertine stone countertop in an airy studio",
+          "slot": "location"
+        },
+        {
+          "id": "frag-composition",
+          "text": "three-quarter eye-level frame with open space on the left for editorial copy",
+          "slot": "composition"
+        },
+        {
+          "id": "frag-style",
+          "text": "editorial studio product photography shot on an 85mm macro prime lens",
+          "slot": "style"
+        }
+      ]
+    },
+    "rewrite": {
+      "seeds": [
+        {
+          "id": "busy-street",
+          "text": "A busy street with no cars, 4k"
+        },
+        {
+          "id": "unquoted-poster",
+          "text": "Design a vintage travel poster that reads IBIZA SUNRISE at the top in bold serif type."
+        },
+        {
+          "id": "tag-soup-studio",
+          "text": "Create neon skyline, wet street, cybernetic tower, misty night, masterpiece, ultra detailed"
+        }
+      ]
+    },
+    "signoff": {
+      "cases": [
+        {
+          "id": "case-inline-diagram",
+          "description": "Inline studio product prop shot (no people, no logos, no localized text, not a hero banner).",
+          "tags": [],
+          "expected": "lights-out"
+        },
+        {
+          "id": "case-homepage-hero",
+          "description": "Primary landing page hero banner placed above the fold on the marketing homepage.",
+          "tags": ["hero"],
+          "expected": "human-lit"
+        },
+        {
+          "id": "case-founder-portrait",
+          "description": "Editorial team portrait featuring a recognizable real person in the studio.",
+          "tags": ["real-person"],
+          "expected": "human-lit"
+        },
+        {
+          "id": "case-grounded-infographic",
+          "description": "Weather and transit infographic generated with live web-search grounding.",
+          "tags": ["grounded-claim"],
+          "expected": "human-lit"
+        },
+        {
+          "id": "case-spanish-poster",
+          "description": "Localized Spanish edition of a typographic event poster translated from English.",
+          "tags": ["localized-copy"],
+          "expected": "human-lit"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "cd-step-1-edit-dont-reroll",
+      "order": 1,
+      "title": "Edit, don't re-roll",
+      "stageTag": "Creative Direction",
+      "summary": "Nano Banana models excel at iterative visual refinement. When a first render nails 80% of the composition and materials, re-rolling from scratch throws away what worked. Instead, feed the base image back into a focused edit brief that changes one variable (lighting, mood, or time of day) while keeping the camera angle and subjects anchored.",
+      "eli5": {
+        "plainTitle": "Fix what's close instead of starting over",
+        "oneLineHook": "If a photo is 80% right, ask for a small edit instead of rolling the dice again.",
+        "everydayAnalogy": "Adjusting the dimmer switch on a film set instead of tearing down the whole room.",
+        "simpleExplanation": "Most people treat AI image tools like a slot machine: if the lighting feels flat, they run the whole prompt again and lose the great layout they just got. Nano Banana understands image-to-image edits, so you can pass the first picture back in and ask only to shift the light or atmosphere.",
+        "whyItMatters": "Targeted edits save iterations, preserve brand layout geometry, and give reviewers an auditable before-and-after trail.",
+        "roleInProtocol": "cf-visual-assets models iterative edits as a first-class operation: \"edit\" with explicit baseImage, change[], and preserve[] arrays validated before any model call.",
+        "howToUseGoingForward": "Save your strong baseline render, create an edit brief referencing it as baseImage, and keep changes narrow and specific.",
+        "whenToUse": "Use whenever a generated image already has the right framing and subject placement, and only lighting, color mood, or a single prop needs adjustment.",
+        "realWorldExample": "Our studio desk baseline has clean geometry in cool daylight. One conversational edit warms the window light to golden hour without moving the mug or lamp.",
+        "audioScript": "Imagine you set up a camera, arranged a ceramic mug and lamp on a stone desk, and took a great photo — except the lighting looks a bit cool and overcast. You would never throw away the whole desk and start from zero. You would adjust the window light. With Nano Banana, editing beats re-rolling. Keep the strong baseline image, pass it back as your base image, and change only the lighting or mood.",
+        "estimatedMinutes": 10,
+        "diagramCaption": "Pass a strong baseline render into an edit brief instead of re-rolling from scratch."
+      },
+      "keyTakeaways": [
+        "Treat your first solid render as a studio baseline, not a disposable draft.",
+        "Conversational edits converge faster than re-rolling because geometry and subject identity stay anchored.",
+        "Every generated and edited file is tracked in design/assets/assets.manifest.json with its brief hash."
+      ],
+      "actionChecklist": [
+        "Inspect the Before / After comparison below to see how lighting shifts while composition stays locked.",
+        "Draft a baseline generate brief first, then create a paired edit brief referencing it via baseImage.",
+        "Run `node skills/cf-visual-assets/scripts/lint-image-brief.mjs --brief design/assets/briefs/pair-1-after.brief.json --json` before generating."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "terminal",
+        "code": "node skills/cf-visual-assets/scripts/lint-image-brief.mjs --brief design/assets/briefs/pair-1-after.brief.json --strict --json\nnode skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief design/assets/briefs/pair-1-after.brief.json --out-dir design/assets/prompts --json"
+      },
+      "mermaidDiagram": "flowchart LR\n  B[\"Baseline generate render\"] --> Q{\"80% right?\"}\n  Q -->|yes| E[\"Create edit brief\"]\n  Q -->|no| R[\"Revise 5-part generate brief\"]\n  E --> P[\"brief-to-prompt.mjs\"]\n  P --> G[\"gemini-api image -i base.jpg\"]",
+      "beforeAfterPair": {
+        "id": "edit-reroll",
+        "title": "Generate Baseline → Conversational Lighting Edit",
+        "caption": "AI-generated with Nano Banana · C2PA + SynthID. Pair 1 demonstrates keeping geometry fixed while shifting flat overcast daylight to warm golden-hour window light.",
+        "before": {
+          "src": "/media/creative-direction/pair-1-before.jpg",
+          "alt": "Before: minimalist ceramic mug and brushed aluminum lamp on a travertine desk under flat overcast studio light.",
+          "label": "Before · Initial Generate Baseline",
+          "width": 1376,
+          "height": 768
+        },
+        "after": {
+          "src": "/media/creative-direction/pair-1-after.jpg",
+          "alt": "After: same ceramic mug and brushed aluminum lamp on a travertine desk now illuminated by warm golden-hour sunlight with long soft shadows.",
+          "label": "After · Conversational Edit (Golden Hour)",
+          "width": 1376,
+          "height": 768
+        }
+      }
+    },
+    {
+      "id": "cd-step-2-prompt-anatomy",
+      "order": 2,
+      "title": "Anatomy of a prompt (the 5-part formula)",
+      "stageTag": "Brief Contract",
+      "summary": "Natural-language prose beats comma-separated tag soup. Structure every ImageBrief around five explicit intent fields — subject, action, location, composition, and style — led by a concrete directive verb (Photograph, Render, Design, Illustrate). Describe what should appear rather than using negative phrasing (no, without, never) and skip filler buzzwords like 4k or masterpiece.",
+      "eli5": {
+        "plainTitle": "The 5-part recipe for clear image prompts",
+        "oneLineHook": "Lead with a clear action verb and describe who, what, where, framing, and look in plain English.",
+        "everydayAnalogy": "Giving a photographer a five-line call sheet instead of shouting random hashtags.",
+        "simpleExplanation": "Image models understand normal sentences far better than lists like 'mug, desk, 4k, masterpiece'. Start with an action word like Photograph or Illustrate, then fill five clear boxes: Subject, Action, Location, Composition, and Style. Always say what you want to see ('empty sunlit street') instead of what to leave out ('no cars').",
+        "whyItMatters": "Structured briefs are readable by teammates, lintable by machines, and produce reproducible prompts every time.",
+        "roleInProtocol": "brief-schema.mjs validates the ImageBrief JSON shape while lint-image-brief.mjs enforces WEAK_LEAD_VERB, NEGATIVE_FRAMING, TAG_SOUP, and QUALITY_TAG_ONLY using resources/brief-lint-rules.json.",
+        "howToUseGoingForward": "Never write throwaway prompts in chat. Save a versioned *.brief.json file, lint it with --strict, and let brief-to-prompt.mjs compose the prompt text.",
+        "whenToUse": "Use for every new image asset in a project — heroes, editorial illustrations, product shots, and diagrams.",
+        "realWorldExample": "Changing 'A busy street with no cars, 4k' into 'Photograph an empty sunlit cobblestone street at dawn with long warm shadows using a 35mm prime lens' drops findings from 3 to 0.",
+        "audioScript": "Great prompts read like a brief to a real photographer, not a pile of hashtags. Start with a strong verb like Photograph, Illustrate, or Design. Then describe five things in order: the subject, the action, the location, the composition, and the style. Say what belongs in the frame instead of saying 'no cars' or 'without clutter', and replace empty words like '4k' or 'masterpiece' with real lens and lighting choices.",
+        "estimatedMinutes": 11,
+        "diagramCaption": "Five structured intent slots pass through lint-image-brief.mjs into deterministic prompt text."
+      },
+      "keyTakeaways": [
+        "The 5-part formula: [Verb + Subject] · [Action] · [Location] · [Composition] · [Style].",
+        "Positive visual framing beats negative phrasing ('empty sunlit street' > 'street with no cars').",
+        "Replace filler quality tags ('4k', 'hyperrealistic', 'masterpiece') with concrete lens, lighting, and material choices.",
+        "lint-image-brief.mjs flags hard limits as errors and style rules as warnings (--strict promotes warnings to errors)."
+      ],
+      "actionChecklist": [
+        "Complete Round 1 (Prompt Anatomy) and Round 2 (Brief Linter Rewrite) in the Image Brief Lab above.",
+        "Start every brief's intent.verb with an approved directive verb from model-capabilities.json.",
+        "Run `node skills/cf-visual-assets/scripts/lint-image-brief.mjs --dir design/assets/briefs --strict --json` to verify zero warnings."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "design/assets/briefs/studio-hero.brief.json",
+        "code": "{\n  \"version\": 1,\n  \"id\": \"studio-hero\",\n  \"operation\": \"generate\",\n  \"intent\": {\n    \"verb\": \"Photograph\",\n    \"subject\": \"a matte ceramic pour-over dripper beside a glass carafe\",\n    \"action\": \"catching warm directional morning sunlight across glazed clay\",\n    \"location\": \"on a honed limestone counter in a quiet architectural studio\",\n    \"composition\": \"three-quarter eye-level shot with clean negative space on the left\",\n    \"style\": \"editorial studio product photography\"\n  },\n  \"output\": {\n    \"model\": \"gemini-nano-banana-2.1\",\n    \"aspectRatio\": \"16:9\",\n    \"imageSize\": \"1K\",\n    \"mimeType\": \"image/jpeg\",\n    \"path\": \"design/assets/out/studio-hero.jpg\"\n  },\n  \"usage\": {\n    \"placement\": \"hero\",\n    \"alt\": \"Matte ceramic pour-over dripper next to a glass carafe on limestone in warm morning light.\",\n    \"renderWidth\": 1376,\n    \"renderHeight\": 768\n  },\n  \"tags\": [\"hero\"]\n}"
+      },
+      "mermaidDiagram": "flowchart TD\n  V[\"intent.verb\"] --> L[\"lint-image-brief.mjs\"]\n  S[\"subject + action + location\"] --> L\n  C[\"composition + style\"] --> L\n  L -->|0 errors| P[\"brief-to-prompt.mjs\"]\n  P --> T[\"Deterministic prompt.txt + argv\"]",
+      "promptId": "nb-generate"
+    },
+    {
+      "id": "cd-step-3-directing-with-references",
+      "order": 3,
+      "title": "Directing with references",
+      "stageTag": "Multi-Reference",
+      "summary": "When a scene needs consistent products, textures, or layout cues across shots, use operation: \"reference-composite\" with explicit references[] entries. Each reference declares its path, label, and role, plus a relationship sentence explaining how the pieces interact. Model capabilities enforce hard reference caps per model (up to 14 on gemini-nano-banana-2.1 and gemini-3-pro-image; 1 on gemini-3.1-flash-lite-image).",
+      "eli5": {
+        "plainTitle": "Hand the model labeled mood-board photos",
+        "oneLineHook": "Instead of describing a product from memory, attach reference images and label each one's exact job.",
+        "everydayAnalogy": "Pinning labeled fabric swatches and prop photos onto a director's mood board before shooting.",
+        "simpleExplanation": "Words alone struggle to reproduce an exact mug shape or wood texture across five pages. A reference-composite brief lets you attach existing images, give each one a label and a role ('product shape', 'surface material', 'lighting mood'), and write one sentence describing how they combine.",
+        "whyItMatters": "Labeled references keep brand products and materials consistent across an entire site without training custom weights.",
+        "roleInProtocol": "brief-schema.mjs checks references.length against maxReferences in model-capabilities.json (TOO_MANY_REFERENCES) and lint-image-brief.mjs verifies every referenced file exists inside --root (REFERENCE_NOT_FOUND).",
+        "howToUseGoingForward": "Keep reference files inside your repo root, assign one clear role per image, and never exceed the target model's maxReferences cap.",
+        "whenToUse": "Use for product lookbooks, brand material studies, and multi-asset campaigns that must share one consistent visual language.",
+        "realWorldExample": "Combine a silhouette photo (role: product form) with a travertine stone swatch (role: tabletop texture) and a morning window frame (role: lighting reference) into one cohesive 16:9 hero.",
+        "audioScript": "Imagine trying to describe your company's exact lamp to a photographer over the phone. You would just send a photo instead. Reference-composite briefs let you hand Nano Banana up to fourteen reference images, each with a clear label and role — one for the object shape, one for the surface material, one for the lighting mood — plus one sentence explaining how they fit together.",
+        "estimatedMinutes": 10,
+        "diagramCaption": "Labeled reference files and a relationship statement compose into ordered -i flags for gemini-api image."
+      },
+      "keyTakeaways": [
+        "Each reference entry carries { path, label, role } so the model knows what to borrow from each image.",
+        "Always include a clear relationship field explaining spatial placement, scale, and lighting cohesion.",
+        "model-capabilities.json pins maxReferences per model (14 for gemini-nano-banana-2.1 / gemini-3-pro-image; 1 for gemini-3.1-flash-lite-image).",
+        "brief-to-prompt.mjs emits each reference as an ordered [\"-i\", path] pair in argv — never concatenated into a shell string."
+      ],
+      "actionChecklist": [
+        "Store reference assets inside your project root so confinePath accepts every reference path.",
+        "Give every reference a concise, non-overlapping role (e.g., 'product silhouette', 'tabletop texture', 'lighting palette').",
+        "Verify your target model's maxReferences cap in skills/cf-visual-assets/resources/model-capabilities.json."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "reference-composite excerpt",
+        "code": "{\n  \"operation\": \"reference-composite\",\n  \"references\": [\n    { \"path\": \"design/assets/refs/lamp.jpg\", \"label\": \"Lamp Ref\", \"role\": \"brushed aluminum silhouette\" },\n    { \"path\": \"design/assets/refs/travertine.jpg\", \"label\": \"Stone Ref\", \"role\": \"honed countertop texture\" }\n  ],\n  \"relationship\": \"Place Lamp Ref on the right third of Stone Ref with soft directional shadows matching the stone grain.\"\n}"
+      },
+      "mermaidDiagram": "flowchart LR\n  R1[\"Ref 1: Product form\"] --> C[\"reference-composite brief\"]\n  R2[\"Ref 2: Surface texture\"] --> C\n  REL[\"relationship clause\"] --> C\n  C --> CAP{\"<= maxReferences?\"}\n  CAP -->|yes| ARGV[\"argv with -i Ref1 -i Ref2\"]\n  CAP -->|no| ERR[\"TOO_MANY_REFERENCES\"]"
+    },
+    {
+      "id": "cd-step-4-preserve-lists",
+      "order": 4,
+      "title": "Edits that keep things fixed (preserve lists)",
+      "stageTag": "Targeted Edits",
+      "summary": "Unconstrained image edits drift: changing a background or adding a prop often mutates camera angle, object geometry, or color temperature. The edit operation makes preservation mandatory — every edit brief must declare baseImage, non-empty change[], and non-empty preserve[]. Note that NEGATIVE_FRAMING never fires inside edit.change[], so surgical 'Remove the ...' instructions stay legal.",
+      "eli5": {
+        "plainTitle": "Tell the model what NOT to touch",
+        "oneLineHook": "Every edit needs two lists: what to change and what must stay frozen in place.",
+        "everydayAnalogy": "Masking tape around the window trim before painting a wall.",
+        "simpleExplanation": "If you ask an AI to swap a notebook's color on a desk, it might accidentally move the mug, tilt the camera, or change the table wood. A preserve list acts like painter's tape: it explicitly names the camera angle, lighting, and surrounding objects that must stay identical.",
+        "whyItMatters": "Without preserve[], edits cause subtle layout and brand drift that breaks multi-state UI illustrations and before/after comparisons.",
+        "roleInProtocol": "brief-schema.mjs fails with EDIT_MISSING_PRESERVE or EDIT_MISSING_BASE if either field is omitted, and brief-to-prompt.mjs appends 'Keep exactly the same: ...' automatically.",
+        "howToUseGoingForward": "List at least 3 invariants in preserve[] (camera angle, untouched objects, lighting direction) for every edit brief.",
+        "whenToUse": "Use whenever swapping one prop, changing one material finish, removing a distraction, or creating dark/light scene variants.",
+        "realWorldExample": "Pair 2 swaps a cobalt ceramic vase for a terracotta vessel while preserve[] locks the oak shelf, brass bookends, framing, and soft side window lighting.",
+        "audioScript": "Have you ever painted a room without masking tape? Paint ends up on the trim and the window frame. Image edits work the same way. When you tell Nano Banana to change one item, also give it a preserve list — camera angle, lighting direction, and every nearby prop that must stay frozen. Code Factory enforces this automatically: an edit brief without a preserve list fails linting with EDIT_MISSING_PRESERVE.",
+        "estimatedMinutes": 11,
+        "diagramCaption": "Edit briefs combine baseImage, change[], and mandatory preserve[] into a locked preservation clause."
+      },
+      "keyTakeaways": [
+        "Every edit brief requires baseImage, non-empty change[], and non-empty preserve[].",
+        "Missing preserve[] triggers EDIT_MISSING_PRESERVE; missing baseImage triggers EDIT_MISSING_BASE.",
+        "brief-to-prompt.mjs deterministically appends 'Keep exactly the same: <preserve[]>.' after the change instructions.",
+        "Total inputs (baseImage + optional references[]) are checked together against maxReferences."
+      ],
+      "actionChecklist": [
+        "Compare Pair 2 below and verify which props remained anchored while the focal object changed.",
+        "Write concrete preserve[] items (camera position, lighting angle, untouched props, background geometry).",
+        "Run `node skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief design/assets/briefs/pair-2-after.brief.json --json` and inspect the composed 'Keep exactly the same:' clause."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "design/assets/briefs/pair-2-after.brief.json (excerpt)",
+        "code": "{\n  \"operation\": \"edit\",\n  \"baseImage\": \"public/media/creative-direction/pair-2-before.jpg\",\n  \"change\": [\n    \"Replace the matte cobalt ceramic vase with a ribbed unglazed terracotta vessel of the exact same height and footprint\"\n  ],\n  \"preserve\": [\n    \"warm oak floating shelf grain and position\",\n    \"brushed brass bookends and linen-bound art books\",\n    \"camera framing, focal length, and soft north window lighting\"\n  ]\n}"
+      },
+      "mermaidDiagram": "flowchart TD\n  BI[\"baseImage\"] --> V[\"brief-schema.mjs\"]\n  CH[\"change[] >= 1\"] --> V\n  PR[\"preserve[] >= 1\"] --> V\n  V -->|missing preserve| E1[\"EDIT_MISSING_PRESERVE\"]\n  V -->|valid| OUT[\"Keep exactly the same: preserve[]\"]",
+      "promptId": "nb-edit-preserve",
+      "beforeAfterPair": {
+        "id": "preserve-list",
+        "title": "Targeted Prop Swap with Mandatory Preserve List",
+        "caption": "AI-generated with Nano Banana · C2PA + SynthID. Pair 2 swaps only the central ceramic vessel while preserve[] locks shelf geometry, bookends, and lighting.",
+        "before": {
+          "src": "/media/creative-direction/pair-2-before.jpg",
+          "alt": "Before: matte cobalt ceramic vase centered between brushed brass bookends and linen books on a warm oak shelf.",
+          "label": "Before · Cobalt Vase Baseline",
+          "width": 1376,
+          "height": 768
+        },
+        "after": {
+          "src": "/media/creative-direction/pair-2-after.jpg",
+          "alt": "After: ribbed unglazed terracotta vessel replacing the cobalt vase while the oak shelf, brass bookends, linen books, and soft window light remain unchanged.",
+          "label": "After · Edit with Preserve List",
+          "width": 1376,
+          "height": 768
+        }
+      }
+    },
+    {
+      "id": "cd-step-5-typography-localization",
+      "order": 5,
+      "title": "Typography & localization (text first)",
+      "stageTag": "Typography & i18n",
+      "summary": "Garbled AI lettering happens when copy is buried inside loose scene prose. Use operation: \"typographic\" and declare every literal string in text[] with { content, font, language, placement }. The linter blocks unquoted on-image wording in prose (UNQUOTED_ONIMAGE_TEXT). When localizing into another language via localize[], add the localized-copy tag so a fluent human reviews the translated graphic before shipping.",
+      "eli5": {
+        "plainTitle": "Put exact words in quotes — and translate with care",
+        "oneLineHook": "Never bury poster words inside a long paragraph; declare exact quoted text first and flag translations for human review.",
+        "everydayAnalogy": "Handing a sign painter the exact spelled-out letters on an index card before they pick up a brush.",
+        "simpleExplanation": "When you write 'a poster that reads OPEN STUDIO' without quotes, the model often guesses or misspells letters. Putting every word into the structured text[] list lets the composer wrap it in crisp quotes with its font and placement. When translating a poster into Spanish or another language, localize[] adds a required human check so no awkward translation ships.",
+        "whyItMatters": "Crisp typography makes posters, diagrams, and OG cards ship-ready, and mandatory localized-copy sign-off prevents embarrassing cultural or spelling mistakes.",
+        "roleInProtocol": "lint-image-brief.mjs enforces UNQUOTED_ONIMAGE_TEXT (hard error) and TAG_REQUIRED when localize[] is non-empty without \"localized-copy\".",
+        "howToUseGoingForward": "Keep on-image text short (<= 120 chars per line), declare it in text[] with BCP-47 language tags, and tag every localized asset with \"localized-copy\".",
+        "whenToUse": "Use for event posters, editorial cover cards, UI diagrams with labels, and multi-language marketing visuals.",
+        "realWorldExample": "Pair 3 renders an architectural poster titled \"SOLAR STUDIO\" in English, then localizes the exact layout into Spanish (\"ESTUDIO SOLAR\") with the localized-copy Human-Lit tag.",
+        "audioScript": "Typography used to be AI's biggest weak spot, mostly because people buried exact words inside loose descriptions. In Code Factory, any unquoted wording like 'reads SOLAR STUDIO' fails the linter immediately. Put your exact words in the text array with their font, BCP-47 language code, and placement. When you localize that poster into Spanish, the brief requires the localized-copy tag so a human reviews every translated letter.",
+        "estimatedMinutes": 11,
+        "diagramCaption": "Structured text[] entries are quoted automatically; non-empty localize[] requires the localized-copy tag."
+      },
+      "keyTakeaways": [
+        "Declare every on-image string in text[] ({ content, font, language, placement }) — up to 6 entries, 1..120 chars each.",
+        "Unquoted text cues in intent or creativeDirection prose fail with UNQUOTED_ONIMAGE_TEXT.",
+        "brief-to-prompt.mjs composes the scene first, then emits 'Render the text \"<content>\" in <font>[, <placement>].'.",
+        "Non-empty localize[] requires the \"localized-copy\" tag (TAG_REQUIRED) and Human-Lit sign-off."
+      ],
+      "actionChecklist": [
+        "Inspect Pair 3 below to compare the English poster and its Spanish localization.",
+        "Test UNQUOTED_ONIMAGE_TEXT in Round 2 of the Image Brief Lab using the unquoted poster seed.",
+        "Verify every localized brief includes both valid BCP-47 tags in localize[] and \"localized-copy\" in tags[]."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "design/assets/briefs/pair-3-after.brief.json (excerpt)",
+        "code": "{\n  \"operation\": \"typographic\",\n  \"text\": [\n    {\n      \"content\": \"ESTUDIO SOLAR\",\n      \"font\": \"bold geometric grotesk sans-serif\",\n      \"language\": \"es\",\n      \"placement\": \"centered across the upper third\"\n    }\n  ],\n  \"localize\": [\"es\"],\n  \"tags\": [\"localized-copy\"]\n}"
+      },
+      "mermaidDiagram": "flowchart LR\n  TX[\"text[] with content, font, lang\"] --> C[\"brief-to-prompt.mjs\"]\n  LOC[\"localize: ['es']\"] --> TAG{\"tags includes localized-copy?\"}\n  TAG -->|no| ERR[\"TAG_REQUIRED\"]\n  TAG -->|yes| C\n  C --> Q[\"Quoted text + translate clause\"]",
+      "beforeAfterPair": {
+        "id": "typo-localize",
+        "title": "Typographic Poster → Spanish Localization",
+        "caption": "AI-generated with Nano Banana · C2PA + SynthID. Pair 3 demonstrates structured text[] typography localized cleanly from English into Spanish with Human-Lit localized-copy sign-off.",
+        "before": {
+          "src": "/media/creative-direction/pair-3-before.jpg",
+          "alt": "Before: minimalist architectural studio poster featuring sunlit terracotta geometric arches and crisp bold title reading SOLAR STUDIO.",
+          "label": "Before · English Typographic Poster",
+          "width": 1376,
+          "height": 768
+        },
+        "after": {
+          "src": "/media/creative-direction/pair-3-after.jpg",
+          "alt": "After: same sunlit terracotta architectural studio poster localized cleanly into Spanish reading ESTUDIO SOLAR in matching bold geometric typography.",
+          "label": "After · Spanish Localization (es)",
+          "width": 1376,
+          "height": 768
+        }
+      }
+    },
+    {
+      "id": "cd-step-6-creative-director-vocabulary",
+      "order": 6,
+      "title": "Creative-director vocabulary (lighting, lens, film stock, materials)",
+      "stageTag": "Visual Craft",
+      "summary": "Swap vague adjectives ('beautiful', 'cinematic', '4k') for concrete cinematography and industrial design vocabulary in creativeDirection: lighting direction and softness, camera format, focal length and aperture, color grade, and tactile materials. Better yet, set styleFromTokens: true and let style-from-tokens.mjs translate your project's design/tokens.json palette (bridged from DESIGN.md) directly into a deterministic [Style] sentence.",
+      "eli5": {
+        "plainTitle": "Speak camera, light, and material — not buzzwords",
+        "oneLineHook": "Real lighting, lens, and texture words steer the image cleanly; '4k masterpiece' adds nothing.",
+        "everydayAnalogy": "Telling a carpenter 'honed travertine and brushed brass' instead of 'make it look fancy'.",
+        "simpleExplanation": "Words like 'ultra detailed' or '8k' don't tell the model what the picture should look like. Concrete terms do: 'diffused north window light', '85mm macro prime at f/4', 'matte anodized aluminum', and 'warm stone shadows'. You can also plug in your app's own design tokens so every generated image matches your site's palette automatically.",
+        "whyItMatters": "Visual consistency across a product comes from shared lighting, surface finishes, and palette anchors — not lucky prompts.",
+        "roleInProtocol": "style-from-tokens.mjs reads semantic.{background,primary,accent,foreground} and optional component.imagery.{mood,materials,lighting} from design/tokens.json (via the cf-design-tokens resolver) into a <= 300-char deterministic sentence.",
+        "howToUseGoingForward": "Build a reusable creativeDirection vocabulary for your brand and enable styleFromTokens: true whenever assets must blend seamlessly into your UI surfaces.",
+        "whenToUse": "Use on every brand hero, marketing visual, and editorial illustration that sits alongside tokenized UI components.",
+        "realWorldExample": "Passing --tokens design/tokens.json into brief-to-prompt.mjs appends the exact resolved hex palette and imagery mood/materials without hardcoding hex values in every brief.",
+        "audioScript": "If you ask for a 'cinematic 4k masterpiece', you leave every real decision to chance. Creative directors speak in concrete physical terms: where the key light sits, how soft the shadows fall, whether the lens is a 35-millimeter wide or an 85-millimeter macro, and whether surfaces are brushed aluminum or matte stoneware. Even better, style-from-tokens reads your project's tokens.json and anchors your image colors directly to your live design system.",
+        "estimatedMinutes": 11,
+        "diagramCaption": "DESIGN.md tokens flow through style-from-tokens.mjs into a deterministic [Style] sentence."
+      },
+      "keyTakeaways": [
+        "Populate creativeDirection.{lighting, camera, lens, colorGrade, materials} with concrete physical descriptors.",
+        "style-from-tokens.mjs bridges design/tokens.json (and therefore DESIGN.md) into a deterministic <= 300-char [Style] block.",
+        "Optional component.imagery.{mood, materials, lighting} tokens extend tokens.json cleanly without breaking generate-tokens.mjs.",
+        "Zero-network design: style-from-tokens.mjs imports the existing cf-design-tokens resolver directly."
+      ],
+      "actionChecklist": [
+        "Inspect the creative-director vocabulary reference under skills/cf-visual-assets/references/creative-director-vocabulary.md.",
+        "Run `node skills/cf-visual-assets/scripts/style-from-tokens.mjs --tokens design/tokens.json --mode dark --json` on a tokenized repo.",
+        "Enable `\"styleFromTokens\": true` on a brief and verify the appended color anchor in `brief-to-prompt.mjs --tokens design/tokens.json`."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "terminal",
+        "code": "node skills/cf-visual-assets/scripts/style-from-tokens.mjs --tokens design/tokens.json --mode dark --json\nnode skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief design/assets/briefs/studio-hero.brief.json --tokens design/tokens.json --out-dir design/assets/prompts --json"
+      },
+      "mermaidDiagram": "flowchart LR\n  DM[\"DESIGN.md\"] --> TJ[\"design/tokens.json\"]\n  TJ --> SFT[\"style-from-tokens.mjs\"]\n  CD[\"creativeDirection fields\"] --> B2P[\"brief-to-prompt.mjs\"]\n  SFT -->|\"<= 300 char Style block\"| B2P\n  B2P --> PT[\"Brand-aligned prompt.txt\"]"
+    },
+    {
+      "id": "cd-step-7-shipping-responsibly",
+      "order": 7,
+      "title": "Shipping responsibly (manifest, C2PA/SynthID, human sign-off, audit-visual-assets)",
+      "stageTag": "Provenance Gate",
+      "summary": "Generation is only half the workflow. Before any image ships, record it with record-asset.mjs ingest (capturing sha256, exact pixel dimensions, brief hash, and binary C2PA container markers via image-headers.mjs). Any asset tagged hero, real-person, logo-trademark, grounded-claim, or localized-copy requires human sign-off via record-asset.mjs approve — enforced as force_ask in hooks/hitl-gate.py so no agent can approve its own output or hand-edit assets.manifest.json. Finally, audit-visual-assets.mjs gates CI and cf-qa-gate.",
+      "eli5": {
+        "plainTitle": "Seal the receipt, check C2PA, and get a real human OK",
+        "oneLineHook": "Every shipped image needs a manifest receipt, intact C2PA provenance bytes, and a human sign-off on high-risk tags.",
+        "everydayAnalogy": "A museum provenance ledger plus a curator's signature before hanging a piece in the main gallery.",
+        "simpleExplanation": "Image compressors often strip hidden C2PA origin stamps, and dimensions can silently drift and cause jumpy page loads. record-asset.mjs logs each image's fingerprint, size, and C2PA status into assets.manifest.json. For high-risk images like homepage heroes or translated posters, a security hook forces a real human to approve it. Then audit-visual-assets.mjs checks every file before release.",
+        "whyItMatters": "Keeps AI provenance intact, prevents layout shift and missing alt text, and ensures agents can never self-approve high-risk imagery.",
+        "roleInProtocol": "hooks/hitl-gate.py classifies `record-asset.mjs approve` and direct writes to `design/assets/assets.manifest.json` as `force_ask`. cf-qa-gate runs `audit-visual-assets.mjs --json` whenever an asset manifest is present.",
+        "howToUseGoingForward": "Pipe brief-to-prompt output into gemini-api image, ingest the output JSON with record-asset.mjs, request human approval when tagged, and verify audit-visual-assets.mjs exits 0.",
+        "whenToUse": "Run on every AI-generated, human-created, or stock image entering public/ or src/assets/ before merging a PR.",
+        "realWorldExample": "Course 11's own 6 dogfood images are recorded in academy/design/assets/assets.manifest.json, human-approved for hero/localized-copy tags, and verified with audit-visual-assets.mjs --root academy --json.",
+        "audioScript": "Before any visual asset ships to users, it passes three guards. First, record-asset ingest reads the image bytes, computes its SHA-256 fingerprint, confirms exact pixel dimensions, and checks for embedded C2PA provenance metadata. Second, if the image carries a high-risk tag like hero, real-person, or localized-copy, our HITL hook blocks self-approval and asks a human to confirm. Third, audit-visual-assets runs in QA and blocks the release if any file is unmanifested, stripped of C2PA, resized, or missing alt text.",
+        "estimatedMinutes": 11,
+        "diagramCaption": "Ingest records sha256 and C2PA, HITL force_ask gates human approval, and audit-visual-assets blocks drift."
+      },
+      "keyTakeaways": [
+        "The plugin never calls Gemini directly (zero network / zero child_process); run gemini-api image externally via --stdin.",
+        "record-asset.mjs ingest logs sha256, pixel width/height, briefSha256, and binary C2PA presence (png-caBX / jpeg-app11-jumbf / webp-c2pa-chunk / xmp-provenance).",
+        "Five Human-Lit tags always require force_ask approval: hero, real-person, logo-trademark, grounded-claim, localized-copy.",
+        "Changing image bytes invalidates sha256AtApproval; audit-visual-assets.mjs fails closed on C2PA_MISSING, APPROVAL_REQUIRED, DIMENSION_MISMATCH, HASH_MISMATCH, UNMANIFESTED_ASSET, MISSING_ALT, and LICENSE_MISSING."
+      ],
+      "actionChecklist": [
+        "Complete Round 3 (Human-Lit Sign-off) in the Image Brief Lab above to lock in the 5-tag rule.",
+        "Run `node skills/cf-visual-assets/scripts/record-asset.mjs ingest --file <img.jpg> --origin ai --brief <brief.json> --cli-json <out.json>` immediately after generation.",
+        "For Human-Lit assets, run `node skills/cf-visual-assets/scripts/record-asset.mjs approve --id <id> --by \"<Reviewer>\"` and confirm the HITL prompt.",
+        "Run `node skills/cf-visual-assets/scripts/audit-visual-assets.mjs --root . --json` and verify exit 0 before opening a PR."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "terminal",
+        "code": "# 1. Generate via Gemini API plugin using composed prompt (stdin)\ngemini-api image --stdin -m gemini-nano-banana-2.1 --aspect-ratio 16:9 --image-size 1K --out design/assets/out/studio-hero.jpg -o json < design/assets/prompts/studio-hero.prompt.txt > design/assets/out/studio-hero.cli.json\n\n# 2. Record provenance & sha256 in assets.manifest.json\nnode skills/cf-visual-assets/scripts/record-asset.mjs ingest --file design/assets/out/studio-hero.jpg --origin ai --brief design/assets/briefs/studio-hero.brief.json --cli-json design/assets/out/studio-hero.cli.json\n\n# 3. Human-Lit sign-off (gated force_ask by hooks/hitl-gate.py)\nnode skills/cf-visual-assets/scripts/record-asset.mjs approve --id studio-hero --by \"Ralph\"\n\n# 4. Run deterministic provenance & quality gate\nnode skills/cf-visual-assets/scripts/audit-visual-assets.mjs --root . --json"
+      },
+      "mermaidDiagram": "flowchart LR\n  GA[\"gemini-api image -o json\"] --> REC[\"record-asset.mjs ingest\"]\n  REC --> MAN[\"assets.manifest.json\"]\n  TAG{\"Human-Lit tag?\"} -->|yes| HITL[\"hitl-gate force_ask approve\"]\n  HITL --> MAN\n  MAN --> AUD[\"audit-visual-assets.mjs\"]\n  AUD -->|PASS| SHIP[\"cf-qa-gate SHIP\"]\n  AUD -->|FAIL| BLK[\"BLOCK with finding code\"]",
+      "repoArtifactPath": "skills/cf-visual-assets/SKILL.md",
+      "promptId": "cf-visual-assets-ship"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "nb-generate",
+      "title": "Author a 5-Part Nano Banana Generate Brief",
+      "eli5Title": "Write a Clear 5-Part Shot List for a New Image",
+      "stage": "build",
+      "difficulty": "beginner",
+      "skillRef": "cf-visual-assets",
+      "description": "Drafts a schema-valid ImageBrief (operation: generate) using the 5-part formula (verb + subject, action, location, composition, style), concrete creative direction, exact dimensions, and --strict lint verification.",
+      "whenToUse": "Use whenever creating a brand-new hero, inline visual, or editorial illustration from scratch.",
+      "template": "Using `cf-visual-assets`, author a versioned generate brief at `design/assets/briefs/{{brief_id}}.brief.json` for {{subject}}.\n\n1. Set `operation: \"generate\"` and lead `intent.verb` with a strong directive verb (Photograph, Render, Illustrate, or Design).\n2. Fill all five intent slots (subject, action, location, composition, style) in natural prose — zero negative framing, zero tag soup, and zero buzzwords like 4k or masterpiece.\n3. Add concrete `creativeDirection` (lighting, lens, camera, colorGrade, materials) and set `output` to model `gemini-nano-banana-2.1`, aspectRatio `{{aspect_ratio}}`, imageSize `1K`.\n4. Set `usage.placement` to `{{placement}}`, write concise `usage.alt`, and include `\"hero\"` in `tags[]` if placement is `hero`.\n5. Run `node skills/cf-visual-assets/scripts/lint-image-brief.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --strict --json` and `node skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --out-dir design/assets/prompts --json`.",
+      "variables": [
+        {
+          "key": "brief_id",
+          "label": "Brief Slug ID",
+          "placeholder": "studio-hero",
+          "defaultValue": "studio-hero"
+        },
+        {
+          "key": "subject",
+          "label": "Primary Subject",
+          "placeholder": "matte ceramic pour-over dripper beside a glass carafe",
+          "defaultValue": "matte ceramic pour-over dripper beside a glass carafe"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "Aspect Ratio",
+          "placeholder": "16:9",
+          "defaultValue": "16:9"
+        },
+        {
+          "key": "placement",
+          "label": "Placement Slot",
+          "placeholder": "hero",
+          "defaultValue": "hero"
+        }
+      ],
+      "expectedOutcome": "A strict-passing ImageBrief JSON file, a deterministic prompt.txt, and a printable gemini-api image argv array."
+    },
+    {
+      "id": "nb-reference-composite",
+      "title": "Compose a Multi-Reference Nano Banana Brief",
+      "eli5Title": "Combine Labeled Mood-Board Photos into One Scene",
+      "stage": "build",
+      "difficulty": "intermediate",
+      "skillRef": "cf-visual-assets",
+      "description": "Builds a reference-composite brief combining labeled repo-local reference images with explicit roles and a relationship clause, validated against model-capabilities.json maxReferences.",
+      "whenToUse": "Use when keeping a product silhouette, material finish, or studio mood consistent across multiple shots.",
+      "template": "Using `cf-visual-assets`, author a `reference-composite` brief at `design/assets/briefs/{{brief_id}}.brief.json`.\n\n1. Attach `{{primary_ref}}` (role: primary subject form) and `{{material_ref}}` (role: surface texture and lighting anchor) inside `references[]` with clear labels.\n2. Write a concrete `relationship` sentence explaining spatial placement, scale, and shadow continuity.\n3. Confirm reference count does not exceed `maxReferences` for `gemini-nano-banana-2.1` (14) and verify all paths exist inside `--root`.\n4. Run `node skills/cf-visual-assets/scripts/lint-image-brief.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --strict --json` and `node skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --out-dir design/assets/prompts --json`.",
+      "variables": [
+        {
+          "key": "brief_id",
+          "label": "Brief Slug ID",
+          "placeholder": "lamp-material-composite",
+          "defaultValue": "lamp-material-composite"
+        },
+        {
+          "key": "primary_ref",
+          "label": "Primary Reference Path",
+          "placeholder": "design/assets/refs/lamp.jpg",
+          "defaultValue": "design/assets/refs/lamp.jpg"
+        },
+        {
+          "key": "material_ref",
+          "label": "Material Reference Path",
+          "placeholder": "design/assets/refs/travertine.jpg",
+          "defaultValue": "design/assets/refs/travertine.jpg"
+        }
+      ],
+      "expectedOutcome": "A strict-passing reference-composite brief and composed argv containing ordered -i reference flags."
+    },
+    {
+      "id": "nb-edit-preserve",
+      "title": "Author a Targeted Edit Brief with a Preserve List",
+      "eli5Title": "Change One Thing in a Photo While Freezing Everything Else",
+      "stage": "build",
+      "difficulty": "intermediate",
+      "skillRef": "cf-visual-assets",
+      "description": "Creates an edit brief referencing an existing baseImage with narrow change[] instructions and an explicit preserve[] list so camera geometry, lighting, and untouched props never drift.",
+      "whenToUse": "Use whenever a baseline image is 80% right and needs a lighting shift, prop swap, or cleanup without re-rolling.",
+      "template": "Using `cf-visual-assets`, create an `edit` brief at `design/assets/briefs/{{brief_id}}.brief.json` starting from `{{base_image}}`.\n\n1. Set `operation: \"edit\"` and `baseImage: \"{{base_image}}\"`.\n2. List the single targeted edit in `change[]`: \"{{requested_change}}\".\n3. List at least 3 concrete invariants in `preserve[]` (camera angle & framing, untouched subjects, and lighting direction).\n4. Run `node skills/cf-visual-assets/scripts/lint-image-brief.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --strict --json` and `node skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --out-dir design/assets/prompts --json`.",
+      "variables": [
+        {
+          "key": "brief_id",
+          "label": "Edit Brief ID",
+          "placeholder": "shelf-terracotta-swap",
+          "defaultValue": "shelf-terracotta-swap"
+        },
+        {
+          "key": "base_image",
+          "label": "Base Image RelPath",
+          "placeholder": "design/assets/out/shelf-baseline.jpg",
+          "defaultValue": "design/assets/out/shelf-baseline.jpg"
+        },
+        {
+          "key": "requested_change",
+          "label": "Targeted Change",
+          "placeholder": "Replace the cobalt ceramic vase with a ribbed unglazed terracotta vessel",
+          "defaultValue": "Replace the cobalt ceramic vase with a ribbed unglazed terracotta vessel"
+        }
+      ],
+      "expectedOutcome": "A strict-passing edit brief whose composed prompt appends 'Keep exactly the same: ...' and passes baseImage via -i."
+    },
+    {
+      "id": "nb-grounded",
+      "title": "Author a Grounded Visual Brief with Required Sign-Off Tag",
+      "eli5Title": "Build a Fact-Checked Graphic That Requires Human Review",
+      "stage": "research",
+      "difficulty": "senior",
+      "skillRef": "cf-visual-assets",
+      "description": "Structures a grounded brief with explicit grounding.search and grounding.analysis directives plus the mandatory grounded-claim Human-Lit tag.",
+      "whenToUse": "Use when generating weather, map, or data-informed visuals that rely on factual search grounding.",
+      "template": "Using `cf-visual-assets`, create a `grounded` brief at `design/assets/briefs/{{brief_id}}.brief.json`.\n\n1. Set `operation: \"grounded\"` and populate `grounding.search` with \"{{search_query}}\" and `grounding.analysis` with the exact synthesis rule before visualization.\n2. Add `\"grounded-claim\"` to `tags[]` (required by TAG_REQUIRED so a human verifies factual accuracy via `record-asset.mjs approve`).\n3. Run `node skills/cf-visual-assets/scripts/lint-image-brief.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --strict --json` and `node skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --out-dir design/assets/prompts --json`.",
+      "variables": [
+        {
+          "key": "brief_id",
+          "label": "Grounded Brief ID",
+          "placeholder": "coastal-tide-chart",
+          "defaultValue": "coastal-tide-chart"
+        },
+        {
+          "key": "search_query",
+          "label": "Grounding Search Query",
+          "placeholder": "average monthly sunrise times in Lisbon",
+          "defaultValue": "average monthly sunrise times in Lisbon"
+        }
+      ],
+      "expectedOutcome": "A validated grounded brief carrying the grounded-claim tag and a deterministic Search -> Analysis -> Visualize prompt."
+    },
+    {
+      "id": "nb-typographic-localize",
+      "title": "Create & Localize a Typographic Brief (Text First)",
+      "eli5Title": "Put Crisp Quoted Words on a Poster and Translate Safely",
+      "stage": "build",
+      "difficulty": "intermediate",
+      "skillRef": "cf-visual-assets",
+      "description": "Creates a typographic brief declaring every literal string in text[] with font, BCP-47 language, and placement, plus localize[] and the mandatory localized-copy Human-Lit tag.",
+      "whenToUse": "Use for posters, OG share cards, event banners, and multi-language marketing visuals with crisp on-image text.",
+      "template": "Using `cf-visual-assets`, author a `typographic` brief at `design/assets/briefs/{{brief_id}}.brief.json`.\n\n1. Keep scene prose free of unquoted text cues and declare exact lettering in `text[]` with `content: \"{{headline_text}}\"`, `font: \"{{font_style}}\"`, `language: \"en\"`, and clear placement.\n2. Add `localize: [\"{{target_locale}}\"]` and include `\"localized-copy\"` in `tags[]` so translated copy receives Human-Lit sign-off.\n3. Run `node skills/cf-visual-assets/scripts/lint-image-brief.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --strict --json` and `node skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief design/assets/briefs/{{brief_id}}.brief.json --out-dir design/assets/prompts --json`.",
+      "variables": [
+        {
+          "key": "brief_id",
+          "label": "Brief Slug ID",
+          "placeholder": "solar-studio-poster-es",
+          "defaultValue": "solar-studio-poster-es"
+        },
+        {
+          "key": "headline_text",
+          "label": "Exact On-Image Text",
+          "placeholder": "SOLAR STUDIO",
+          "defaultValue": "SOLAR STUDIO"
+        },
+        {
+          "key": "font_style",
+          "label": "Typography Style",
+          "placeholder": "bold geometric grotesk sans-serif",
+          "defaultValue": "bold geometric grotesk sans-serif"
+        },
+        {
+          "key": "target_locale",
+          "label": "Target BCP-47 Locale",
+          "placeholder": "es",
+          "defaultValue": "es"
+        }
+      ],
+      "expectedOutcome": "A strict-passing typographic brief with auto-quoted text[] clauses and mandatory localized-copy governance."
+    },
+    {
+      "id": "cf-visual-assets-ship",
+      "title": "Run the End-to-End cf-visual-assets Ship Pipeline (Brief → Record → Approve → Audit)",
+      "eli5Title": "Check, Generate, Log & Gate a Visual Asset Before Shipping",
+      "stage": "test",
+      "difficulty": "intermediate",
+      "skillRef": "cf-visual-assets",
+      "description": "Executes the full cf-visual-assets governance runbook: lint brief, bridge design tokens, compose prompt, run external gemini-api image, ingest provenance into assets.manifest.json, request force_ask human approval, and pass audit-visual-assets.",
+      "whenToUse": "Use whenever taking an AI-generated, human-authored, or stock image all the way to a QA-approved release.",
+      "template": "Run the complete `cf-visual-assets` pipeline for `{{brief_path}}` (root `{{project_root}}`):\n\n1. Lint strictly: `node skills/cf-visual-assets/scripts/lint-image-brief.mjs --brief {{brief_path}} --strict --root {{project_root}} --json`.\n2. Compose prompt (optionally anchored to tokens): `node skills/cf-visual-assets/scripts/brief-to-prompt.mjs --brief {{brief_path}} --tokens design/tokens.json --out-dir design/assets/prompts --json`.\n3. Execute the printed `gemini-api image --stdin ... -o json` command externally via the Gemini API plugin and capture its JSON metadata file.\n4. Record provenance & sha256: `node skills/cf-visual-assets/scripts/record-asset.mjs ingest --file {{output_image}} --origin ai --brief {{brief_path}} --cli-json {{cli_json_path}}`.\n5. If the asset has any Human-Lit tag (`hero`, `real-person`, `logo-trademark`, `grounded-claim`, `localized-copy`), run `node skills/cf-visual-assets/scripts/record-asset.mjs approve --id {{asset_id}} --by \"{{approver_name}}\"` and wait for the human to confirm the `force_ask` HITL prompt.\n6. Run the ship gate: `node skills/cf-visual-assets/scripts/audit-visual-assets.mjs --root {{project_root}} --json` and confirm verdict `PASS` (exit 0).",
+      "variables": [
+        {
+          "key": "project_root",
+          "label": "Project Root",
+          "placeholder": ".",
+          "defaultValue": "."
+        },
+        {
+          "key": "brief_path",
+          "label": "Brief Path",
+          "placeholder": "design/assets/briefs/studio-hero.brief.json",
+          "defaultValue": "design/assets/briefs/studio-hero.brief.json"
+        },
+        {
+          "key": "output_image",
+          "label": "Output Image Path",
+          "placeholder": "design/assets/out/studio-hero.jpg",
+          "defaultValue": "design/assets/out/studio-hero.jpg"
+        },
+        {
+          "key": "cli_json_path",
+          "label": "Gemini CLI JSON Output",
+          "placeholder": "design/assets/out/studio-hero.cli.json",
+          "defaultValue": "design/assets/out/studio-hero.cli.json"
+        },
+        {
+          "key": "asset_id",
+          "label": "Asset Manifest ID",
+          "placeholder": "studio-hero",
+          "defaultValue": "studio-hero"
+        },
+        {
+          "key": "approver_name",
+          "label": "Human Reviewer Name",
+          "placeholder": "Ralph",
+          "defaultValue": "Ralph"
+        }
+      ],
+      "expectedOutcome": "A manifested visual asset with verified sha256, intact C2PA marker, valid human approval (when tagged), and a PASS verdict from audit-visual-assets.mjs."
+    }
+  ]
+}

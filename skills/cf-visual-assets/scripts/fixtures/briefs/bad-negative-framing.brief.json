@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "bad-negative-framing",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a quiet sunlit cobblestone street at dawn",
+    "location": "along a limestone Mediterranean lane with no cars"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-negative-framing.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Empty sunlit cobblestone lane lined with limestone facades at dawn."
+  },
+  "tags": []
+}

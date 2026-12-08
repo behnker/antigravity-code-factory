@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -19,6 +19,7 @@ import {
   evaluateCiBudgetSarifLab,
   evaluateContextBudget,
   evaluateGlassContrast,
+  evaluateImageBriefLab,
   evaluateLoopAutonomy,
   evaluateScenarioDrill,
   evaluateSwarmPartition,
@@ -27,6 +28,7 @@ import {
 import type {
   CiBudgetSarifLab,
   ContextBudgetLab,
+  ImageBriefLab,
   LearningDepthMode,
   LoopAutonomyLab,
   MicroLab,
@@ -70,9 +72,17 @@ function LabHeader({
   passed: boolean;
   onReset: () => void;
 }) {
-  const title = learningDepthMode === "eli5" ? lab.eli5Title : lab.title;
+  const fallbackSubtitle = "instructions" in lab ? lab.instructions : "";
+  const title =
+    learningDepthMode === "eli5"
+      ? (lab.eli5Title ?? lab.title)
+      : lab.title;
   const subtitle =
-    learningDepthMode === "eli5" ? lab.eli5Subtitle : lab.subtitle;
+    learningDepthMode === "eli5"
+      ? (lab.eli5Subtitle ?? lab.subtitle ?? fallbackSubtitle)
+      : (lab.subtitle ?? fallbackSubtitle);
+  const badgeLabel = lab.badgeLabel ?? "Image Brief Lab";
+  const estimatedMinutes = lab.estimatedMinutes ?? 6;
 
   return (
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-glass-border pb-4">
@@ -80,10 +90,10 @@ function LabHeader({
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-glow/45 bg-cyan-glow/12 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-glow">
             <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-            {lab.badgeLabel}
+            {badgeLabel}
           </span>
           <span className="glass-pill rounded-full px-2.5 py-0.5 font-mono text-xs text-ink-secondary">
-            ~{lab.estimatedMinutes} min hands-on
+            ~{estimatedMinutes} min hands-on
           </span>
           {(isCompleted || passed) && (
             <span
@@ -1675,6 +1685,512 @@ function GlassContrastLabView({
   );
 }
 
+type ImageBriefTabId = "anatomy" | "rewrite" | "signoff";
+
+const IMAGE_BRIEF_TABS: readonly {
+  id: ImageBriefTabId;
+  roundLabel: string;
+  label: string;
+}[] = [
+  { id: "anatomy", roundLabel: "Round 1", label: "Prompt Anatomy" },
+  { id: "rewrite", roundLabel: "Round 2", label: "Brief Linter Rewrite" },
+  { id: "signoff", roundLabel: "Round 3", label: "Human-Lit Sign-off" },
+];
+
+const ANATOMY_SLOT_OPTIONS: readonly { value: string; label: string }[] = [
+  { value: "", label: "Select a formula slot..." },
+  { value: "subject", label: "Subject — who or what" },
+  { value: "action", label: "Action — what is happening" },
+  { value: "location", label: "Location — setting & time" },
+  { value: "composition", label: "Composition — framing & lens" },
+  { value: "style", label: "Style — visual look & mood" },
+];
+
+function ImageBriefLabView({
+  lab,
+  learningDepthMode,
+  isCompleted,
+  onMarkComplete,
+}: {
+  lab: ImageBriefLab;
+  learningDepthMode: LearningDepthMode;
+  isCompleted: boolean;
+  onMarkComplete: (labId: string) => void;
+}) {
+  const [activeTab, setActiveTab] = useState<ImageBriefTabId>("anatomy");
+  const [anatomyAnswers, setAnatomyAnswers] = useState<Record<string, string>>(
+    {},
+  );
+  const [rewriteText, setRewriteText] = useState<string>("");
+  const [signoffAnswers, setSignoffAnswers] = useState<Record<string, string>>(
+    {},
+  );
+
+  const tabButtonRefs = useRef<
+    Record<ImageBriefTabId, HTMLButtonElement | null>
+  >({
+    anatomy: null,
+    rewrite: null,
+    signoff: null,
+  });
+
+  const evalResult = useMemo(
+    () =>
+      evaluateImageBriefLab(lab, {
+        anatomyAnswers,
+        rewriteText,
+        signoffAnswers,
+      }),
+    [lab, anatomyAnswers, rewriteText, signoffAnswers],
+  );
+
+  useEdgeTriggeredLabCompletion(evalResult.passed, lab.id, onMarkComplete);
+
+  const handleReset = () => {
+    setActiveTab("anatomy");
+    setAnatomyAnswers({});
+    setRewriteText("");
+    setSignoffAnswers({});
+  };
+
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % IMAGE_BRIEF_TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex =
+        (index - 1 + IMAGE_BRIEF_TABS.length) % IMAGE_BRIEF_TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = IMAGE_BRIEF_TABS.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const nextTab = IMAGE_BRIEF_TABS[nextIndex].id;
+      setActiveTab(nextTab);
+      tabButtonRefs.current[nextTab]?.focus();
+    }
+  };
+
+  const roundPassedMap: Record<ImageBriefTabId, boolean> = {
+    anatomy: evalResult.anatomy.passed,
+    rewrite: evalResult.rewritePassed,
+    signoff: evalResult.signoff.passed,
+  };
+
+  const isEli5 = learningDepthMode === "eli5";
+
+  return (
+    <div data-testid="image-brief-lab">
+      <LabHeader
+        lab={lab}
+        learningDepthMode={learningDepthMode}
+        isCompleted={isCompleted}
+        passed={evalResult.passed}
+        onReset={handleReset}
+      />
+
+      <p className="mb-4 text-xs leading-relaxed text-ink-secondary">
+        {lab.instructions}
+      </p>
+
+      {/* WAI-ARIA Tablist (strictly role="tab" children paired with role="tabpanel") */}
+      <div
+        role="tablist"
+        aria-label="Image Brief Lab rounds"
+        className="mb-4 flex flex-col gap-2 sm:flex-row"
+      >
+        {IMAGE_BRIEF_TABS.map((tab, index) => {
+          const isSelected = activeTab === tab.id;
+          const isRoundDone = roundPassedMap[tab.id];
+          return (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                tabButtonRefs.current[tab.id] = el;
+              }}
+              id={`${lab.id}-tab-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-controls={`${lab.id}-panel-${tab.id}`}
+              tabIndex={isSelected ? 0 : -1}
+              data-testid={`image-brief-lab-tab-${tab.id}`}
+              onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              className={`flex min-h-11 flex-1 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow ${
+                isSelected
+                  ? "border-violet-glow/80 bg-violet-glow/15 text-ink-primary"
+                  : "border-glass-border bg-void-900/75 text-ink-secondary hover:border-cyan-glow/55 hover:text-ink-primary"
+              }`}
+            >
+              <span className="flex flex-col gap-0.5">
+                <span className="font-mono text-xs text-cyan-glow">
+                  {tab.roundLabel}
+                </span>
+                <span>{tab.label}</span>
+              </span>
+              <span
+                className={`rounded-full border px-2 py-0.5 font-mono text-xs ${
+                  isRoundDone
+                    ? "border-emerald-glow/55 bg-emerald-glow/15 text-emerald-glow"
+                    : "border-glass-border bg-void-950/80 text-ink-muted"
+                }`}
+              >
+                {isRoundDone ? "PASS" : "TODO"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Round 1: Prompt Anatomy */}
+      <div
+        id={`${lab.id}-panel-anatomy`}
+        role="tabpanel"
+        aria-labelledby={`${lab.id}-tab-anatomy`}
+        hidden={activeTab !== "anatomy"}
+        className="space-y-3"
+      >
+        <p className="text-xs text-ink-secondary">
+          {isEli5
+            ? "Match each piece of the scene description to its job in the 5-part Nano Banana prompt formula."
+            : "Classify every prompt fragment into its canonical brief slot (subject, action, location, composition, or style)."}
+        </p>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {lab.anatomy.fragments.map((fragment, idx) => {
+            const selectId = `${lab.id}-fragment-${fragment.id}`;
+            const score = evalResult.anatomy.perFragment[idx];
+            const hasSelection = score.selected.length > 0;
+            return (
+              <div
+                key={fragment.id}
+                className={`rounded-xl border p-3.5 transition-colors motion-reduce:transition-none ${
+                  hasSelection
+                    ? score.correct
+                      ? "border-emerald-glow/55 bg-emerald-glow/10"
+                      : "border-amber-glow/55 bg-amber-glow/10"
+                    : "border-glass-border bg-void-950/75"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <label
+                    htmlFor={selectId}
+                    className="text-xs leading-relaxed font-semibold text-ink-primary"
+                  >
+                    &ldquo;{fragment.text}&rdquo;
+                  </label>
+                  {hasSelection && (
+                    <span
+                      className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-xs font-semibold ${
+                        score.correct
+                          ? "border-emerald-glow/50 bg-emerald-glow/15 text-emerald-glow"
+                          : "border-amber-glow/50 bg-amber-glow/15 text-amber-glow"
+                      }`}
+                    >
+                      {score.correct ? "Correct" : "Try again"}
+                    </span>
+                  )}
+                </div>
+                <select
+                  id={selectId}
+                  data-testid={`image-brief-lab-fragment-${fragment.id}`}
+                  value={score.selected}
+                  onChange={(event) =>
+                    setAnatomyAnswers((prev) => ({
+                      ...prev,
+                      [fragment.id]: event.target.value,
+                    }))
+                  }
+                  className="mt-2.5 min-h-11 w-full rounded-lg border border-glass-border bg-void-900 px-3 py-2 text-xs text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                >
+                  {ANATOMY_SLOT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Round 2: Brief Linter Rewrite */}
+      <div
+        id={`${lab.id}-panel-rewrite`}
+        role="tabpanel"
+        aria-labelledby={`${lab.id}-tab-rewrite`}
+        hidden={activeTab !== "rewrite"}
+        className="space-y-3"
+      >
+        <div className="space-y-2">
+          <span className="block font-mono text-xs font-semibold text-cyan-glow">
+            Load a flawed seed prompt to inspect linter rules:
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {lab.rewrite.seeds.map((seed) => (
+              <button
+                key={seed.id}
+                type="button"
+                onClick={() => setRewriteText(seed.text)}
+                className="glass-pill cursor-pointer rounded-xl px-3 py-1.5 text-left text-xs font-medium text-ink-primary transition-colors motion-reduce:transition-none hover:border-cyan-glow/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+              >
+                Load: &ldquo;{seed.text}&rdquo;
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-glass-border bg-void-950/75 p-4">
+          <label
+            htmlFor={`${lab.id}-rewrite-input`}
+            className="mb-2 block text-xs font-semibold text-ink-primary"
+          >
+            Prompt under review (rewrite until 0 findings)
+          </label>
+          <textarea
+            id={`${lab.id}-rewrite-input`}
+            data-testid="image-brief-lab-rewrite-input"
+            rows={4}
+            value={rewriteText}
+            onChange={(event) => setRewriteText(event.target.value)}
+            placeholder="Load a seed above or type a Nano Banana prompt starting with a directive verb (e.g. Photograph, Render, Design)..."
+            aria-invalid={evalResult.rewriteFindings.length > 0}
+            aria-describedby={`${lab.id}-findings-region`}
+            className="w-full rounded-xl border border-glass-border bg-void-900 p-3 font-mono text-xs leading-relaxed text-ink-primary placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+          />
+
+          <div
+            id={`${lab.id}-findings-region`}
+            data-testid="image-brief-lab-findings"
+            aria-live="polite"
+            className="mt-3 space-y-2"
+          >
+            {!evalResult.rewriteHasText ? (
+              <p className="rounded-lg border border-glass-border bg-void-900/70 px-3 py-2 text-xs text-ink-secondary">
+                Paste or load a seed prompt to run the deterministic{" "}
+                <code className="font-mono text-cyan-glow">
+                  brief-lint-rules.json
+                </code>{" "}
+                checks live.
+              </p>
+            ) : evalResult.rewriteFindings.length === 0 ? (
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-glow/55 bg-emerald-glow/15 px-3 py-2.5 text-xs font-semibold text-emerald-glow">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>0 findings — ready to compose!</span>
+              </div>
+            ) : (
+              <ul className="space-y-2" aria-label="Prompt lint findings">
+                {evalResult.rewriteFindings.map((finding) => {
+                  const isError = finding.severity === "error";
+                  return (
+                    <li
+                      key={finding.code}
+                      className={`rounded-lg border px-3 py-2.5 text-xs ${
+                        isError
+                          ? "border-rose-glow/55 bg-rose-glow/12 text-ink-primary"
+                          : "border-amber-glow/55 bg-amber-glow/12 text-ink-primary"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`font-mono font-bold ${
+                            isError ? "text-rose-glow" : "text-amber-glow"
+                          }`}
+                        >
+                          {finding.code}
+                        </span>
+                        <span className="rounded-full border border-glass-border bg-void-950/80 px-2 py-0.5 font-mono text-xs uppercase text-ink-secondary">
+                          {finding.severity}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-ink-primary">{finding.message}</p>
+                      <p className="mt-1 text-ink-secondary">
+                        <strong className="font-semibold text-cyan-glow">
+                          Fix hint:
+                        </strong>{" "}
+                        {finding.fixHint}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Round 3: Human-Lit Sign-off Classification */}
+      <div
+        id={`${lab.id}-panel-signoff`}
+        role="tabpanel"
+        aria-labelledby={`${lab.id}-tab-signoff`}
+        hidden={activeTab !== "signoff"}
+        className="space-y-3"
+      >
+        <p className="text-xs text-ink-secondary">
+          {isEli5
+            ? "Pick Lights-Out when an asset has zero high-risk tags. Pick Human-Lit whenever a human must confirm the image before shipping."
+            : "Classify each visual asset by its governance gate: any Human-Lit tag (hero, real-person, logo-trademark, grounded-claim, localized-copy) requires force_ask sign-off."}
+        </p>
+
+        <div className="space-y-3">
+          {lab.signoff.cases.map((item, idx) => {
+            const score = evalResult.signoff.perCase[idx];
+            const hasSelection = score.selected.length > 0;
+            return (
+              <fieldset
+                key={item.id}
+                data-testid={`image-brief-lab-signoff-${item.id}`}
+                className={`rounded-xl border p-4 transition-colors motion-reduce:transition-none ${
+                  hasSelection
+                    ? score.correct
+                      ? "border-emerald-glow/55 bg-emerald-glow/10"
+                      : "border-amber-glow/55 bg-amber-glow/10"
+                    : "border-glass-border bg-void-950/75"
+                }`}
+              >
+                <legend className="px-1 text-xs font-semibold text-ink-primary">
+                  {item.description}
+                </legend>
+                <div className="mt-1.5 mb-3 flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-xs text-ink-muted">
+                    Tags:
+                  </span>
+                  {item.tags.length > 0 ? (
+                    item.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-violet-glow/45 bg-violet-glow/15 px-2 py-0.5 font-mono text-xs text-violet-glow"
+                      >
+                        {tag}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="rounded-full border border-glass-border bg-void-900/80 px-2 py-0.5 font-mono text-xs text-ink-secondary">
+                      none
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {(
+                    [
+                      {
+                        value: "lights-out",
+                        label: "Lights-Out (Auto gate)",
+                      },
+                      {
+                        value: "human-lit",
+                        label: "Human-Lit (force_ask sign-off)",
+                      },
+                    ] as const
+                  ).map((choice) => {
+                    const inputId = `${lab.id}-signoff-${item.id}-${choice.value}`;
+                    const checked = score.selected === choice.value;
+                    return (
+                      <label
+                        key={choice.value}
+                        htmlFor={inputId}
+                        className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors motion-reduce:transition-none has-focus-visible:ring-2 has-focus-visible:ring-cyan-glow ${
+                          checked
+                            ? "border-cyan-glow/75 bg-cyan-glow/15 text-ink-primary"
+                            : "border-glass-border bg-void-900/75 text-ink-secondary hover:border-cyan-glow/50 hover:text-ink-primary"
+                        }`}
+                      >
+                        <input
+                          id={inputId}
+                          type="radio"
+                          name={`${lab.id}-signoff-${item.id}`}
+                          value={choice.value}
+                          checked={checked}
+                          onChange={() =>
+                            setSignoffAnswers((prev) => ({
+                              ...prev,
+                              [item.id]: choice.value,
+                            }))
+                          }
+                          className="h-4 w-4 shrink-0 accent-cyan-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                        />
+                        <span>{choice.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Score Summary Bar */}
+      <div
+        data-testid="image-brief-lab-score"
+        aria-live="polite"
+        className={`mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs ${
+          evalResult.passed
+            ? "border-emerald-glow/55 bg-emerald-glow/12 text-ink-primary"
+            : "border-glass-border bg-void-900/75 text-ink-primary"
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-3 font-mono">
+          <span>
+            Anatomy:{" "}
+            <strong className="text-cyan-glow">
+              {evalResult.anatomy.correct}/{evalResult.anatomy.total}
+            </strong>
+          </span>
+          <span>·</span>
+          <span>
+            Rewrite:{" "}
+            <strong
+              className={
+                evalResult.rewritePassed
+                  ? "text-emerald-glow"
+                  : "text-amber-glow"
+              }
+            >
+              {evalResult.rewritePassed
+                ? "PASS (0 findings)"
+                : evalResult.rewriteHasText
+                  ? `${evalResult.rewriteFindings.length} finding(s)`
+                  : "Pending"}
+            </strong>
+          </span>
+          <span>·</span>
+          <span>
+            Sign-off:{" "}
+            <strong className="text-violet-glow">
+              {evalResult.signoff.correct}/{evalResult.signoff.total}
+            </strong>
+          </span>
+        </div>
+
+        <span
+          className={`inline-flex items-center gap-1.5 font-mono font-bold ${
+            evalResult.passed ? "text-emerald-glow" : "text-cyan-glow"
+          }`}
+        >
+          {evalResult.passed ? (
+            <>
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              All 3 rounds passed · Progress saved
+            </>
+          ) : (
+            "Complete all 3 rounds to pass"
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function InteractiveMicroLab({
   lab,
   learningDepthMode,
@@ -1738,6 +2254,14 @@ export function InteractiveMicroLab({
       )}
       {lab.kind === "glass-contrast-lab" && (
         <GlassContrastLabView
+          lab={lab}
+          learningDepthMode={learningDepthMode}
+          isCompleted={isCompleted}
+          onMarkComplete={onMarkComplete}
+        />
+      )}
+      {lab.kind === "image-brief-lab" && (
+        <ImageBriefLabView
           lab={lab}
           learningDepthMode={learningDepthMode}
           isCompleted={isCompleted}

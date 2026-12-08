@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bad-weak-verb",
+  "operation": "generate",
+  "intent": {
+    "verb": "Make",
+    "subject": "a brushed aluminum espresso tamper beside a matte stoneware cup on travertine"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-weak-verb.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Brushed aluminum espresso tamper next to a stoneware cup on travertine."
+  },
+  "tags": []
+}

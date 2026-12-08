@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "bad-tag-soup",
+  "operation": "generate",
+  "intent": {
+    "verb": "Create",
+    "subject": "a quiet architectural courtyard under morning light",
+    "style": "neon skyline, wet street, misty night, dramatic glow"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-tag-soup.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Architectural courtyard illuminated by soft morning light."
+  },
+  "tags": []
+}

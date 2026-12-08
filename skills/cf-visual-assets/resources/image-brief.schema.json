@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://code-factory.antigravity.dev/schemas/image-brief.v1.schema.json",
+  "title": "Code Factory ImageBrief (v1)",
+  "description": "Discriminated union contract for reproducible, governed visual asset briefs across the 5 Nano Banana operations.",
+  "type": "object",
+  "required": ["version", "id", "operation", "intent", "output", "usage", "tags"],
+  "properties": {
+    "version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{3,64}$" },
+    "operation": {
+      "type": "string",
+      "enum": ["generate", "reference-composite", "edit", "grounded", "typographic"]
+    },
+    "intent": {
+      "type": "object",
+      "required": ["verb", "subject"],
+      "additionalProperties": false,
+      "properties": {
+        "verb": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "composition": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "style": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    },
+    "creativeDirection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lighting": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "camera": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "lens": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "colorGrade": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "materials": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+        }
+      }
+    },
+    "text": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["content", "font", "language"],
+        "additionalProperties": false,
+        "properties": {
+          "content": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "font": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
+          "placement": { "type": "string", "minLength": 1, "maxLength": 160 }
+        }
+      }
+    },
+    "localize": {
+      "type": "array",
+      "maxItems": 10,
+      "items": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" }
+    },
+    "styleFromTokens": { "type": "boolean", "default": false },
+    "output": {
+      "type": "object",
+      "required": ["model", "aspectRatio", "imageSize", "mimeType", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "model": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "aspectRatio": { "type": "string", "pattern": "^[0-9]{1,2}:[0-9]{1,2}$" },
+        "imageSize": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/png", "image/jpeg", "image/webp"]
+        },
+        "path": { "$ref": "#/$defs/relPath" }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "required": ["placement", "alt"],
+      "additionalProperties": false,
+      "properties": {
+        "placement": {
+          "type": "string",
+          "enum": ["hero", "inline", "og", "marketing", "decorative"]
+        },
+        "alt": { "type": "string", "maxLength": 250 },
+        "renderWidth": { "type": "integer", "minimum": 1, "maximum": 16384 },
+        "renderHeight": { "type": "integer", "minimum": 1, "maximum": 16384 }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["real-person", "logo-trademark", "grounded-claim", "localized-copy", "hero"]
+      }
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 14,
+      "items": { "$ref": "#/$defs/reference" }
+    },
+    "relationship": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "baseImage": { "$ref": "#/$defs/relPath" },
+    "preserve": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "change": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "grounding": {
+      "type": "object",
+      "required": ["search", "analysis"],
+      "additionalProperties": false,
+      "properties": {
+        "search": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "analysis": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "operation": { "const": "reference-composite" } } },
+      "then": {
+        "required": ["references", "relationship"],
+        "properties": { "references": { "minItems": 1, "maxItems": 14 } }
+      }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "edit" } } },
+      "then": { "required": ["baseImage", "preserve", "change"] }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "grounded" } } },
+      "then": { "required": ["grounding"] }
+    },
+    {
+      "if": { "properties": { "operation": { "const": "typographic" } } },
+      "then": {
+        "required": ["text"],
+        "properties": { "text": { "minItems": 1, "maxItems": 6 } }
+      }
+    }
+  ],
+  "$defs": {
+    "relPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 260,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "reference": {
+      "type": "object",
+      "required": ["path", "label", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/$defs/relPath" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 160 }
+      }
+    }
+  }
+}

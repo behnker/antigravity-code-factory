@@ -56,6 +56,7 @@ const SKILL_STAGE_MAP: Record<string, string> = {
   "cf-website-factory": "Website Factory Orchestrator",
   "cf-design-extract": "Stage 1: Brownfield Design Discovery",
   "cf-design-tokens": "Design System & W3C Tokens",
+  "cf-visual-assets": "Visual Asset Briefs & Provenance Gate",
   "cf-threejs-craft": "3D / Three.js WebGL Craft",
   "cf-geo-seo": "Tri-Layer SEO / AEO / GEO",
 };

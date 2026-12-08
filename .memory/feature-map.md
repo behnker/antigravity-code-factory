@@ -29,18 +29,20 @@
 - **Directory:** `academy/src/components/CourseCurriculumStudio.tsx`, `CourseEmblem.tsx`, `Eli5MicrolearningCard.tsx`, `VideoStage.tsx`, `InteractiveMicroLab.tsx`, `MermaidDiagram.tsx`, `ProofGalleryPanel.tsx`
 - **Routes:** `/#courses`
 - **API Endpoints:**
-  - `GET /api/courses?limit=20&offset=0` -> `200 { items[11], total: 11, limit, offset }` (Courses `00–10`, including Course `09` `mission-control-and-ci` for `v3.2.0` and Course `10` `design-contracts` for `v3.3.0`)
+  - `GET /api/courses?limit=20&offset=0` -> `200 { items[12], total: 12, limit, offset }` (Courses `00–11`, including Course `09` `mission-control-and-ci` for `v3.2.0`, Course `10` `design-contracts` for `v3.3.0`, and Course `11` `creative-direction` for `v3.4.0`)
 - **Key DOM Selectors:**
   - Courses section: `#courses`, `#courses-heading`
   - Video player stage: `[data-testid="video-stage"]`, `[data-testid="video-player"]`
   - Interactive micro-lab: `[data-testid="interactive-micro-lab"]`
-  - Course cards: `[data-testid="course-card-<slug>"]` (e.g. `[data-testid="course-card-design-contracts"]`)
+  - Course cards: `[data-testid="course-card-<slug>"]` (e.g. `[data-testid="course-card-design-contracts"]`, `[data-testid="course-card-creative-direction"]`)
+  - Course 11 Image Brief micro-lab & before/after pairs (when `creative-direction` is active): `[data-testid="image-brief-lab"]`, `[data-testid="image-brief-lab-tab-anatomy"]`, `[data-testid="image-brief-lab-tab-rewrite"]`, `[data-testid="image-brief-lab-tab-signoff"]`, `[data-testid="image-brief-lab-fragment-<fragmentId>"]`, `[data-testid="image-brief-lab-rewrite-input"]`, `[data-testid="image-brief-lab-findings"]`, `[data-testid="image-brief-lab-signoff-<caseId>"]`, `[data-testid="image-brief-lab-score"]`, `[data-testid="course-before-after-<pairId>"]`
   - Course 10 Glass Contrast micro-lab (when `design-contracts` is active): `[data-testid="glass-lab-root"]`, `[data-testid="glass-lab-text-option-<id>"]`, `[data-testid="glass-lab-fill-option-<id>"]`, `[data-testid="glass-lab-alpha-slider"]`, `[data-testid="glass-lab-stop-<index>"]`, `[data-testid="glass-lab-min-ratio"]`, `[data-testid="glass-lab-linter-claim"]`, `[data-testid="glass-lab-complete"]`
   - Course 09 CI Budget & SARIF micro-lab (when `mission-control-and-ci` is active): `[data-testid="ci-budget-sarif-lab"]`, `[data-testid="ci-breaker-status-badge"]`, `[data-testid="ci-report-preview"]`, `[data-testid="ci-budget-sarif-verdict"]`
 - **Golden Happy Path:**
   1. Scroll to `#courses`
-  2. Switch between Courses `00–10` and verify Courses `00–09` render native `<video>` MP4 players (Course `10` shows the `coming_soon` VideoStage state) with allowlisted posters + chapter timelines, Courses `00–05`, `07`, `08`, and `09` render `[data-testid="interactive-micro-lab"]`, Course `08` renders `ProofGalleryPanel`, Course `09` (`mission-control-and-ci`) renders `[data-testid="ci-budget-sarif-lab"]`, and Mermaid SVGs render without `parsererror` or console errors
+  2. Switch between Courses `00–11` and verify Courses `00–09` and `11` render native `<video>` MP4 players (Course `10` shows the `coming_soon` VideoStage state) with allowlisted posters + chapter timelines, Courses `00–05`, `07`, `08`, `09`, `10`, and `11` render `[data-testid="interactive-micro-lab"]`, Course `08` renders `ProofGalleryPanel`, Course `09` (`mission-control-and-ci`) renders `[data-testid="ci-budget-sarif-lab"]`, Course `11` (`creative-direction`) renders `[data-testid="image-brief-lab"]` and `[data-testid="course-before-after-edit-reroll"]`, and Mermaid SVGs render without `parsererror` or console errors
   3. Course 10 Glass Contrast lab (spec §5.3, route amended to `/#courses` because there is no `/courses/<slug>` route): click `[data-testid="course-card-design-contracts"]` → `glass-lab-min-ratio` shows `3.58` + FAIL (white text, white fill, α 0.20) → select `glass-lab-fill-option-ink`, set α 0.35 → `8.13` + PASS → `glass-lab-complete` enabled → click persists `design-contracts-glass-lab` in `completedLabIds`
+  4. Course 11 Image Brief lab (spec §5.3): click `[data-testid="course-card-creative-direction"]` → poster & video render cleanly → complete Anatomy (5/5) → paste `"A busy street with no cars, 4k"` into `image-brief-lab-rewrite-input` → see `NEGATIVE_FRAMING` + `QUALITY_TAG_ONLY` in `image-brief-lab-findings` → rewrite until zero findings → complete Sign-off → lab persists in `completedLabIds` after reload
 
 ### 3. Parameterized Prompt Vault (`prompt-vault`)
 - **Directory:** `academy/src/components/PromptVault.tsx`

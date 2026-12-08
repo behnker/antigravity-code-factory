@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "bad-missing-ref",
+  "operation": "reference-composite",
+  "references": [
+    {
+      "path": "skills/cf-visual-assets/scripts/fixtures/briefs/refs/does-not-exist.placeholder",
+      "label": "Missing Prop",
+      "role": "centerpiece object"
+    }
+  ],
+  "relationship": "Center Missing Prop on the sunlit travertine plinth",
+  "intent": {
+    "verb": "Combine",
+    "subject": "the centerpiece prop with warm studio lighting"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "4:3",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-missing-ref.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Centerpiece prop on a sunlit travertine plinth."
+  },
+  "tags": []
+}

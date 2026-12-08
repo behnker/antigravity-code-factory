@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "good-grounded-geology-diagram",
+  "operation": "grounded",
+  "grounding": {
+    "search": "sedimentary limestone cliff stratification along Mediterranean coastlines",
+    "analysis": "identify the distinct geological strata layers and warm ochre mineral coloration"
+  },
+  "intent": {
+    "verb": "Search",
+    "subject": "an architectural cross-section illustration of coastal limestone cliff strata",
+    "composition": "clean side-elevation cutaway diagram centered on a pale cream background",
+    "style": "crisp scientific field-guide watercolor and ink illustration"
+  },
+  "creativeDirection": {
+    "lighting": "even flat archival daylight illumination",
+    "materials": ["cotton watercolor paper", "fine archival ink linework"]
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "3:2",
+    "imageSize": "1K",
+    "mimeType": "image/png",
+    "path": "design/assets/out/good-grounded-geology-diagram.png"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Watercolor and ink cross-section diagram illustrating layered coastal limestone strata in warm ochre and pale sand tones.",
+    "renderWidth": 1264,
+    "renderHeight": 848
+  },
+  "tags": ["grounded-claim"]
+}

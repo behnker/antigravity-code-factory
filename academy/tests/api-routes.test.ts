@@ -27,46 +27,47 @@ const EXPECTED_COURSE_SLUGS = [
   "mission-control-and-ci",
   // v3.3.0 (spec design-md-integration §5.1): Course 10 design-contracts appended.
   "design-contracts",
+  // v3.4.0 (spec visual-assets-spec §5.1): Course 11 creative-direction appended.
+  "creative-direction",
 ] as const;
 
 const ACADEMY_PUBLIC_DIR = path.resolve(__dirname, "..", "public");
 
 describe("Next.js API Route Handlers", () => {
   describe("GET /api/courses", () => {
-    it("returns all 11 validated courses sorted strictly in ascending order 0..10 across limit=10 pages", async () => {
+    it("returns all 12 validated courses sorted strictly in ascending order 0..11 across limit=10 pages", async () => {
       const req = new NextRequest("http://localhost:3000/api/courses?limit=10&offset=0");
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data = await res.json();
       expect(data.items).toHaveLength(10);
-      // v3.3.0 (spec design-md-integration §5.1): total is 11 with Course 10; page 1 (limit=10) still holds 0..9.
-      expect(data.total).toBe(11);
+      // v3.4.0 (spec visual-assets-spec §5.1): total is 12 with Course 11; page 1 (limit=10) holds 0..9.
+      expect(data.total).toBe(12);
       expect(data.items.map((c: Course) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      // v3.3.0 (spec design-md-integration §5.1): first page = first 10 expected slugs.
       expect(data.items.map((c: Course) => c.slug)).toEqual(EXPECTED_COURSE_SLUGS.slice(0, 10));
       expect(data.limit).toBe(10);
       expect(data.offset).toBe(0);
 
-      // v3.3.0 (spec design-md-integration §5.1): page 2 contains exactly Course 10 design-contracts.
+      // v3.4.0 (spec visual-assets-spec §5.1): page 2 contains Courses 10 and 11.
       const page2 = await getCourses(
         new NextRequest("http://localhost:3000/api/courses?limit=10&offset=10"),
       );
       expect(page2.status).toBe(200);
       const page2Data = await page2.json();
-      expect(page2Data.total).toBe(11);
+      expect(page2Data.total).toBe(12);
       expect(page2Data.offset).toBe(10);
-      expect(page2Data.items.map((c: Course) => c.number)).toEqual([10]);
+      expect(page2Data.items.map((c: Course) => c.number)).toEqual([10, 11]);
       expect(page2Data.items.map((c: Course) => c.slug)).toEqual(EXPECTED_COURSE_SLUGS.slice(10));
     });
 
-    it("enforces 100% ELI5, allowlisted illustration on disk, mermaidDiagram, proofGallery safety, and prompt metadata coverage across courses 0..10", async () => {
+    it("enforces 100% ELI5, allowlisted illustration on disk, mermaidDiagram, proofGallery safety, and prompt metadata coverage across courses 0..11", async () => {
       const req = new NextRequest("http://localhost:3000/api/courses?limit=20&offset=0");
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data: { items: Course[]; total: number } = await res.json();
-      // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).
-      expect(data.total).toBe(11);
-      expect(data.items).toHaveLength(11);
+      // v3.4.0 (spec visual-assets-spec §5.1): 11 -> 12 courses (Course 11 creative-direction).
+      expect(data.total).toBe(12);
+      expect(data.items).toHaveLength(12);
 
       for (const course of data.items) {
         const parsed = CourseSchema.safeParse(course);
@@ -223,8 +224,8 @@ describe("Next.js API Route Handlers", () => {
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data: { items: Course[]; total: number } = await res.json();
-      // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).
-      expect(data.total).toBe(11);
+      // v3.4.0 (spec visual-assets-spec §5.1): 11 -> 12 courses (Course 11 creative-direction).
+      expect(data.total).toBe(12);
 
       const course08 = data.items.find((c) => c.slug === "vibe-website-factory");
       expect(course08).toBeDefined();
@@ -263,8 +264,8 @@ describe("Next.js API Route Handlers", () => {
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data: { items: Course[]; total: number } = await res.json();
-      // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).
-      expect(data.total).toBe(11);
+      // v3.4.0 (spec visual-assets-spec §5.1): 11 -> 12 courses (Course 11 creative-direction).
+      expect(data.total).toBe(12);
 
       const course09 = data.items.find((c) => c.slug === "mission-control-and-ci");
       expect(course09).toBeDefined();
@@ -310,13 +311,13 @@ describe("Next.js API Route Handlers", () => {
       expect(skillData.items.length).toBeGreaterThanOrEqual(1);
     });
 
-    it("reflects v3.3.0 plugin manifest, all 9 hook resources, 2 sidecar resources, 4 workflow resources, Phase 3 mcp-app/companion-plugin/ci-runner resources, and all 21 mapped skills", async () => {
+    it("reflects v3.4.0 plugin manifest, all 9 hook resources, 2 sidecar resources, 4 workflow resources, Phase 3 mcp-app/companion-plugin/ci-runner resources, and all 22 mapped skills", async () => {
       const manifest = getRepoManifest();
-      // v3.3.0 (spec design-md-integration §9 D4): plugin version bumped 3.2.0 -> 3.3.0.
-      expect(manifest.pluginVersion).toBe("3.3.0");
-      // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).
-      expect(manifest.counts.courses).toBe(11);
-      expect(manifest.counts.skills).toBe(21);
+      // v3.4.0 (spec visual-assets-spec §1.2 G9): plugin version bumped 3.3.0 -> 3.4.0.
+      expect(manifest.pluginVersion).toBe("3.4.0");
+      // v3.4.0 (spec visual-assets-spec §5.1): 11 -> 12 courses (Course 11 creative-direction).
+      expect(manifest.counts.courses).toBe(12);
+      expect(manifest.counts.skills).toBe(22);
       expect(manifest.counts.mcpApps).toBeGreaterThanOrEqual(1);
       expect(manifest.counts.companionPlugins).toBeGreaterThanOrEqual(1);
       expect(manifest.counts.ciRunners).toBeGreaterThanOrEqual(1);
@@ -337,9 +338,9 @@ describe("Next.js API Route Handlers", () => {
         (item: { relativePath: string }) => item.relativePath === "plugin.json",
       );
       expect(pluginJson).toBeDefined();
-      // v3.3.0 (spec design-md-integration §9 D4): plugin.json version 3.2.0 -> 3.3.0.
-      expect(JSON.parse(pluginJson.content).version).toMatch(/^3\.3\.\d+$/);
-      expect(JSON.parse(pluginJson.content).version).toBe("3.3.0");
+      // v3.4.0 (spec visual-assets-spec §1.2 G9): plugin.json version 3.3.0 -> 3.4.0.
+      expect(JSON.parse(pluginJson.content).version).toMatch(/^3\.4\.\d+$/);
+      expect(JSON.parse(pluginJson.content).version).toBe("3.4.0");
 
       const hookReq = new NextRequest(
         "http://localhost:3000/api/resources?category=hook&limit=20&offset=0",
@@ -466,7 +467,7 @@ describe("Next.js API Route Handlers", () => {
           stageRef?: string;
         }>
       ).filter((item) => item.relativePath.endsWith("/SKILL.md"));
-      expect(skillEntries).toHaveLength(21);
+      expect(skillEntries).toHaveLength(22);
       const skillNames = skillEntries.map((item) => item.name);
       expect(skillNames).toEqual(
         expect.arrayContaining([
@@ -476,6 +477,7 @@ describe("Next.js API Route Handlers", () => {
           "cf-design-tokens",
           "cf-threejs-craft",
           "cf-geo-seo",
+          "cf-visual-assets",
         ]),
       );
       for (const skill of skillEntries) {

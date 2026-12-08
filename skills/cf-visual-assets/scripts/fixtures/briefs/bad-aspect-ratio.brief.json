@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bad-aspect-ratio",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a matte stoneware vase resting on a warm travertine studio plinth"
+  },
+  "output": {
+    "model": "gemini-3-pro-image",
+    "aspectRatio": "1:8",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-aspect-ratio.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Matte stoneware vase on a warm travertine plinth."
+  },
+  "tags": []
+}

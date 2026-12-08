@@ -1,28 +1,24 @@
 # Session Handover Record
 
-**Timestamp:** 2026-12-08 05:49 UTC  
-**Active Model:** Gemini 4 Hydrogen (High)  
-**Git Branch & Commit:** `main` (`895eea9` pushed to `origin/main`; handover + `v3.6.0` locked spec commit pending)
+**Timestamp:** 2026-12-08 06:45 UTC  
+**Active Model:** Gemini 4 Neon (High)  
+**Git Branch & Commit:** `main` (`code-factory` `v3.4.0` pushed to `origin/main`; 12-course Academy live at `https://antigravity-academy-ten.vercel.app`)
 
 ## 1. Executive Summary
-Closed `v3.3.0` (`895eea9` — DESIGN.md contracts, blended-contrast gate, `skills-lock.json`, `cf-design-extract`, Course 10 `design-contracts`), pushed `v3.2.0` (`3e5a861`) + `v3.3.0` (`895eea9`) to `origin/main`, deployed Academy to `https://antigravity-academy-ten.vercel.app` (verified live), and prepared the workspace for **`v3.4.0` (`cf-visual-assets` + Course 11)**.
+Shipped **`code-factory` `v3.4.0` (`cf-visual-assets` — 22nd skill + Academy Course 11 `creative-direction`)** with decoupled `cf-reviewer` first-pass **`SHIP`** (`0` blocking defects). All S1–S13 machine oracles passed: `40/40` `cf-visual-assets` (`97.13%–100%` branch cov), `127/127` Node, `138/138` Python (`0` ruff), `184/184` Academy Vitest (`22/22` traceability, `96` resources / `12` courses, `0` High/Critical CVEs), `audit-visual-assets` `PASS` (`25` assets, `6/6` real Nano Banana `jpeg-app11-jumbf` C2PA dogfood images + live `force_ask` approvals), `18/18` `verify:map`, and `4/4` live `browser` QA.
 
 ## 2. Completed Items
-- **Evaluated `google-labs-code/design.md` & amended locked spec:** Added §10 Addendum A1–A6 (`spec --rules`, `cf-plan`/Website-Factory DESIGN.md-first, assertion-tamper check, Agent-DX in `cf-research`, 4 cross-course lessons) to `plans/design-md-integration-spec.md`.
-- **Remediated `v3.3.0` Pass 1 Blockers & Verified:** Closed `B1`–`B3` and `N1`, `N2`, `N4`, `N6`; Pass 2 `cf-reviewer` **`SHIP`** (`74/74` Node w/ `36/36` integration, `129/129` Python, `0` Ruff, `2/2` workflows, `6/6` `verify_skills_lock.py`, `158/158` Academy Vitest, `0` tsc/eslint/depcruise/High-Critical CVEs, `18/18` live 3-viewport `verify:map`).
-- **Pushed & Deployed Live:** `git push origin main` (`ffc3d2c..895eea9`); `vercel --prod` (`https://antigravity-academy-ten.vercel.app`) serving `11` courses (`design-contracts` included), `90` resources, and `force_ask` HITL simulator (`POST /api/hitl/simulate`).
+- **Skill #22 (`skills/cf-visual-assets/`):** Zero-network, zero-dep `ImageBrief` schema/linter/prompt composer/token style bridge/C2PA header reader/hash-bound `record-asset.mjs` ledger/audit gate (`audit-visual-assets.mjs`), `force_ask` sign-off guard in `hooks/hitl-gate.py`, and `shell=False` provenance gate in `workflows/cf-qa-gate/workflow.py`.
+- **Course 11 (`creative-direction`) & Dogfood:** 7 steps, 6 prompts, `image-brief-lab` (byte-equal rule/golden parity), token-only `CourseEmblem`, `creative-direction.test.tsx` (`26/26`), 3 real Nano Banana before/after C2PA pairs, `24s` `720p` H.264 `yuv420p` `+faststart` explainer MP4, and `academy/design/assets/assets.manifest.json` (`25/25` `PASS`).
+- **Master Program Live:** Academy (`https://antigravity-academy-ten.vercel.app`, `v3.4.0`, `12` courses), GT-Alpaca Website (`https://gt-alpaca-website.vercel.app`), Herd of Ibiza (`https://www.alpacas-ibiza.app`, `72911ae`).
 
 ## 3. Failed Approaches & Dead Ends
-- `gemini-api` CLI is **not installed** in standard `$PATH` bins (`/usr/local/bin`, `/opt/homebrew/bin`, `~/.local/bin`) and `GEMINI_API_KEY` is not exported in this shell; confirm install/auth or use `image-generator` subagent for the `v3.4.0` Task 0 C2PA probe.
-- `check_docs_sync.py --changed` fails if a new ADR (`.memory/decisions/0014-*`) is added without touching `.memory/architecture.md` or `README.md`.
+- Fixed a positional-arg `call_tool` bug in `workflows/cf-qa-gate/workflow.py` by calling `run_visual_assets_gate(validated)` directly via `shell=False`.
+- Left two unrelated untracked drafts (`plans/modern-web-guidance-integration-spec.md`, `.memory/decisions/0016-*.md`) unstaged/excluded from `v3.4.0`.
 
 ## 4. Key Modified Files
-- `.memory/tasks.md` (marked `v3.3.0` pushed/deployed; noted `cf-design-extract` as skill #21 so `cf-visual-assets` is #22)
-- `.memory/architecture.md` (referenced locked roadmap ADRs `0011`, `0012`, `0014`)
-- `.memory/decisions/0014-wcag-2-2-a11y-runtime-gate-and-academy-course.md`, `plans/a11y-runtime-gate-spec.md` (locked `v3.6.0` spec/ADR)
-- `.memory/handover.md` (this record)
+- `plugin.json` (`3.4.0`), `rules/AGENTS.md` (`9,941 B`), `README.md`, `hooks.json`, `hooks/{hitl-gate.py,test_hitl_visual_assets_approve.py}`, `workflows/cf-qa-gate/*`, `skills/cf-visual-assets/**`, `skills/cf-{website-factory,qa-review}/SKILL.md`, `academy/**`, `.memory/{architecture,feature-map,qa-report,tasks,handover}.md`
 
 ## 5. Next Step Action Plan
-1. Start **`code-factory` `v3.4.0` (`cf-visual-assets` + Course 11 `creative-direction`)** per `plans/visual-assets-spec.md` & ADR-0011.
-2. Execute **Task 0 (`Human-Lit`)**: re-verify `model-capabilities.json` against Gemini docs, resolve `gemini-api` CLI/auth vs `image-generator` with human approval for the C2PA probe, log `c2paEmbedded` in ADR-0011, build `brief-schema.mjs` + tests, and add `ImageBriefLabSchema` (`academy/src/lib/schemas.ts`).
-3. Note: `cf-design-extract` already landed as skill #21 in `895eea9`, so `cf-visual-assets` brings traceability to **22/22** (not 21/21).
+1. Execute locked **`code-factory` `v3.5.0` (Frontend Craft + Course 12 `design-taste`)** per `plans/frontend-craft-spec.md` & ADR-0012.
+2. Then execute locked **`code-factory` `v3.6.0` (WCAG 2.2 AA Runtime A11y Gate + Course 13)** per `plans/a11y-runtime-gate-spec.md` & ADR-0014.

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "good-edit-amber-light",
+  "operation": "edit",
+  "baseImage": "skills/cf-visual-assets/scripts/fixtures/briefs/refs/base-studio.placeholder",
+  "change": [
+    "shift the studio rim light from cool cyan to warm amber",
+    "remove the faint glass reflection on the rear slate edge"
+  ],
+  "preserve": [
+    "exact prism geometry and placement",
+    "camera angle and focal length",
+    "honed dark slate surface texture"
+  ],
+  "intent": {
+    "verb": "Edit",
+    "subject": "the studio prism still life with warm amber rim lighting"
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/good-edit-amber-light.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Frosted glass prism on dark slate relit with warm amber rim light while keeping the original geometry intact.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": []
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "pair-3-before",
+  "operation": "typographic",
+  "intent": {
+    "verb": "Design",
+    "subject": "a modernist editorial architectural studio poster featuring layered sunlit terracotta and ochre geometric arches casting crisp diagonal shadows",
+    "composition": "balanced widescreen Swiss poster grid on warm off-white cotton archival paper with generous margins",
+    "style": "minimalist modernist architectural screenprint poster design"
+  },
+  "creativeDirection": {
+    "lighting": "even flat studio reproduction light preserving crisp paper grain",
+    "materials": ["warm off-white cotton archival paper", "flat mineral terracotta and ochre ink", "deep charcoal print ink"]
+  },
+  "text": [
+    {
+      "content": "SOLAR STUDIO",
+      "font": "bold geometric grotesk sans-serif",
+      "language": "en",
+      "placement": "upper center above the geometric arches"
+    }
+  ],
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "public/media/creative-direction/pair-3-before.jpg"
+  },
+  "usage": {
+    "placement": "marketing",
+    "alt": "Before: minimalist architectural studio poster featuring sunlit terracotta geometric arches and crisp bold title reading SOLAR STUDIO.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": []
+}

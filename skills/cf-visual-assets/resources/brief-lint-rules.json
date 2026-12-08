@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "leadVerbs": [
+    "Create",
+    "Generate",
+    "Render",
+    "Photograph",
+    "Illustrate",
+    "Design",
+    "Edit",
+    "Replace",
+    "Remove",
+    "Add",
+    "Combine",
+    "Transform",
+    "Restyle",
+    "Visualize",
+    "Search",
+    "Translate"
+  ],
+  "rules": [
+    {
+      "id": "UNQUOTED_ONIMAGE_TEXT",
+      "severity": "error",
+      "kind": "regex",
+      "pattern": "\\b(?:reads|says|spells|spelling|titled|labell?ed|captioned)\\s+(?![\"\\u201c'])\\S",
+      "flags": "i",
+      "message": "On-image text must be quoted or moved into the structured text[] array.",
+      "fixHint": "Wrap literal on-image wording in double quotes (or declare it in text[] so the composer quotes it automatically)."
+    },
+    {
+      "id": "NEGATIVE_FRAMING",
+      "severity": "warning",
+      "kind": "regex",
+      "pattern": "\\b(?:no|without|don'?t|do not|never|avoid|exclude)\\b",
+      "flags": "i",
+      "message": "Avoid negative phrasing; describe what should appear instead.",
+      "fixHint": "Replace 'no/without/don't' clauses with positive visual descriptions (for example, 'empty sunlit street' instead of 'with no cars')."
+    },
+    {
+      "id": "WEAK_LEAD_VERB",
+      "severity": "warning",
+      "kind": "lead-verb",
+      "pattern": null,
+      "flags": "",
+      "message": "Lead the prompt with an explicit action verb from the Nano Banana verb list.",
+      "fixHint": "Start with a strong directive verb such as Create, Photograph, Illustrate, Render, Design, Edit, Replace, or Visualize."
+    },
+    {
+      "id": "TAG_SOUP",
+      "severity": "warning",
+      "kind": "tag-soup",
+      "pattern": null,
+      "flags": "",
+      "minSegments": 4,
+      "maxMeanWords": 3,
+      "message": "Field reads like comma-separated tag soup rather than natural prose.",
+      "fixHint": "Rewrite short comma-separated keywords into a cohesive natural-language sentence describing subject, lighting, and setting."
+    },
+    {
+      "id": "QUALITY_TAG_ONLY",
+      "severity": "warning",
+      "kind": "regex",
+      "pattern": "\\b(?:4k|8k|hyper-?realistic|masterpiece|trending on|best quality|ultra detailed)\\b",
+      "flags": "i",
+      "message": "Replace buzzword quality tags (4k, masterpiece, hyperrealistic) with concrete photography or material direction.",
+      "fixHint": "Specify concrete lens, lighting, surface materials, or film stock instead of filler buzzwords."
+    }
+  ]
+}

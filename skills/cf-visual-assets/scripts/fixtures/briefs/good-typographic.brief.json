@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "good-typographic-poster",
+  "operation": "typographic",
+  "intent": {
+    "verb": "Design",
+    "subject": "a modernist Swiss exhibition poster featuring geometric terracotta and deep pine bands",
+    "composition": "balanced vertical grid layout with crisp alignment and generous cream margins",
+    "style": "mid-century Swiss graphic print design on matte cotton stock"
+  },
+  "creativeDirection": {
+    "lighting": "even flat overhead studio reproduction light",
+    "materials": ["heavyweight matte cotton print paper", "flat mineral screenprint ink"]
+  },
+  "text": [
+    {
+      "content": "DESIGN CONTRACTS",
+      "font": "bold geometric grotesk sans-serif",
+      "language": "en",
+      "placement": "upper third aligned left"
+    },
+    {
+      "content": "AUTUMN EXHIBITION",
+      "font": "clean medium tracked uppercase sans-serif",
+      "language": "en",
+      "placement": "lower left margin"
+    }
+  ],
+  "localize": ["es-ES"],
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "3:4",
+    "imageSize": "1K",
+    "mimeType": "image/png",
+    "path": "design/assets/out/good-typographic-poster.png"
+  },
+  "usage": {
+    "placement": "marketing",
+    "alt": "Modernist Swiss exhibition poster on cream cotton stock with terracotta and pine bands displaying bold sans-serif typography.",
+    "renderWidth": 896,
+    "renderHeight": 1200
+  },
+  "tags": ["localized-copy"]
+}

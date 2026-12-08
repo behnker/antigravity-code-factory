@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "bad-missing-grounded-tag",
+  "operation": "grounded",
+  "grounding": {
+    "search": "sedimentary limestone cliff strata along Mediterranean coasts",
+    "analysis": "extract the warm ochre rock band sequence"
+  },
+  "intent": {
+    "verb": "Search",
+    "subject": "a scientific cutaway diagram of Mediterranean coastal limestone strata"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "3:2",
+    "imageSize": "1K",
+    "mimeType": "image/png",
+    "path": "design/assets/out/bad-missing-grounded-tag.png"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Cutaway geological diagram of Mediterranean coastal limestone strata."
+  },
+  "tags": []
+}

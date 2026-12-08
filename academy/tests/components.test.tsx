@@ -2007,9 +2007,11 @@ describe("CourseEmblem & Course Visual Themes (Stage B)", () => {
     { slug: "orchestration-showcase", courseNumber: 7, expectedColorToken: "cyan" },
     { slug: "vibe-website-factory", courseNumber: 8, expectedColorToken: "amber" },
     { slug: "mission-control-and-ci", courseNumber: 9, expectedColorToken: "cyan" },
+    { slug: "design-contracts", courseNumber: 10, expectedColorToken: "violet" },
+    { slug: "creative-direction", courseNumber: 11, expectedColorToken: "violet" },
   ] as const;
 
-  it("renders clean decorative SVGs (aria-hidden='true', zero hardcoded hex) with distinct themes across all 10 canonical courses (00-09) and future Course 10 fallback", () => {
+  it("renders clean decorative SVGs (aria-hidden='true', zero hardcoded hex) with distinct themes across all 12 canonical courses (00-11) and future Course 12 fallback", () => {
     const renderedSvgMarkup = new Set<string>();
     const observedColorFamilies = new Set<string>();
 
@@ -2056,19 +2058,32 @@ describe("CourseEmblem & Course Visual Themes (Stage B)", () => {
     expect(course09Theme.topBarClass).toContain("violet-glow");
     expect(course09Theme.topBarClass).toContain("emerald-glow");
 
-    // All 5 semantic theme families (emerald, cyan, violet, amber, rose) and 10 distinct artworks are present
+    // Course 10 (design-contracts) uses the Violet & Cyan theme
+    const course10Theme = getCourseVisualTheme("design-contracts", 10);
+    expect(course10Theme.themeLabel).toContain("Violet & Cyan");
+    expect(course10Theme.topBarClass).toContain("violet-glow");
+    expect(course10Theme.topBarClass).toContain("cyan-glow");
+
+    // Course 11 (creative-direction) uses the Violet & Amber theme
+    const course11Theme = getCourseVisualTheme("creative-direction", 11);
+    expect(course11Theme.themeLabel).toContain("Violet & Amber");
+    expect(course11Theme.topBarClass).toContain("violet-glow");
+    expect(course11Theme.topBarClass).toContain("rose-glow");
+    expect(course11Theme.topBarClass).toContain("amber-glow");
+
+    // All 5 semantic theme families (emerald, cyan, violet, amber, rose) and 12 distinct artworks are present
     expect(observedColorFamilies).toEqual(
       new Set(["emerald", "cyan", "violet", "amber", "rose"]),
     );
-    expect(renderedSvgMarkup.size).toBe(10);
+    expect(renderedSvgMarkup.size).toBe(12);
 
-    // Future Course 10 fallback (unknown slug) wraps deterministically via modulo to Course 00 (emerald)
+    // Future Course 12 fallback (unknown slug) wraps deterministically via modulo to Course 00 (emerald)
     const course00Theme = getCourseVisualTheme("zero-to-one-foundations", 0);
-    const course10FallbackTheme = getCourseVisualTheme("future-course-10", 10);
-    expect(course10FallbackTheme).toEqual(course00Theme);
+    const course12FallbackTheme = getCourseVisualTheme("future-course-12", 12);
+    expect(course12FallbackTheme).toEqual(course00Theme);
 
     const { container: fallbackContainer, unmount: unmountFallback } = render(
-      <CourseEmblem slug="future-course-10" courseNumber={10} />,
+      <CourseEmblem slug="future-course-12" courseNumber={12} />,
     );
     const fallbackWrapper = fallbackContainer.firstElementChild as HTMLElement | null;
     expect(fallbackWrapper).toHaveAttribute("aria-hidden", "true");
@@ -2082,7 +2097,7 @@ describe("CourseEmblem & Course Visual Themes (Stage B)", () => {
     // Negative boundary courseNumber with unknown slug also resolves safely without throwing
     const negativeFallbackTheme = getCourseVisualTheme("future-course-negative", -1);
     expect(negativeFallbackTheme).toEqual(
-      getCourseVisualTheme("mission-control-and-ci", 9),
+      getCourseVisualTheme("creative-direction", 11),
     );
   });
 

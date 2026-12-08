@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "bad-too-many-refs",
+  "operation": "reference-composite",
+  "references": [
+    {
+      "path": "skills/cf-visual-assets/scripts/fixtures/briefs/refs/ceramic-cup.placeholder",
+      "label": "Ceramic Cup",
+      "role": "primary vessel"
+    },
+    {
+      "path": "skills/cf-visual-assets/scripts/fixtures/briefs/refs/linen-cloth.placeholder",
+      "label": "Linen Cloth",
+      "role": "tabletop textile"
+    }
+  ],
+  "relationship": "Place Ceramic Cup directly atop the folded Linen Cloth",
+  "intent": {
+    "verb": "Combine",
+    "subject": "the stoneware vessel and folded linen on a warm tabletop"
+  },
+  "output": {
+    "model": "gemini-3.1-flash-lite-image",
+    "aspectRatio": "4:3",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-too-many-refs.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Stoneware vessel atop folded natural linen on a tabletop."
+  },
+  "tags": []
+}

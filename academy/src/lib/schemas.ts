@@ -21,6 +21,7 @@ export function isAllowedVideoUrl(url: string): boolean {
  */
 export const ALLOWED_IMAGE_URL_PATTERNS: readonly RegExp[] = [
   /^\/media\/illustrations\/[A-Za-z0-9._-]+\.(?:png|webp|jpg|jpeg|svg)$/,
+  /^\/media\/creative-direction\/[A-Za-z0-9._-]+\.(?:png|webp|jpg|jpeg)$/,
 ];
 
 /**
@@ -433,6 +434,62 @@ export const GlassContrastLabSchema = MicroLabBaseSchema.extend({
   passThreshold: z.number().min(3).max(7).default(4.5),
 }).refine((v) => v.alphaMin < v.alphaMax, { message: "alphaMin must be < alphaMax", path: ["alphaMin"] });
 
+export const ImageBriefLabSchema = z.object({
+  kind: z.literal("image-brief-lab"),
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(1).max(120),
+  eli5Title: z.string().min(1).max(140).optional(),
+  subtitle: z.string().min(1).max(320).optional(),
+  eli5Subtitle: z.string().min(1).max(320).optional(),
+  badgeLabel: z.string().min(1).max(60).optional(),
+  estimatedMinutes: z.number().int().min(1).max(20).optional(),
+  instructions: z.string().min(1).max(600),
+  anatomy: z.object({
+    fragments: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          text: z.string().min(1).max(200),
+          slot: z.enum(["subject", "action", "location", "composition", "style"]),
+        }),
+      )
+      .min(5)
+      .max(12),
+  }),
+  rewrite: z.object({
+    seeds: z
+      .array(z.object({ id: z.string().min(1), text: z.string().min(1).max(400) }))
+      .min(1)
+      .max(5),
+  }),
+  signoff: z
+    .object({
+      cases: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            description: z.string().min(1).max(240),
+            tags: z.array(
+              z.enum([
+                "real-person",
+                "logo-trademark",
+                "grounded-claim",
+                "localized-copy",
+                "hero",
+              ]),
+            ),
+            expected: z.enum(["lights-out", "human-lit"]),
+          }),
+        )
+        .min(3)
+        .max(8),
+    })
+    .refine(
+      (s) => s.cases.every((c) => (c.tags.length > 0) === (c.expected === "human-lit")),
+      { message: "expected must be human-lit iff tags non-empty" },
+    ),
+});
+
 export const MicroLabSchema = z.discriminatedUnion("kind", [
   ScenarioDrillLabSchema,
   ContextBudgetLabSchema,
@@ -441,7 +498,27 @@ export const MicroLabSchema = z.discriminatedUnion("kind", [
   WebsiteFactoryLabSchema,
   CiBudgetSarifLabSchema,
   GlassContrastLabSchema,
+  ImageBriefLabSchema,
 ]);
+
+export const BeforeAfterImageSchema = z.object({
+  src: z.string().min(1).refine(isAllowedImageUrl, {
+    message:
+      "Before/after image src must match /media/(illustrations|creative-direction)/<filename>.(png|webp|jpg|jpeg).",
+  }),
+  alt: z.string().min(1).max(250),
+  label: z.string().min(1).max(80),
+  width: z.number().int().min(64).max(8192),
+  height: z.number().int().min(64).max(8192),
+});
+
+export const BeforeAfterPairSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/).max(60),
+  title: z.string().min(1).max(120),
+  caption: z.string().min(1).max(260),
+  before: BeforeAfterImageSchema,
+  after: BeforeAfterImageSchema,
+});
 
 export const CodeSnippetSchema = z.object({
   language: z.string(),
@@ -464,6 +541,7 @@ export const LessonStepSchema = z.object({
   repoArtifactPath: z.string().optional(),
   promptId: z.string().optional(),
   proofGallery: ProofGallerySchema.optional(),
+  beforeAfterPair: BeforeAfterPairSchema.optional(),
 });
 
 export const CourseSchema = z.object({
@@ -622,4 +700,8 @@ export type SwarmPartitionLab = z.infer<typeof SwarmPartitionLabSchema>;
 export type WebsiteFactoryLab = z.infer<typeof WebsiteFactoryLabSchema>;
 export type CiStreamTraceScenario = z.infer<typeof CiStreamTraceScenarioSchema>;
 export type CiBudgetSarifLab = z.infer<typeof CiBudgetSarifLabSchema>;
+export type GlassContrastLab = z.infer<typeof GlassContrastLabSchema>;
+export type ImageBriefLab = z.infer<typeof ImageBriefLabSchema>;
+export type BeforeAfterImage = z.infer<typeof BeforeAfterImageSchema>;
+export type BeforeAfterPair = z.infer<typeof BeforeAfterPairSchema>;
 export type MicroLab = z.infer<typeof MicroLabSchema>;

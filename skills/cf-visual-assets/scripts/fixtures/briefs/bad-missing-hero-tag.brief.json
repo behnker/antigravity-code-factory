@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bad-missing-hero-tag",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a frosted glass prism resting on honed dark slate in soft studio light"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-missing-hero-tag.jpg"
+  },
+  "usage": {
+    "placement": "hero",
+    "alt": "Frosted glass prism resting on honed dark slate in soft studio light."
+  },
+  "tags": []
+}

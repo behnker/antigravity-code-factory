@@ -1,0 +1,531 @@
+{
+  "assets": [
+    {
+      "alt": "Architectural cutaway of a bright 8-station software factory floor flowing left to right: Research Desk, Blueprint Interview Table, Floor-Plan Board, Parallel Build Workbenches, Quality Inspection Screen, Private Release Gate, Feedback Triage Desk,",
+      "author": "Antigravity Code Factory",
+      "bytes": 610750,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-code-factory-sdlc-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/code-factory-sdlc-studio.jpg",
+      "placement": "marketing",
+      "sha256": "1ce1e459b039b7c8024d3ff749d3d5aa0c0c0d3abd4a1c79b9dc53d23ea80ca5",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Architectural cutaway of a modern builder studio: a person at a clean workbench with a 1-page checklist, a live phone-tablet-desktop screen ahead, a flow whiteboard and binder bookshelf on the left, and a tool pegboard plus green traffic-light safet",
+      "author": "Antigravity Code Factory",
+      "bytes": 529533,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-harness-mastery-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/harness-mastery-studio.jpg",
+      "placement": "marketing",
+      "sha256": "c48e7c0737ad6fb723e00494d55692d0e4e90a67e27d8e3a2578519bcb90fb84",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Architectural cutaway of a brightly lit factory control booth: a calm human supervisor watches three glass assembly lanes with green quality gauges, an independent inspector desk, and a clear manual release lever.",
+      "author": "Antigravity Code Factory",
+      "bytes": 604835,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-lit-software-factory-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/lit-software-factory-studio.jpg",
+      "placement": "marketing",
+      "sha256": "9061a6572d85214ab1090e28a66450f394e2372c93230fb847ef7f7427b15e1a",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Editorial architectural cutaway of the Code Factory v3.2.0 Mission Control studio showing a glass MCP App control deck, semantic LSP symbol bridges, and a budget-capped headless CI pipeline emitting SARIF and JUnit reports.",
+      "author": "Antigravity Code Factory",
+      "bytes": 614089,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-mission-control-and-ci-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/mission-control-and-ci-studio.jpg",
+      "placement": "marketing",
+      "sha256": "34da34ad585cdb1ff46eba08c171889028f022f975f96a04a910235a45f8c6f2",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Architectural cutaway of a cozy two-room studio: a sunlit Research Library with books, study notes, and a podcast mic on the left, connected by a clear glass pass-through window to a clean Builder Workbench on the right with live screens and green c",
+      "author": "Antigravity Code Factory",
+      "bytes": 577104,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-notebooklm-antigravity-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/notebooklm-antigravity-studio.jpg",
+      "placement": "marketing",
+      "sha256": "1df2fc95c316c7fadc685bee3799cedc4cdc4be1058ae8c70ab5dbf810bb0645",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Architectural cutaway of a bright creative agency floor: a Coordinator stands by a central planning board while four specialist desks work in parallel on distinct stations, and an independent Quality Inspector checks finished work on live screens.",
+      "author": "Antigravity Code Factory",
+      "bytes": 656907,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-orchestration-showcase-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/orchestration-showcase-studio.jpg",
+      "placement": "marketing",
+      "sha256": "cefd38ef5e2a852f09a37044e02eecf36f34abc0c8da4139d3f0ba67a7338028",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Architectural cutaway of an organized dual studio: a software building desk on the left and a writing studio on the right, linked by a central safety switchboard, a shared team toolbox wall, and a bright daily checklist board.",
+      "author": "Antigravity Code Factory",
+      "bytes": 536873,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-pro-setup-playbook-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/pro-setup-playbook-studio.jpg",
+      "placement": "marketing",
+      "sha256": "3e23c37de3102c1bb4fd6d10c1f19d11057bb33248e65b94b18bea07066fd9b0",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Architectural cutaway of a sleek video editing suite showing a wide timeline screen, glowing audio waveform monitor, studio clapperboard, phone and widescreen preview frames side by side, and a pinned storyboard wall.",
+      "author": "Antigravity Code Factory",
+      "bytes": 508403,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-product-video-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/product-video-studio.jpg",
+      "placement": "marketing",
+      "sha256": "3d8f3988db4445b67a6c46b5e00cfac567008d1273dc88cb645f5a2798f20ebb",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Editorial cutaway of a sunlit modern website craft studio showing a 3-layer color swatch wall with contrast gauges, a 3D alpaca sculpture compression bench, an AI search lighthouse beaming clean cards, and a glass Proof Pack shelf numbered 01 throug",
+      "author": "Antigravity Code Factory",
+      "bytes": 572977,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-vibe-website-factory-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/vibe-website-factory-studio.jpg",
+      "placement": "marketing",
+      "sha256": "dd9a2d648086fe8e2f70e683ce3085115b621076ca2e0acff8aadbd795dd0d6c",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Architectural studio cutaway of a beginner's bright, organized desk featuring a step-by-step recipe card, neatly labeled project folder drawers, glowing time-travel save checkpoints along a timeline, and crisp green checkmarks confirming finished wo",
+      "author": "Antigravity Code Factory",
+      "bytes": 507030,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "height": 768,
+      "id": "legacy-ill-zero-to-one-foundations-studio",
+      "mime": "image/jpeg",
+      "origin": "human",
+      "path": "public/media/illustrations/zero-to-one-foundations-studio.jpg",
+      "placement": "marketing",
+      "sha256": "f7668f5fcca59929ca56985c16d2a63688518394adfa683e209f8f950b43a381",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "After: same ceramic mug and brushed aluminum lamp on a travertine desk now illuminated by warm golden-hour sunlight with long soft shadows.",
+      "approval": {
+        "approvedAt": "2026-12-08T06:31:00.000Z",
+        "approvedBy": "Ralph",
+        "briefSha256AtApproval": "2a75fa8e6fbfc537096e8343a6d9b1027471e79cf74cd19d72a98eb5c6a261fa",
+        "note": "Approved Course 11 hero golden-hour dogfood image (C2PA verified)",
+        "sha256AtApproval": "d1d27b1562b201913dc1ff1c815c9ba59ad11ee7733354e901df68c9855085c0"
+      },
+      "briefPath": "design/assets/briefs/pair-1-after.brief.json",
+      "briefSha256": "2a75fa8e6fbfc537096e8343a6d9b1027471e79cf74cd19d72a98eb5c6a261fa",
+      "bytes": 622248,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "derivedFrom": "pair-1-before",
+      "generatedAt": "2026-12-08T06:30:00.000Z",
+      "height": 768,
+      "id": "pair-1-after",
+      "mime": "image/jpeg",
+      "model": "gemini-nano-banana-2.1",
+      "origin": "ai",
+      "path": "public/media/creative-direction/pair-1-after.jpg",
+      "placement": "hero",
+      "promptSha256": "80b5cbd59fdac9ac4fa9e1736b54327cb277ec76c587dc86af11e47c0e60aad4",
+      "responseId": "image-generator:77fe7dbb-6d06-4c30-88eb-2947988911b0",
+      "sha256": "d1d27b1562b201913dc1ff1c815c9ba59ad11ee7733354e901df68c9855085c0",
+      "tags": [
+        "hero"
+      ],
+      "width": 1376
+    },
+    {
+      "alt": "Before: minimalist ceramic mug and brushed aluminum lamp on a travertine desk under flat overcast studio light.",
+      "briefPath": "design/assets/briefs/pair-1-before.brief.json",
+      "briefSha256": "e55126747a32f235c7e0f5f6e9a79125d49ebcb484764bf9373aef9796b60130",
+      "bytes": 596298,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "generatedAt": "2026-12-08T06:30:00.000Z",
+      "height": 768,
+      "id": "pair-1-before",
+      "mime": "image/jpeg",
+      "model": "gemini-nano-banana-2.1",
+      "origin": "ai",
+      "path": "public/media/creative-direction/pair-1-before.jpg",
+      "placement": "marketing",
+      "promptSha256": "19c7d55ebbad060b514cefafa7aaf36f7722c35cf5abe51c7bfd752d8772c661",
+      "responseId": "image-generator:e6b96aa5-1b93-43e1-9cd0-54a942ba77a2",
+      "sha256": "b04a43e93853147c8e9d1b4c9558af92e7a5655b2442218984310e6e7c265dcb",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "After: ribbed unglazed terracotta vessel replacing the cobalt vase while the oak shelf, brass bookends, linen books, and soft window light remain unchanged.",
+      "briefPath": "design/assets/briefs/pair-2-after.brief.json",
+      "briefSha256": "e8328948c9bade9eb3a426748f7b5a1fbaac5a071957537dff3cf8ccf5c43288",
+      "bytes": 644189,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "derivedFrom": "pair-2-before",
+      "generatedAt": "2026-12-08T06:30:00.000Z",
+      "height": 768,
+      "id": "pair-2-after",
+      "mime": "image/jpeg",
+      "model": "gemini-nano-banana-2.1",
+      "origin": "ai",
+      "path": "public/media/creative-direction/pair-2-after.jpg",
+      "placement": "marketing",
+      "promptSha256": "3b2a5187049b2f5b0e518b68c7d25bdc21a9573f10c3319f2bc00d4fb0e592f1",
+      "responseId": "image-generator:05fcc364-17b3-4846-99e2-6eeacbd800d6",
+      "sha256": "535ae73b96167ce09bf1a5cd02702c772d90966a35c2abb0268685b606859f27",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "Before: matte cobalt ceramic vase centered between brushed brass bookends and linen books on a warm oak shelf.",
+      "briefPath": "design/assets/briefs/pair-2-before.brief.json",
+      "briefSha256": "f804b1dbab83a1e79ff5ba5c71e7b1f81579971d52e028eb79c40728c4a55165",
+      "bytes": 675899,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "generatedAt": "2026-12-08T06:30:00.000Z",
+      "height": 768,
+      "id": "pair-2-before",
+      "mime": "image/jpeg",
+      "model": "gemini-nano-banana-2.1",
+      "origin": "ai",
+      "path": "public/media/creative-direction/pair-2-before.jpg",
+      "placement": "marketing",
+      "promptSha256": "c4687ffb65d0871c1e17ddc4753aed9a9f3ab41331a37e30c2216460a9180995",
+      "responseId": "image-generator:a92f6830-03ec-415f-a383-17949f05d73c",
+      "sha256": "4f9078adec1d35f67016d88d14464bfb66f0e59b0b33e16075695bcfbfcf9f9d",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "After: same sunlit terracotta architectural studio poster localized cleanly into Spanish reading ESTUDIO SOLAR in matching bold geometric typography.",
+      "approval": {
+        "approvedAt": "2026-12-08T06:31:00.000Z",
+        "approvedBy": "Ralph",
+        "briefSha256AtApproval": "b43dd791d831a2c43bfb877df3a7158666e117a383cdf99e8b39dad393277c48",
+        "note": "Approved Course 11 Spanish localization ESTUDIO SOLAR poster (C2PA verified)",
+        "sha256AtApproval": "52b0b55b27ce36a971e1cfa2579823b03cdc9bed3ddfa6befc33742c4a61b887"
+      },
+      "briefPath": "design/assets/briefs/pair-3-after.brief.json",
+      "briefSha256": "b43dd791d831a2c43bfb877df3a7158666e117a383cdf99e8b39dad393277c48",
+      "bytes": 626589,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "derivedFrom": "pair-3-before",
+      "generatedAt": "2026-12-08T06:30:00.000Z",
+      "height": 768,
+      "id": "pair-3-after",
+      "mime": "image/jpeg",
+      "model": "gemini-nano-banana-2.1",
+      "origin": "ai",
+      "path": "public/media/creative-direction/pair-3-after.jpg",
+      "placement": "marketing",
+      "promptSha256": "3c70cf77d7ba6547a2f5608b4d8828a276bd97397f603047d25bc0230468e67c",
+      "responseId": "image-generator:8a128438-c33e-4827-9a9e-c0b9a5a9a48a",
+      "sha256": "52b0b55b27ce36a971e1cfa2579823b03cdc9bed3ddfa6befc33742c4a61b887",
+      "tags": [
+        "localized-copy"
+      ],
+      "width": 1376
+    },
+    {
+      "alt": "Before: minimalist architectural studio poster featuring sunlit terracotta geometric arches and crisp bold title reading SOLAR STUDIO.",
+      "briefPath": "design/assets/briefs/pair-3-before.brief.json",
+      "briefSha256": "7535994e1b179835974374619f1a994b182f96eb78db41b54fc9b87c30539006",
+      "bytes": 651028,
+      "c2pa": {
+        "atIngest": true,
+        "container": "jpeg-app11-jumbf",
+        "present": true
+      },
+      "generatedAt": "2026-12-08T06:30:00.000Z",
+      "height": 768,
+      "id": "pair-3-before",
+      "mime": "image/jpeg",
+      "model": "gemini-nano-banana-2.1",
+      "origin": "ai",
+      "path": "public/media/creative-direction/pair-3-before.jpg",
+      "placement": "marketing",
+      "promptSha256": "6f6375dbe886d46ecad2fda76607e365627c1bc8bc2b9708760bc79a3792e7aa",
+      "responseId": "image-generator:05164dbe-79ad-4c18-8c70-402a5c73c050",
+      "sha256": "39b46a063fb183e6d9b44ed141eca769c43d794dd3542c81466e4f5e1c48428e",
+      "tags": [],
+      "width": 1376
+    },
+    {
+      "alt": "GT-Alpaca /faq route at 1440px displaying conclusion-first 40 to 60 word AEO answers backed by connected FAQPage and HowTo JSON-LD @graph.",
+      "author": "Antigravity Code Factory",
+      "bytes": 142697,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 900,
+      "id": "proof-gt-alpaca-faq-1440px",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/faq-1440px.png",
+      "placement": "marketing",
+      "sha256": "dd04d873fb407da76de624fcafa83d0e378a3360de97083f4131e81caa76c569",
+      "tags": [],
+      "width": 1440
+    },
+    {
+      "alt": "GT-Alpaca /farms route at 1440px displaying the 7-species regional farm white-label edition configurator and verified inquiry form.",
+      "author": "Antigravity Code Factory",
+      "bytes": 159242,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 900,
+      "id": "proof-gt-alpaca-farms-configurator-1440px",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/farms-configurator-1440px.png",
+      "placement": "marketing",
+      "sha256": "944c5a115e2fdc6ad43dd12579faad3ca82d0fe1066b09ec2cb62a7acc98533d",
+      "tags": [],
+      "width": 1440
+    },
+    {
+      "alt": "GT-Alpaca /game route at 1440px showcasing the 22-alpaca Herd Explorer, 7 Ibiza routes, and 22 original character songs in crawlable SSR HTML.",
+      "author": "Antigravity Code Factory",
+      "bytes": 158901,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 900,
+      "id": "proof-gt-alpaca-game-1440px",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/game-1440px.png",
+      "placement": "marketing",
+      "sha256": "1e6dd4405ce6cad8a223114d931bff63c5d0f2cbc32261f553a6b0a14cc75502",
+      "tags": [],
+      "width": 1440
+    },
+    {
+      "alt": "Live production flagship hero of The Herd of Ibiza: GT-Alpaca website deployed at gt-alpaca-website.vercel.app after passing all 12 post-deploy smoke tests.",
+      "author": "Antigravity Code Factory",
+      "bytes": 226784,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 900,
+      "id": "proof-gt-alpaca-hero-1440px",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/hero-1440px.png",
+      "placement": "marketing",
+      "sha256": "e9ea9480796992d29b0408838c22865842374ddef385b112eb31209ffae46297",
+      "tags": [],
+      "width": 1440
+    },
+    {
+      "alt": "GT-Alpaca website rendered at 375px mobile phone width showing stacked hero controls, readable typography, and zero horizontal overflow.",
+      "author": "Antigravity Code Factory",
+      "bytes": 85239,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 812,
+      "id": "proof-gt-alpaca-hero-375px",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/hero-375px.png",
+      "placement": "marketing",
+      "sha256": "0a69a2abebedbc999646163651c4fe4a33fbd88c552351b23385933de6a1f4eb",
+      "tags": [],
+      "width": 375
+    },
+    {
+      "alt": "GT-Alpaca website rendered at 768px tablet width with crisp single-line navigation, responsive hero stage, and zero horizontal overflow.",
+      "author": "Antigravity Code Factory",
+      "bytes": 176680,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 1024,
+      "id": "proof-gt-alpaca-hero-768px",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/hero-768px.png",
+      "placement": "marketing",
+      "sha256": "c882c728898289cef026c18b28cf61a5d25d9e4da3130e7aa74843a0f5b2adaa",
+      "tags": [],
+      "width": 768
+    },
+    {
+      "alt": "GT-Alpaca homepage rendered in Dark Espresso polarity showing WCAG AAA contrast semantic text tokens paired with the sunlit Mediterranean 3D alpaca hero.",
+      "author": "Antigravity Code Factory",
+      "bytes": 230471,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 900,
+      "id": "proof-gt-alpaca-hero-dark-polarity",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/hero-dark-polarity.png",
+      "placement": "marketing",
+      "sha256": "c852acb87325fafb6987acd99427d5b271de0a5c9b9fb2ff512fa43a85beebe0",
+      "tags": [],
+      "width": 1440
+    },
+    {
+      "alt": "Lower sections of the GT-Alpaca website in Dark Espresso mode demonstrating crisp >= 7.62:1 WCAG contrast on all cards, headings, and interactive buttons.",
+      "author": "Antigravity Code Factory",
+      "bytes": 382061,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 900,
+      "id": "proof-gt-alpaca-hero-dark-scrolled",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/hero-dark-scrolled.png",
+      "placement": "marketing",
+      "sha256": "c104f32df3484788fc29744898dc66cfa12e3497e30eb396c47d4d0687515f39",
+      "tags": [],
+      "width": 1440
+    },
+    {
+      "alt": "GT-Alpaca /sponsors route at 1440px displaying child-safe, cookie-free first-party sponsorship pillars and zero-PII Media Kit preview.",
+      "author": "Antigravity Code Factory",
+      "bytes": 142800,
+      "c2pa": {
+        "atIngest": false,
+        "container": null,
+        "present": false
+      },
+      "height": 900,
+      "id": "proof-gt-alpaca-sponsors-1440px",
+      "mime": "image/png",
+      "origin": "human",
+      "path": "public/media/proof-pack/gt-alpaca/sponsors-1440px.png",
+      "placement": "marketing",
+      "sha256": "0f07a04f680cbb38559c750d493baa62d722583982939d613df21fedcc78e6a5",
+      "tags": [],
+      "width": 1440
+    }
+  ],
+  "version": 1
+}

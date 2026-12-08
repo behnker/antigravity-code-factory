@@ -24,10 +24,11 @@ import {
   X,
 } from "lucide-react";
 import { parseImportedProgress } from "@/lib/prompt-engine";
-import type {
-  Course,
-  LearnerProgress,
-  LearningDepthMode,
+import {
+  isAllowedImageUrl,
+  type Course,
+  type LearnerProgress,
+  type LearningDepthMode,
 } from "@/lib/schemas";
 import { CourseEmblem, getCourseVisualTheme } from "./CourseEmblem";
 import { CourseIllustrationBanner } from "./CourseIllustrationBanner";
@@ -1048,6 +1049,64 @@ export function CourseCurriculumStudio({
                                   </div>
                                 )}
                               </>
+                            )}
+
+                            {step.beforeAfterPair && (
+                              <figure
+                                data-testid={`course-before-after-${step.beforeAfterPair.id}`}
+                                className="rounded-2xl border border-glass-border bg-void-900/75 p-4 sm:p-5"
+                              >
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                  <h6 className="font-mono text-xs font-semibold uppercase tracking-wider text-violet-glow">
+                                    Before / After · {step.beforeAfterPair.title}
+                                  </h6>
+                                  <span className="rounded-full border border-glass-border bg-void-950/80 px-2.5 py-0.5 font-mono text-xs text-ink-secondary">
+                                    {step.beforeAfterPair.before.width}×
+                                    {step.beforeAfterPair.before.height}
+                                  </span>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                  {(
+                                    [
+                                      step.beforeAfterPair.before,
+                                      step.beforeAfterPair.after,
+                                    ] as const
+                                  ).map((img, idx) => (
+                                    <div
+                                      key={`${step.beforeAfterPair!.id}-${idx}`}
+                                      className="overflow-hidden rounded-xl border border-glass-border bg-void-950"
+                                    >
+                                      <div className="border-b border-glass-border bg-void-900/80 px-3 py-1.5 font-mono text-xs font-semibold text-ink-primary">
+                                        {img.label}
+                                      </div>
+                                      {isAllowedImageUrl(img.src) ? (
+                                        /* eslint-disable-next-line @next/next/no-img-element */
+                                        <img
+                                          src={img.src}
+                                          alt={img.alt}
+                                          width={img.width}
+                                          height={img.height}
+                                          loading="lazy"
+                                          className="block h-auto w-full object-cover"
+                                        />
+                                      ) : (
+                                        <div
+                                          role="alert"
+                                          className="p-4 text-xs text-rose-glow"
+                                        >
+                                          Blocked image URL outside local media
+                                          allowlist.
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <figcaption className="mt-3 text-xs leading-relaxed text-ink-secondary">
+                                  {step.beforeAfterPair.caption}
+                                </figcaption>
+                              </figure>
                             )}
 
                             {step.proofGallery && (

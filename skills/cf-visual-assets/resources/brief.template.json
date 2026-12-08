@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "starter-studio-product",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a matte anodized aluminum espresso tamper resting beside a ceramic demitasse cup",
+    "action": "catching soft morning window light across brushed metal grain",
+    "location": "on a warm travertine stone countertop in an airy minimalist studio",
+    "composition": "three-quarter tabletop eye-level frame with generous negative space on the left for editorial copy",
+    "style": "clean editorial studio product photography"
+  },
+  "creativeDirection": {
+    "lighting": "diffused north-facing key light from camera right with gentle warm bounce fill",
+    "camera": "medium-format digital studio camera",
+    "lens": "85mm macro prime at f/4 for crisp subject focus and soft background falloff",
+    "colorGrade": "neutral natural highlights with warm stone shadows",
+    "materials": ["brushed anodized aluminum", "matte glazed stoneware", "honed travertine"]
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/starter-studio-product.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Brushed anodized aluminum espresso tamper next to a ceramic demitasse cup on a warm travertine countertop in soft morning studio light.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": []
+}

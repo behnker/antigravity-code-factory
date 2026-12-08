@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "freeTextCases": [
+    {
+      "id": "academy-golden-seed",
+      "text": "A busy street with no cars, 4k",
+      "expectedCodes": ["NEGATIVE_FRAMING", "QUALITY_TAG_ONLY", "WEAK_LEAD_VERB"]
+    },
+    {
+      "id": "clean-natural-prose",
+      "text": "Photograph a sunlit cobblestone street at dawn with warm shadows across empty limestone facades using a 35mm prime lens.",
+      "expectedCodes": []
+    },
+    {
+      "id": "unquoted-text-only",
+      "text": "Design a vintage travel poster that reads IBIZA SUNRISE at the top in bold serif type.",
+      "expectedCodes": ["UNQUOTED_ONIMAGE_TEXT"]
+    },
+    {
+      "id": "quoted-text-clean",
+      "text": "Design a vintage travel poster that reads \"IBIZA SUNRISE\" at the top in bold serif type.",
+      "expectedCodes": []
+    },
+    {
+      "id": "tag-soup-and-quality",
+      "text": "Create neon skyline, wet street, cybernetic tower, misty night, masterpiece, ultra detailed",
+      "expectedCodes": ["QUALITY_TAG_ONLY", "TAG_SOUP"]
+    },
+    {
+      "id": "negative-without-avoid",
+      "text": "Render a calm glass studio desk without clutter and never showing harsh glare.",
+      "expectedCodes": ["NEGATIVE_FRAMING"]
+    }
+  ],
+  "fixtureCases": {
+    "bad-unknown-model.brief.json": ["UNKNOWN_MODEL"],
+    "bad-aspect-ratio.brief.json": ["UNSUPPORTED_ASPECT_RATIO"],
+    "bad-image-size.brief.json": ["UNSUPPORTED_IMAGE_SIZE"],
+    "bad-too-many-refs.brief.json": ["TOO_MANY_REFERENCES"],
+    "bad-edit-no-preserve.brief.json": ["EDIT_MISSING_PRESERVE"],
+    "bad-edit-no-base.brief.json": ["EDIT_MISSING_BASE"],
+    "bad-missing-ref.brief.json": ["REFERENCE_NOT_FOUND"],
+    "bad-unquoted-text.brief.json": ["UNQUOTED_ONIMAGE_TEXT"],
+    "bad-missing-hero-tag.brief.json": ["TAG_REQUIRED"],
+    "bad-missing-grounded-tag.brief.json": ["TAG_REQUIRED"],
+    "bad-missing-localized-tag.brief.json": ["TAG_REQUIRED"],
+    "bad-decorative-alt.brief.json": ["DECORATIVE_ALT_NOT_EMPTY"],
+    "bad-missing-alt.brief.json": ["MISSING_ALT"],
+    "bad-negative-framing.brief.json": ["NEGATIVE_FRAMING"],
+    "bad-weak-verb.brief.json": ["WEAK_LEAD_VERB"],
+    "bad-tag-soup.brief.json": ["TAG_SOUP"],
+    "bad-quality-tag.brief.json": ["QUALITY_TAG_ONLY"]
+  }
+}

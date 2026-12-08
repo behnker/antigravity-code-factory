@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bad-unknown-model",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a matte stoneware vase resting on a warm travertine studio plinth"
+  },
+  "output": {
+    "model": "gemini-unknown-legacy",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-unknown-model.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Matte stoneware vase on a warm travertine plinth."
+  },
+  "tags": []
+}

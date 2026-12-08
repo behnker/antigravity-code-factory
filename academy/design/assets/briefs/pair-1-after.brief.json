@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "pair-1-after",
+  "operation": "edit",
+  "baseImage": "public/media/creative-direction/pair-1-before.jpg",
+  "change": [
+    "shift flat overcast studio daylight to rich warm golden-hour sunlight streaming from camera left",
+    "cast long warm diagonal window shadows and golden highlights along the ceramic glaze and aluminum lamp"
+  ],
+  "preserve": [
+    "exact ceramic mug shape, glaze, and placement",
+    "exact brushed aluminum desk lamp geometry and angle",
+    "honed travertine stone desk surface and camera framing"
+  ],
+  "intent": {
+    "verb": "Edit",
+    "subject": "the ceramic mug and brushed aluminum desk lamp still life with warm golden-hour window sunlight"
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "public/media/creative-direction/pair-1-after.jpg"
+  },
+  "usage": {
+    "placement": "hero",
+    "alt": "After: same ceramic mug and brushed aluminum lamp on a travertine desk now illuminated by warm golden-hour sunlight with long soft shadows.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": ["hero"]
+}

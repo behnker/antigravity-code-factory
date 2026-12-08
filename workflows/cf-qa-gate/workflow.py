@@ -31,6 +31,7 @@ _ALLOWED_ARG_KEYS = frozenset(
         "preview_url",
         "run_browser_audit",
         "design_md_base_ref",
+        "visual_assets_manifest",
     }
 )
 _PREVIEW_URL_RE = re.compile(r"\Ahttps?://[A-Za-z0-9._-]+(:[0-9]+)?(/.*)?\Z")
@@ -41,6 +42,8 @@ _GIT_SHOW_TIMEOUT_S = 10
 _ADAPTER_TIMEOUT_S = 30
 _MAX_DESIGN_MD_BYTES = 512 * 1024
 _ADAPTER_REL_PARTS = ("skills", "cf-design-tokens", "scripts", "designmd-adapter.mjs")
+_VISUAL_AUDIT_REL_PARTS = ("skills", "cf-visual-assets", "scripts", "audit-visual-assets.mjs")
+_DEFAULT_VISUAL_MANIFEST_REL = "design/assets/assets.manifest.json"
 DESIGN_GATE_NOT_INSTALLED_NOTE = "design gate skipped: adapter not installed"
 _DETAIL_MAX = 300
 
@@ -98,6 +101,13 @@ def validate_qa_args(raw_args: Any) -> dict[str, Any]:
     if raw_args.get("design_md_base_ref") is not None:
         design_md_base_ref = validate_design_ref(raw_args["design_md_base_ref"])
 
+    visual_assets_manifest: str | None = None
+    if raw_args.get("visual_assets_manifest") is not None:
+        raw_manifest = raw_args["visual_assets_manifest"]
+        if not isinstance(raw_manifest, str) or len(raw_manifest.strip()) > 260:
+            raise ValueError("visual_assets_manifest must be a string (<= 260 chars)")
+        visual_assets_manifest = _validate_rel_path(raw_manifest, "visual_assets_manifest")
+
     return {
         "target_dir": target_dir,
         "spec_path": spec_path,
@@ -105,6 +115,7 @@ def validate_qa_args(raw_args: Any) -> dict[str, Any]:
         "preview_url": preview_url,
         "run_browser_audit": run_browser_audit,
         "design_md_base_ref": design_md_base_ref,
+        "visual_assets_manifest": visual_assets_manifest,
     }
 
 
@@ -330,6 +341,117 @@ def run_design_gate(
     return evaluate_design_diff(res.returncode, res.stdout or "", res.stderr or "", ref)
 
 
+def _parse_visual_audit_verdict(stdout: str) -> dict[str, Any] | None:
+    """Parse and shape-check audit-visual-assets.mjs --json stdout."""
+    text = (stdout or "").strip()
+    candidates = [text] + [ln.strip() for ln in reversed(text.splitlines()) if ln.strip()]
+    for cand in candidates:
+        try:
+            obj = json.loads(cand)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        if (
+            obj.get("verdict") in ("PASS", "FAIL")
+            and isinstance(obj.get("counts"), dict)
+            and isinstance(obj.get("findings"), list)
+        ):
+            return obj
+    return None
+
+
+def evaluate_visual_assets_audit(
+    returncode: int, stdout: str, stderr: str = ""
+) -> dict[str, Any]:
+    """Pure decision logic mapping audit-visual-assets.mjs output to SHIP/BLOCK."""
+    blocking: list[str] = []
+    non_blocking: list[str] = []
+    parsed = _parse_visual_audit_verdict(stdout) if returncode in (0, 1) else None
+    if parsed is None:
+        reason = _short(stderr) or "no parseable audit-visual-assets verdict on stdout"
+        return {
+            "status": "ERROR",
+            "blocking": [f"Visual assets gate failed (exit {returncode}): {reason}"],
+            "non_blocking": [],
+        }
+
+    for finding in parsed["findings"]:
+        if not isinstance(finding, dict):
+            continue
+        code = str(finding.get("code", "UNKNOWN"))
+        sev = str(finding.get("severity", "error")).lower()
+        msg = _short(finding.get("message", ""))
+        fpath = str(finding.get("path", ""))
+        label = f"Visual asset {code} ({fpath}): {msg}" if fpath else f"Visual asset {code}: {msg}"
+        if sev == "warning":
+            non_blocking.append(label)
+        else:
+            blocking.append(label)
+
+    is_fail = parsed["verdict"] != "PASS" or returncode != 0 or bool(blocking)
+    if is_fail and not blocking:
+        blocking.append(f"Visual assets gate failed with verdict={parsed['verdict']} (exit {returncode})")
+
+    return {
+        "status": "BLOCK" if is_fail else "PASS",
+        "blocking": blocking,
+        "non_blocking": non_blocking,
+    }
+
+
+def _resolve_visual_audit_manifest(
+    validated: dict[str, Any], cwd: str | None = None
+) -> tuple[pathlib.Path, str | None]:
+    target = (pathlib.Path(cwd or os.getcwd()) / validated["target_dir"]).resolve()
+    explicit = validated.get("visual_assets_manifest")
+    if explicit:
+        return target, explicit
+    default_manifest = target / _DEFAULT_VISUAL_MANIFEST_REL
+    if default_manifest.is_file() and not default_manifest.is_symlink():
+        return target, _DEFAULT_VISUAL_MANIFEST_REL
+    return target, None
+
+
+def run_visual_assets_gate(
+    validated: dict[str, Any],
+    *,
+    runner: Callable[..., Any] | None = None,
+    plugin_root: pathlib.Path | None = None,
+    cwd: str | None = None,
+) -> dict[str, Any] | None:
+    """Run audit-visual-assets.mjs synchronously (for unit tests / non-tool contexts)."""
+    target, manifest_rel = _resolve_visual_audit_manifest(validated, cwd=cwd)
+    if manifest_rel is None:
+        return None
+    root = plugin_root if plugin_root is not None else _resolve_plugin_root()
+    script = root.joinpath(*_VISUAL_AUDIT_REL_PARTS) if root is not None else None
+    if script is None or not script.is_file():
+        return {
+            "status": "ERROR",
+            "blocking": ["Visual assets gate failed: audit-visual-assets.mjs not found in plugin root"],
+            "non_blocking": [],
+        }
+    run = runner or subprocess.run
+    try:
+        res = run(
+            ["node", str(script), "--root", str(target), "--manifest", manifest_rel, "--json"],
+            cwd=str(target),
+            capture_output=True,
+            text=True,
+            timeout=_ADAPTER_TIMEOUT_S,
+            check=False,
+            shell=False,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return {
+            "status": "ERROR",
+            "blocking": [f"Visual assets gate failed: {_short(exc)}"],
+            "non_blocking": [],
+        }
+    return evaluate_visual_assets_audit(res.returncode, res.stdout or "", res.stderr or "")
+
+
 def _clean_str_list(raw: Any) -> list[str]:
     if not isinstance(raw, list):
         return []
@@ -350,8 +472,9 @@ def synthesize_qa_verdict(
     browser_res: dict[str, Any] | None,
     validated_args: dict[str, Any],
     design_res: dict[str, Any] | None = None,
+    visual_assets_res: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Synthesize reviewer, tester, optional browser and design-gate results into SHIP/BLOCK."""
+    """Synthesize reviewer, tester, optional browser, design, and visual-asset gate results into SHIP/BLOCK."""
     blocking: list[str] = []
     non_blocking: list[str] = []
 
@@ -373,6 +496,10 @@ def synthesize_qa_verdict(
     if isinstance(design_res, dict):
         blocking.extend(_clean_str_list(design_res.get("blocking")))
         non_blocking.extend(_clean_str_list(design_res.get("non_blocking")))
+
+    if isinstance(visual_assets_res, dict):
+        blocking.extend(_clean_str_list(visual_assets_res.get("blocking")))
+        non_blocking.extend(_clean_str_list(visual_assets_res.get("non_blocking")))
 
     viewports_verified: list[int] = []
     browser_ok = True
@@ -429,11 +556,17 @@ def synthesize_qa_verdict(
         if isinstance(design_res, dict)
         else ""
     )
+    visual_note = (
+        f"Visual assets gate: {visual_assets_res.get('status', 'UNKNOWN')}. "
+        if isinstance(visual_assets_res, dict)
+        else ""
+    )
     answerability = (
         f"QA Gate {verdict} for target '{validated_args['target_dir']}'. "
         f"Verification '{validated_args['verify_cmd']}' passed={checks_passed}. "
         f"Blocking defects: {len(deduped_blocking)}. "
         + design_note
+        + visual_note
         + (f"Review: {review_summary} " if review_summary else "")
         + (f"Tests: {test_summary}" if test_summary else "")
     ).strip()
@@ -479,6 +612,14 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
         design_res = run_design_gate(validated)
         if design_res is not None:
             log(f"Design gate status: {design_res.get('status')}")
+
+    visual_assets_res: dict[str, Any] | None = None
+    _va_target, va_manifest = _resolve_visual_audit_manifest(validated)
+    if va_manifest is not None:
+        phase("Visual Assets Provenance Gate")
+        visual_assets_res = run_visual_assets_gate(validated)
+        if visual_assets_res is not None:
+            log(f"Visual assets gate status: {visual_assets_res.get('status')}")
 
     phase("Decoupled Parallel QA")
     review_schema = {
@@ -594,7 +735,9 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
     browser_res = results[2] if include_browser and len(results) > 2 else None
 
     phase("Verdict Synthesis")
-    verdict_obj = synthesize_qa_verdict(review_res, tester_res, browser_res, validated, design_res)
+    verdict_obj = synthesize_qa_verdict(
+        review_res, tester_res, browser_res, validated, design_res, visual_assets_res
+    )
     log(json.dumps(verdict_obj))
     print(json.dumps(verdict_obj))
     return verdict_obj

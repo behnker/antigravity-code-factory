@@ -589,12 +589,12 @@ describe("InteractiveMicroLab UI rendering & completion persistence", () => {
   });
 });
 
-describe("All 11 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
-  it("verifies Courses 00–09 have playable MP4 files and posters on disk, Course 10 is coming_soon, and Courses 00–05, 07, 08, 09, 10 include Micro-Labs", () => {
+describe("All 12 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
+  it("verifies Courses 00–09 & 11 have playable MP4 files and posters on disk, Course 10 is coming_soon, and Courses 00–05, 07, 08, 09, 10, 11 include Micro-Labs", () => {
     const courses = loadAllCourseBundles();
-    // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).
-    expect(courses).toHaveLength(11);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    // v3.4.0 (spec visual-assets-spec §5.1): 11 -> 12 courses (Course 11 creative-direction).
+    expect(courses).toHaveLength(12);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 
     for (const course of courses) {
       // v3.3.0 (spec design-md-integration §5.1): Course 10 ships with "no video"; the exception is
@@ -634,6 +634,12 @@ describe("All 11 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () =
       }
       if (course.number === 9) {
         expect(course.microLab?.kind).toBe("ci-budget-sarif");
+      }
+      if (course.number === 11) {
+        expect(course.slug).toBe("creative-direction");
+        expect(course.video.embedUrl).toBe("/media/creative-direction-explainer.mp4");
+        expect(course.video.posterSrc).toBe("/media/creative-direction/pair-1-after.jpg");
+        expect(course.microLab?.kind).toBe("image-brief-lab");
       }
     }
   });

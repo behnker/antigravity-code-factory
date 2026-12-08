@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bad-missing-alt",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a ceramic pour-over coffee dripper resting on a warm travertine studio counter"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-missing-alt.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": ""
+  },
+  "tags": []
+}

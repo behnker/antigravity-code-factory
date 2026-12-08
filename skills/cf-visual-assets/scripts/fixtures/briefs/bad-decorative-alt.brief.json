@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bad-decorative-alt",
+  "operation": "generate",
+  "intent": {
+    "verb": "Render",
+    "subject": "soft undulating translucent glass waves in pale pine and warm sand tones"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-decorative-alt.jpg"
+  },
+  "usage": {
+    "placement": "decorative",
+    "alt": "Decorative glass waves background texture"
+  },
+  "tags": []
+}

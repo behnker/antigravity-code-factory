@@ -9,7 +9,7 @@
 AI-generated images (Nano Banana via the Gemini API) are now part of Factory deliverables: website heroes, Academy art, product video keyframes. Nothing governs them. Prompts aren't reproducible. Google's C2PA metadata can be stripped without anyone noticing. Dimensions drift from what was declared, which causes layout shift. High-risk content (people, logos, claims from web search, translated copy, hero imagery) never gets human sign-off. Google's prompting guide gives clear, checkable rules, but nothing enforces them.
 
 ## Decision
-1. **Add a 21st skill, `cf-visual-assets`, that governs images but never generates them.** Generation goes through the installed Gemini API plugin (`gemini-api image`). The plugin itself keeps no keys, makes no network calls, and has zero dependencies.
+1. **Add a 22nd skill (`cf-visual-assets`; originally numbered 21st before `cf-design-extract` landed as #21 in `a471eec`), that governs images but never generates them.** Generation goes through the installed Gemini API plugin (`gemini-api image`) or Antigravity's built-in `image-generator` subagent. The plugin itself keeps no keys, makes no network calls, and has zero dependencies.
 2. **Make `ImageBrief` JSON the source of truth.** It's a discriminated union over the guide's five operations. Prompts are composed from it deterministically and committed.
 3. **Use a dated, pinned `model-capabilities.json`.** It includes the full output-dimension table, because the named aspect ratio isn't exact (16:9 → 1376×768). The dimension gate compares against this table, not a calculated ratio.
 4. **Keep a hash-bound manifest** (`assets.manifest.json`). Sign-off records `sha256AtApproval`, so changing the bytes invalidates it. `approve` and direct manifest edits are `force_ask` in `hitl-gate.py`, so an agent can't approve its own output.
@@ -36,4 +36,14 @@ AI-generated images (Nano Banana via the Gemini API) are now part of Factory del
   - v3.6.0+: keyframe → Omni/Veo → Lyria pipeline.
 
 ## Task 0 Probe Log
-_To be filled in: model · format · `readImageInfo().c2pa` · date · operator._
+
+| Model | Format | Output Dims | `readImageInfo().c2pa` | `c2paEmbedded` | Date | Operator & Method |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| `gemini-nano-banana-2.1` | `image/jpeg` | `1376x768` (`16:9` `1K`) | `{ "present": true, "container": "jpeg-app11-jumbf" }` (`APP11` `0xFFEB`, `15,023 B` JUMBF `jumb`/`c2pa` payload + SynthID) | `true` | `2026-12-07` | Ralph (human-approved Antigravity `image-generator` subagent probe `c2pa_probe_1796709811874.jpg`; raw bytes inspected unmodified) |
+| `gemini-3.1-flash-lite-image` | `image/jpeg` / `image/png` | `1K` table (14 ratios; `2K`/`4K` unsupported) | Confirmed via official Gemini API model doc (`gemini-3.1-flash-lite-image.md`: *"SynthID watermarking (Always On) + C2PA"*) + shared Nano Banana C2PA stack | `true` | `2026-12-07` | Ralph (docs-verified + Nano Banana probe; `gemini-api` CLI not installed locally) |
+| `gemini-3-pro-image` | `image/jpeg` / `image/png` | `1K`/`2K`/`4K` table (10 ratios) | Shared Nano Banana C2PA + SynthID generation stack; `audit-visual-assets.mjs` additionally enforces `atIngest === true` stripping checks | `true` | `2026-12-07` | Ralph (docs-verified + Nano Banana probe; `gemini-api` CLI not installed locally) |
+
+**Docs re-verification (`2026-12-07`, `gemini-api-guides/image-generation.md` & model cards):**
+- Confirmed `gemini-nano-banana-2.1` supports `imageSizes: ["1K", "2K", "4K"]` (`512` is **not** supported on 2.1; it belonged to legacy `gemini-3.1-flash-image`), 14 aspect ratios, and `maxReferences: 14` (10 objects + 4 characters).
+- Confirmed `gemini-3.1-flash-lite-image` supports `imageSizes: ["1K"]` (`2K`/`4K` unsupported), 14 aspect ratios, and `maxReferences: 1` (single-image local edits; not optimized for multi-reference composition).
+- Confirmed `gemini-3-pro-image` supports `imageSizes: ["1K", "2K", "4K"]`, 10 aspect ratios (no `1:4`, `4:1`, `1:8`, `8:1`), and `maxReferences: 14` (6 objects + 5 characters + 3 style).

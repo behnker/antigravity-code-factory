@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "bad-edit-no-preserve",
+  "operation": "edit",
+  "baseImage": "skills/cf-visual-assets/scripts/fixtures/briefs/refs/base-studio.placeholder",
+  "preserve": [],
+  "change": ["shift the rim light from cool cyan to warm amber"],
+  "intent": {
+    "verb": "Edit",
+    "subject": "the studio prism still life with warm amber rim light"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-edit-no-preserve.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Frosted glass prism on dark slate relit in warm amber."
+  },
+  "tags": []
+}

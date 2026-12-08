@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "pair-1-before",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a matte cream handmade ceramic mug resting beside a minimalist brushed anodized aluminum desk lamp",
+    "action": "standing quietly on a honed travertine stone desk with clean negative space on the left",
+    "location": "inside an airy minimalist studio bathed in flat diffused overcast north-facing daylight",
+    "composition": "three-quarter tabletop eye-level frame with balanced architectural proportions",
+    "style": "editorial studio product photography"
+  },
+  "creativeDirection": {
+    "lighting": "flat diffused north-facing overcast studio daylight with soft neutral shadows",
+    "camera": "medium-format digital studio camera",
+    "lens": "85mm prime lens at f/4 for crisp subject detail and gentle depth falloff",
+    "colorGrade": "neutral natural daylight with subtle warm travertine undertones",
+    "materials": ["matte cream glazed stoneware", "brushed anodized aluminum", "honed travertine stone"]
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "public/media/creative-direction/pair-1-before.jpg"
+  },
+  "usage": {
+    "placement": "marketing",
+    "alt": "Before: minimalist ceramic mug and brushed aluminum lamp on a travertine desk under flat overcast studio light.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": []
+}

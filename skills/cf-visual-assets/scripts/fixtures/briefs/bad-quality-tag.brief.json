@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "bad-quality-tag",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a brushed aluminum espresso tamper on a honed travertine surface",
+    "style": "editorial studio product photography in 8k hyperrealistic detail"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-quality-tag.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Brushed aluminum espresso tamper on a honed travertine counter."
+  },
+  "tags": []
+}

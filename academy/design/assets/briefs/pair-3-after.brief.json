@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "pair-3-after",
+  "operation": "typographic",
+  "intent": {
+    "verb": "Translate",
+    "subject": "the sunlit terracotta geometric arch architectural studio poster into Spanish while preserving identical layout, arches, paper stock, and bold geometric typography",
+    "composition": "balanced widescreen Swiss poster grid matching the English original margins and arch geometry",
+    "style": "minimalist modernist architectural screenprint poster design"
+  },
+  "creativeDirection": {
+    "lighting": "even flat studio reproduction light preserving crisp paper grain",
+    "materials": ["warm off-white cotton archival paper", "flat mineral terracotta and ochre ink", "deep charcoal print ink"]
+  },
+  "text": [
+    {
+      "content": "ESTUDIO SOLAR",
+      "font": "bold geometric grotesk sans-serif",
+      "language": "es",
+      "placement": "upper center above the geometric arches"
+    }
+  ],
+  "localize": ["es"],
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "public/media/creative-direction/pair-3-after.jpg"
+  },
+  "usage": {
+    "placement": "marketing",
+    "alt": "After: same sunlit terracotta architectural studio poster localized cleanly into Spanish reading ESTUDIO SOLAR in matching bold geometric typography.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": ["localized-copy"]
+}

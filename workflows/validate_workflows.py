@@ -71,6 +71,11 @@ def _validate_args_schema(schema: Any, workflow_name: str) -> list[str]:
         if not isinstance(parts, dict) or parts.get("maxItems", 99) > 5:
             errors.append("'cf-implement-spec' args.properties.partitions.maxItems must be <= 5")
 
+    if workflow_name == "cf-qa-gate" and isinstance(props, dict):
+        va_prop = props.get("visual_assets_manifest")
+        if not isinstance(va_prop, dict) or va_prop.get("type") != "string":
+            errors.append("'cf-qa-gate' args.properties.visual_assets_manifest must be a string schema")
+
     return errors
 
 

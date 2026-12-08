@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "pair-2-after",
+  "operation": "edit",
+  "baseImage": "public/media/creative-direction/pair-2-before.jpg",
+  "change": [
+    "replace the central matte cobalt ceramic vase with a ribbed unglazed warm terracotta clay vessel of matching height and footprint"
+  ],
+  "preserve": [
+    "natural white-oak floating wall shelf and grain",
+    "both brushed brass geometric bookends and all three linen-bound books",
+    "soft plaster wall texture, diffused morning window light, and exact camera framing"
+  ],
+  "intent": {
+    "verb": "Replace",
+    "subject": "the central cobalt ceramic vase with a ribbed unglazed terracotta vessel while keeping the shelf scene locked"
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "public/media/creative-direction/pair-2-after.jpg"
+  },
+  "usage": {
+    "placement": "marketing",
+    "alt": "After: ribbed unglazed terracotta vessel replacing the cobalt vase while the oak shelf, brass bookends, linen books, and soft window light remain unchanged.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": []
+}

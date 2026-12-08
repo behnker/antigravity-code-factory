@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "pair-2-before",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a matte cobalt blue ceramic vase centered between two solid brushed brass geometric bookends holding three linen-bound books",
+    "action": "resting cleanly along a warm natural white-oak floating wall shelf",
+    "location": "against a soft lime-washed plaster wall in a calm architectural studio",
+    "composition": "centered architectural eye-level still-life framing with generous breathing room",
+    "style": "editorial architectural interior photography"
+  },
+  "creativeDirection": {
+    "lighting": "soft diffused morning window light entering from camera left",
+    "camera": "medium-format architectural studio camera",
+    "lens": "85mm prime lens at f/4 capturing crisp surface grain with gentle background falloff",
+    "colorGrade": "calm warm neutral tones anchored by deep matte cobalt",
+    "materials": ["matte cobalt ceramic", "brushed solid brass", "woven linen bookcloth", "white-oak timber"]
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "public/media/creative-direction/pair-2-before.jpg"
+  },
+  "usage": {
+    "placement": "marketing",
+    "alt": "Before: matte cobalt ceramic vase centered between brushed brass bookends and linen books on a warm oak shelf.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": []
+}

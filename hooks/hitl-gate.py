@@ -82,6 +82,10 @@ HIGH_IMPACT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(r"(?:^|[\s;&|()])(?:\S*/)?verify_skills_lock\.py\b[^\n;&|]*\s--update(?:\s|=|$)", re.IGNORECASE),
     ),
     (
+        "visual-asset approve",
+        re.compile(r"(?:^|[\s;&|()])(?:\S*/)?record-asset\.mjs\s+approve\b", re.IGNORECASE),
+    ),
+    (
         "database migration",
         re.compile(
             r"(?:^|[\s;&|()])(?:"
@@ -106,6 +110,47 @@ DRY_RUN_EXEMPT_LABELS = {
     "cloudflare deploy/delete",
     "supabase deploy/db mutation",
 }
+
+FILE_WRITE_TOOL_NAMES = frozenset(
+    {
+        "write_file",
+        "edit_file",
+        "write_to_file",
+        "replace_file_content",
+        "multi_replace_file_content",
+    }
+)
+VISUAL_ASSET_MANIFEST_RE = re.compile(r"(?:^|/)design/assets/assets\.manifest\.json$", re.IGNORECASE)
+VISUAL_ASSET_APPROVE_REASON = (
+    "Human sign-off for a Human-Lit visual asset — confirm you reviewed the image."
+)
+VISUAL_ASSET_MANIFEST_REASON = (
+    "Human sign-off for a Human-Lit visual asset — direct edits to "
+    "design/assets/assets.manifest.json require explicit human confirmation "
+    "(use record-asset.mjs approve)."
+)
+
+
+def _visual_asset_gate_disabled() -> bool:
+    return os.environ.get("CF_DISABLE_VISUAL_ASSET_GATE", "").strip().lower() in (
+        "1",
+        "true",
+        "on",
+        "yes",
+    )
+
+
+def evaluate_file_write(file_path: str) -> dict[str, Any]:
+    """Gate direct edits to design/assets/assets.manifest.json (spec §3.10)."""
+    if _visual_asset_gate_disabled():
+        return {"decision": "allow"}
+    normalized = file_path.replace("\\", "/").strip()
+    if normalized and VISUAL_ASSET_MANIFEST_RE.search(normalized):
+        return {
+            "decision": "force_ask",
+            "reason": VISUAL_ASSET_MANIFEST_REASON,
+        }
+    return {"decision": "allow"}
 
 SEGMENT_SPLITTER = re.compile(r"(?:&&|\|\||[;\n|])")
 DRY_RUN_FLAG = re.compile(r"(?:^|\s)--dry-run(?:\s|$)", re.IGNORECASE)
@@ -390,8 +435,15 @@ def evaluate_command(
             is_dry_run = bool(DRY_RUN_FLAG.search(seg))
             for label, pattern in HIGH_IMPACT_PATTERNS:
                 if pattern.search(seg):
+                    if label == "visual-asset approve" and _visual_asset_gate_disabled():
+                        continue
                     if is_dry_run and label in DRY_RUN_EXEMPT_LABELS:
                         continue
+                    if label == "visual-asset approve":
+                        return {
+                            "decision": "force_ask",
+                            "reason": VISUAL_ASSET_APPROVE_REASON,
+                        }
                     return {
                         "decision": "force_ask",
                         "reason": (
@@ -443,6 +495,21 @@ def extract_tool_args(payload: dict[str, Any]) -> tuple[str, bool]:
     return (cmd if isinstance(cmd, str) else ""), bypass
 
 
+def extract_file_target(payload: dict[str, Any]) -> tuple[str, str]:
+    """Return (tool_name, file_path) for file-editing PreToolUse payloads."""
+    tool_call = payload.get("toolCall") or payload.get("tool_call") or {}
+    raw_name = tool_call.get("name") or payload.get("tool_name") or payload.get("toolName") or ""
+    tool_name = str(raw_name).strip().lower()
+    args = tool_call.get("args") or {}
+    if not isinstance(args, dict):
+        return tool_name, ""
+    for key in ("Path", "TargetFile", "path", "file_path", "target_file"):
+        val = args.get(key)
+        if isinstance(val, str) and val.strip():
+            return tool_name, val
+    return tool_name, ""
+
+
 def main() -> int:
     raw = sys.stdin.read()
     if not raw.strip():
@@ -467,7 +534,16 @@ def main() -> int:
         print(json.dumps({"decision": "ask", "reason": "Unexpected PreToolUse hook payload type."}))
         return 0
 
+    tool_name, file_path = extract_file_target(payload)
+    if tool_name in FILE_WRITE_TOOL_NAMES:
+        print(json.dumps(evaluate_file_write(file_path)))
+        return 0
+
     cmd, bypass_sandbox = extract_tool_args(payload)
+    if not cmd and file_path:
+        print(json.dumps(evaluate_file_write(file_path)))
+        return 0
+
     arg_key = extract_command_arg_key(payload)
     result = evaluate_command(cmd, bypass_sandbox=bypass_sandbox, arg_key=arg_key)
     print(json.dumps(result))

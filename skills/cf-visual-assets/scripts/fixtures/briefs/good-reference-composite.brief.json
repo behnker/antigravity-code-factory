@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "good-composite-tabletop",
+  "operation": "reference-composite",
+  "references": [
+    {
+      "path": "skills/cf-visual-assets/scripts/fixtures/briefs/refs/ceramic-cup.placeholder",
+      "label": "Ceramic Cup",
+      "role": "primary vessel on the right"
+    },
+    {
+      "path": "skills/cf-visual-assets/scripts/fixtures/briefs/refs/linen-cloth.placeholder",
+      "label": "Linen Cloth",
+      "role": "folded tabletop textile under the vessel"
+    }
+  ],
+  "relationship": "Place Ceramic Cup centered atop the folded Linen Cloth on a sunlit travertine table",
+  "intent": {
+    "verb": "Combine",
+    "subject": "the stoneware espresso vessel and natural woven linen into a cohesive tabletop still life",
+    "location": "on a warm travertine stone surface near a sunlit studio window",
+    "composition": "three-quarter overhead framing with soft natural shadows extending right",
+    "style": "warm tactile editorial still-life photography"
+  },
+  "creativeDirection": {
+    "lighting": "warm morning window light raking gently across the woven linen texture",
+    "lens": "50mm prime at f/2.8",
+    "materials": ["matte glazed stoneware", "unbleached woven linen", "honed travertine"]
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "4:3",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/good-composite-tabletop.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Stoneware espresso cup resting on folded natural linen over a warm travertine tabletop in morning light.",
+    "renderWidth": 1200,
+    "renderHeight": 896
+  },
+  "tags": []
+}

@@ -29,7 +29,9 @@ type CanonicalCourseKey =
   | "enterprise-product-video-studio"
   | "orchestration-showcase"
   | "vibe-website-factory"
-  | "mission-control-and-ci";
+  | "mission-control-and-ci"
+  | "design-contracts"
+  | "creative-direction";
 
 const COURSE_KEYS_BY_NUMBER: readonly CanonicalCourseKey[] = [
   "zero-to-one-foundations",
@@ -42,6 +44,8 @@ const COURSE_KEYS_BY_NUMBER: readonly CanonicalCourseKey[] = [
   "orchestration-showcase",
   "vibe-website-factory",
   "mission-control-and-ci",
+  "design-contracts",
+  "creative-direction",
 ];
 
 const COURSE_THEMES: Record<CanonicalCourseKey, CourseVisualTheme> = {
@@ -139,6 +143,26 @@ const COURSE_THEMES: Record<CanonicalCourseKey, CourseVisualTheme> = {
       "border-cyan-glow/45 bg-gradient-to-br from-cyan-glow/15 via-violet-glow/12 to-emerald-glow/15",
     iconColorClass: "text-cyan-glow",
     themeLabel: "Mission Control & CI · Cyan & Emerald",
+  },
+  "design-contracts": {
+    borderClass: "border-violet-glow/45 hover:border-cyan-glow/85",
+    activeBorderClass: "border-2 border-violet-glow",
+    topBarClass: "bg-gradient-to-r from-violet-glow via-cyan-glow to-emerald-glow",
+    badgeClass: "border-violet-glow/45 bg-violet-glow/15 text-violet-glow",
+    emblemContainerClass:
+      "border-violet-glow/45 bg-gradient-to-br from-violet-glow/18 via-cyan-glow/12 to-emerald-glow/12",
+    iconColorClass: "text-violet-glow",
+    themeLabel: "Design Contracts · Violet & Cyan",
+  },
+  "creative-direction": {
+    borderClass: "border-violet-glow/45 hover:border-amber-glow/85",
+    activeBorderClass: "border-2 border-violet-glow",
+    topBarClass: "bg-gradient-to-r from-violet-glow via-rose-glow to-amber-glow",
+    badgeClass: "border-violet-glow/45 bg-violet-glow/15 text-violet-glow",
+    emblemContainerClass:
+      "border-violet-glow/45 bg-gradient-to-br from-violet-glow/18 via-rose-glow/12 to-amber-glow/14",
+    iconColorClass: "text-violet-glow",
+    themeLabel: "Creative Direction · Violet & Amber",
   },
 };
 
@@ -706,6 +730,149 @@ function EmblemArtwork({
             d="M20.5 19.4L22.3 21.2L25.7 17.4"
             stroke="var(--color-ink-primary)"
             strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case "design-contracts":
+      // Course 10 (Violet / Cyan / Emerald):
+      // DESIGN.md contract card (Violet) + frosted glass contrast pane (Cyan) + skills-lock seal (Emerald)
+      return (
+        <svg
+          viewBox="0 0 32 32"
+          className={svgClass}
+          fill="none"
+          aria-hidden="true"
+        >
+          {/* Back contract sheet (Violet) */}
+          <rect
+            x="4.5"
+            y="4.5"
+            width="15"
+            height="19"
+            rx="2.5"
+            fill="var(--color-violet-glow)"
+            fillOpacity="0.2"
+            stroke="var(--color-violet-glow)"
+            strokeWidth="1.8"
+          />
+          {/* Contract rule lines */}
+          <path
+            d="M8 9.5H16M8 13.5H13.5"
+            stroke="var(--color-ink-primary)"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+          {/* Overlapping frosted glass surface pane (Cyan) */}
+          <rect
+            x="11.5"
+            y="11"
+            width="16"
+            height="13.5"
+            rx="2.5"
+            fill="var(--color-cyan-glow)"
+            fillOpacity="0.22"
+            stroke="var(--color-cyan-glow)"
+            strokeWidth="1.8"
+          />
+          {/* Half-filled contrast disc inside glass */}
+          <circle
+            cx="17"
+            cy="17.75"
+            r="3"
+            stroke="var(--color-ink-primary)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M17 14.75A3 3 0 0 1 17 20.75Z"
+            fill="var(--color-ink-primary)"
+          />
+          {/* Verified skills-lock seal (Emerald) */}
+          <circle
+            cx="24"
+            cy="24"
+            r="4.2"
+            fill="var(--color-void-950)"
+            stroke="var(--color-emerald-glow)"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M22.2 24L23.5 25.3L26 22.7"
+            stroke="var(--color-emerald-glow)"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case "creative-direction":
+      // Course 11 (Violet / Rose / Amber / Emerald):
+      // Viewfinder lens frame (Violet) + studio aperture ring + palette swatches (Rose/Amber) + C2PA provenance seal (Emerald)
+      return (
+        <svg
+          viewBox="0 0 32 32"
+          className={svgClass}
+          fill="none"
+          aria-hidden="true"
+        >
+          {/* 4-corner director's viewfinder frame */}
+          <path
+            d="M4 9.5V6C4 4.9 4.9 4 6 4H9.5M22.5 4H26C27.1 4 28 4.9 28 6V9.5M9.5 28H6C4.9 28 4 27.1 4 26V22.5"
+            stroke="var(--color-violet-glow)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Center camera aperture lens */}
+          <circle
+            cx="15"
+            cy="14.5"
+            r="6"
+            fill="var(--color-violet-glow)"
+            fillOpacity="0.2"
+            stroke="var(--color-violet-glow)"
+            strokeWidth="1.8"
+          />
+          <circle
+            cx="15"
+            cy="14.5"
+            r="2.4"
+            stroke="var(--color-ink-primary)"
+            strokeWidth="1.6"
+          />
+          {/* Tokenized palette swatches (bottom-left) */}
+          <rect
+            x="6.5"
+            y="22.5"
+            width="4"
+            height="3"
+            rx="0.9"
+            fill="var(--color-rose-glow)"
+          />
+          <rect
+            x="11.5"
+            y="22.5"
+            width="4"
+            height="3"
+            rx="0.9"
+            fill="var(--color-amber-glow)"
+          />
+          {/* C2PA provenance seal badge (bottom-right) */}
+          <path
+            d="M23.5 17.5L28 19.4V23.4C28 26.2 26.1 28.2 23.5 29.2C20.9 28.2 19 26.2 19 23.4V19.4L23.5 17.5Z"
+            fill="var(--color-emerald-glow)"
+            fillOpacity="0.24"
+            stroke="var(--color-emerald-glow)"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M21.6 23.4L23 24.8L25.6 21.9"
+            stroke="var(--color-ink-primary)"
+            strokeWidth="1.7"
             strokeLinecap="round"
             strokeLinejoin="round"
           />

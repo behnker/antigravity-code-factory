@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "bad-missing-localized-tag",
+  "operation": "typographic",
+  "intent": {
+    "verb": "Design",
+    "subject": "a modernist gallery poster with bold geometric bands on cream cotton stock"
+  },
+  "text": [
+    {
+      "content": "STUDIO ARCHIVE",
+      "font": "bold geometric grotesk sans-serif",
+      "language": "en",
+      "placement": "upper left"
+    }
+  ],
+  "localize": ["es-ES"],
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "3:4",
+    "imageSize": "1K",
+    "mimeType": "image/png",
+    "path": "design/assets/out/bad-missing-localized-tag.png"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Modernist gallery poster with bold geometric bands and uppercase sans-serif typography."
+  },
+  "tags": []
+}

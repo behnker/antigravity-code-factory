@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bad-image-size",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a matte stoneware vase resting on a warm travertine studio plinth"
+  },
+  "output": {
+    "model": "gemini-3.1-flash-lite-image",
+    "aspectRatio": "16:9",
+    "imageSize": "4K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/bad-image-size.jpg"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Matte stoneware vase on a warm travertine plinth."
+  },
+  "tags": []
+}

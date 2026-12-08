@@ -796,7 +796,7 @@ describe("Course 08 Proof Gallery & 4-Domain Case Study URL allowlists & schemas
   });
 });
 
-describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate (Spec §5.3)", () => {
+describe("Filesystem-Backed 22/22 Skill Traceability & 4-Domain Regression Gate (Spec §5.3)", () => {
   const REPO_SKILLS_DIR = path.resolve(__dirname, "../../skills");
   const COURSES_DIR = path.resolve(__dirname, "../content/courses");
 
@@ -858,7 +858,7 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
     return textFields.some((field) => typeof field === "string" && field.includes(skillSlug));
   }
 
-  it("enforces 100% (21/21) standalone Prompt Vault + Curriculum step traceability, companion cf-code-intel linkage, and valid step.promptId resolution across all 11 courses", () => {
+  it("enforces 100% (22/22) standalone Prompt Vault + Curriculum step traceability, companion cf-code-intel linkage, and valid step.promptId resolution across all 12 courses", () => {
     const discoveredSkills = fs
       .readdirSync(REPO_SKILLS_DIR, { withFileTypes: true })
       .filter(
@@ -870,13 +870,13 @@ describe("Filesystem-Backed 20/20 Skill Traceability & 4-Domain Regression Gate 
       .map((entry) => entry.name)
       .sort();
 
-    expect(discoveredSkills.length).toBeGreaterThanOrEqual(21);
-    expect(discoveredSkills).toHaveLength(21);
+    expect(discoveredSkills.length).toBeGreaterThanOrEqual(22);
+    expect(discoveredSkills).toHaveLength(22);
 
     const courses = loadAllCoursesFromDisk();
-    // v3.3.0 (spec design-md-integration §5.1): 10 -> 11 courses (Course 10 design-contracts).
-    expect(courses).toHaveLength(11);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    // v3.4.0 (spec visual-assets-spec §5.1): 11 -> 12 courses (Course 11 creative-direction).
+    expect(courses).toHaveLength(12);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 
     const allPrompts = courses.flatMap((course) => course.prompts);
     const promptById = new Map<string, PromptCard>();

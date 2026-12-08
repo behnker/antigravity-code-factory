@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "good-generate-studio-prism",
+  "operation": "generate",
+  "intent": {
+    "verb": "Photograph",
+    "subject": "a frosted optical glass prism resting beside a brushed brass compass",
+    "action": "refracting soft cyan and amber highlights across honed dark slate",
+    "location": "on a minimalist tabletop inside a quiet north-facing design studio",
+    "composition": "centered three-quarter medium shot with open negative space on the left",
+    "style": "editorial studio product photography"
+  },
+  "creativeDirection": {
+    "lighting": "diffused north window key light from camera left with warm bounce fill",
+    "camera": "medium-format digital studio camera",
+    "lens": "85mm macro prime at f/4 for crisp edges and soft background falloff",
+    "colorGrade": "neutral cool slate midtones with gentle warm brass highlights",
+    "materials": ["frosted optical glass", "brushed brass", "honed dark slate"]
+  },
+  "styleFromTokens": false,
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "16:9",
+    "imageSize": "1K",
+    "mimeType": "image/jpeg",
+    "path": "design/assets/out/good-generate-studio-prism.jpg"
+  },
+  "usage": {
+    "placement": "hero",
+    "alt": "Frosted optical glass prism beside a brushed brass compass on honed dark slate in soft studio light.",
+    "renderWidth": 1376,
+    "renderHeight": 768
+  },
+  "tags": ["hero"]
+}

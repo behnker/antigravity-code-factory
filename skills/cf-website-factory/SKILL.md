@@ -30,6 +30,7 @@ Orchestrate cutting-edge, accessible, 3D-enhanced, AI-search-citable websites en
    - Lock `plans/<site>-spec.md` and `.memory/feature-map.md` (routes, `data-testid` selectors, API contracts).
    - **Stage 2A, DESIGN.md first (when adopting design contracts):** turn the creative brief into `DESIGN.md` (tokens + rationale, plus `x-cf-backdrop` for any glass), run `cf-design-tokens/scripts/design-bridge.mjs --file DESIGN.md --out design/tokens.json`, then run the `generate-tokens.mjs` gate below. Projects without `DESIGN.md` keep the `tokens.json`-only path.
    - Author `design/tokens.json` and compile `src/styles/tokens.css` via `cf-design-tokens/scripts/generate-tokens.mjs` (enforcing **WCAG ≥ 4.5:1** contrast and emitting Tailwind CSS v4 `@theme inline`).
+   - **Stage 2B, Visual Asset Briefs (`cf-visual-assets`, whenever AI-generated imagery is used):** author versioned `ImageBrief` JSON contracts in `design/assets/briefs/`, lint with `cf-visual-assets/scripts/lint-image-brief.mjs --strict`, compose prompts via `brief-to-prompt.mjs` (optionally pulling a `[Style]` block from `style-from-tokens.mjs`), record generated outputs in `design/assets/assets.manifest.json` via `record-asset.mjs ingest`, and obtain Human-Lit `force_ask` approval (`record-asset.mjs approve`) on tagged assets (`hero`, `localized-copy`, `real-person`, `logo-trademark`, `grounded-claim`).
    - Compress hero `.glb` assets via `cf-threejs-craft/scripts/optimize-glb.mjs` (Meshopt + `KHR_mesh_quantization` + WebP default) and log exact before/after byte savings (**Proof #02**).
 
 4. **Stage 3 — Partitioned Swarm Implementation (`cf-implement`):**
@@ -44,7 +45,8 @@ Orchestrate cutting-edge, accessible, 3D-enhanced, AI-search-citable websites en
      2. `cf-design-tokens/scripts/validate-tokens.mjs --dir src/`
      3. `cf-threejs-craft/scripts/audit-threejs.mjs --dir src/`
      4. `cf-geo-seo/scripts/audit-geo-seo.mjs --html <renderedHtmlDir> --robots <robots.txt>`
-     5. `cf-verify-map/scripts/run-verify-map.mjs --map .memory/feature-map.md --all-viewports` (375px / 768px / 1440px, 0 console/page/network errors, 0 horizontal overflow)
+     5. `cf-visual-assets/scripts/audit-visual-assets.mjs --root . --json` (whenever `design/assets/assets.manifest.json` or managed imagery exists)
+     6. `cf-verify-map/scripts/run-verify-map.mjs --map .memory/feature-map.md --all-viewports` (375px / 768px / 1440px, 0 console/page/network errors, 0 horizontal overflow)
    - Delegate independent `cf-reviewer` audit (`cf-eval`) for an explicit **`SHIP` / `BLOCK`** verdict.
 
 6. **Stage 5 — Proof Pack, Staging Deploy & Handover (`cf-deploy-staging` + `cf-handover`):**

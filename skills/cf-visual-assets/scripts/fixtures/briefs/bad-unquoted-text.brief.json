@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "bad-unquoted-text",
+  "operation": "generate",
+  "intent": {
+    "verb": "Design",
+    "subject": "a vintage coastal travel poster that reads IBIZA SUNRISE across the top band"
+  },
+  "output": {
+    "model": "gemini-nano-banana-2.1",
+    "aspectRatio": "3:4",
+    "imageSize": "1K",
+    "mimeType": "image/png",
+    "path": "design/assets/out/bad-unquoted-text.png"
+  },
+  "usage": {
+    "placement": "inline",
+    "alt": "Vintage coastal travel poster with bold serif title lettering across the top."
+  },
+  "tags": []
+}

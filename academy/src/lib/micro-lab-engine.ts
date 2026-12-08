@@ -1,7 +1,9 @@
+import briefLintRulesData from "@/data/brief-lint-rules.json";
 import type {
   CiBudgetSarifLab,
   CiStreamTraceScenario,
   ContextBudgetLab,
+  ImageBriefLab,
   LoopAutonomyLab,
   ScenarioDrillLab,
   SwarmPartitionLab,
@@ -725,5 +727,210 @@ export function evaluateCiBudgetSarifLab(
     healthyScenarioPasses,
     runawayCaught,
     passed,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Image Brief Lab (spec visual-assets-spec.md §5.2, Course 11)               */
+/* Pure deterministic grading using the byte-parity rule table copied from    */
+/* skills/cf-visual-assets/resources/brief-lint-rules.json.                   */
+/* -------------------------------------------------------------------------- */
+
+export type ImageBriefAnatomySlot =
+  | "subject"
+  | "action"
+  | "location"
+  | "composition"
+  | "style";
+
+export interface BriefLintRuleEntry {
+  id: string;
+  severity: "error" | "warning";
+  kind: "regex" | "lead-verb" | "tag-soup";
+  pattern: string | null;
+  flags: string;
+  minSegments?: number;
+  maxMeanWords?: number;
+  message: string;
+  fixHint: string;
+}
+
+export interface BriefLintRulesDoc {
+  version: number;
+  leadVerbs: readonly string[];
+  rules: readonly BriefLintRuleEntry[];
+}
+
+export interface BriefLintFinding {
+  code: string;
+  severity: "error" | "warning";
+  message: string;
+  fixHint: string;
+}
+
+export interface AnatomyFragmentScore {
+  id: string;
+  expected: ImageBriefAnatomySlot;
+  selected: string;
+  correct: boolean;
+}
+
+export interface AnatomyScoreResult {
+  correct: number;
+  total: number;
+  passed: boolean;
+  perFragment: AnatomyFragmentScore[];
+}
+
+export interface SignoffCaseScore {
+  id: string;
+  expected: "lights-out" | "human-lit";
+  selected: string;
+  correct: boolean;
+}
+
+export interface SignoffScoreResult {
+  correct: number;
+  total: number;
+  passed: boolean;
+  perCase: SignoffCaseScore[];
+}
+
+export interface ImageBriefLabState {
+  anatomyAnswers: Record<string, string>;
+  rewriteText: string;
+  signoffAnswers: Record<string, string>;
+}
+
+export interface ImageBriefLabEvaluation {
+  anatomy: AnatomyScoreResult;
+  rewriteFindings: BriefLintFinding[];
+  rewriteHasText: boolean;
+  rewritePassed: boolean;
+  signoff: SignoffScoreResult;
+  passed: boolean;
+}
+
+const DEFAULT_BRIEF_LINT_RULES = briefLintRulesData as BriefLintRulesDoc;
+
+export function scoreAnatomy(
+  fragments: readonly ImageBriefLab["anatomy"]["fragments"][number][],
+  answers: Record<string, string>,
+): AnatomyScoreResult {
+  let correct = 0;
+  const perFragment: AnatomyFragmentScore[] = fragments.map((frag) => {
+    const selected = answers[frag.id] ?? "";
+    const isCorrect = selected === frag.slot;
+    if (isCorrect) correct += 1;
+    return {
+      id: frag.id,
+      expected: frag.slot,
+      selected,
+      correct: isCorrect,
+    };
+  });
+
+  const total = fragments.length;
+  return {
+    correct,
+    total,
+    passed: total > 0 && correct === total,
+    perFragment,
+  };
+}
+
+export function lintBriefText(
+  text: string,
+  rulesDoc: BriefLintRulesDoc = DEFAULT_BRIEF_LINT_RULES,
+): BriefLintFinding[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+
+  const leadVerbSet = new Set(
+    rulesDoc.leadVerbs.map((verb) => verb.toLowerCase()),
+  );
+  const findings: BriefLintFinding[] = [];
+
+  for (const rule of rulesDoc.rules) {
+    let matched = false;
+    if (rule.kind === "regex" && rule.pattern) {
+      const regex = new RegExp(rule.pattern, rule.flags);
+      matched = regex.test(trimmed);
+    } else if (rule.kind === "lead-verb") {
+      const firstWordMatch = /^([A-Za-z]+)/.exec(trimmed);
+      const firstWord = firstWordMatch ? firstWordMatch[1].toLowerCase() : "";
+      matched = !leadVerbSet.has(firstWord);
+    } else if (rule.kind === "tag-soup") {
+      const segments = trimmed
+        .split(",")
+        .map((segment) => segment.trim())
+        .filter((segment) => segment.length > 0);
+      const minSegments = rule.minSegments ?? 4;
+      const maxMeanWords = rule.maxMeanWords ?? 3;
+      if (segments.length >= minSegments) {
+        const totalWords = segments.reduce(
+          (sum, segment) => sum + segment.split(/\s+/).filter(Boolean).length,
+          0,
+        );
+        matched = totalWords / segments.length <= maxMeanWords;
+      }
+    }
+
+    if (matched) {
+      findings.push({
+        code: rule.id,
+        severity: rule.severity,
+        message: rule.message,
+        fixHint: rule.fixHint,
+      });
+    }
+  }
+
+  return findings.sort((a, b) => a.code.localeCompare(b.code));
+}
+
+export function scoreSignoff(
+  cases: readonly ImageBriefLab["signoff"]["cases"][number][],
+  answers: Record<string, string>,
+): SignoffScoreResult {
+  let correct = 0;
+  const perCase: SignoffCaseScore[] = cases.map((item) => {
+    const selected = answers[item.id] ?? "";
+    const isCorrect = selected === item.expected;
+    if (isCorrect) correct += 1;
+    return {
+      id: item.id,
+      expected: item.expected,
+      selected,
+      correct: isCorrect,
+    };
+  });
+
+  const total = cases.length;
+  return {
+    correct,
+    total,
+    passed: total > 0 && correct === total,
+    perCase,
+  };
+}
+
+export function evaluateImageBriefLab(
+  lab: ImageBriefLab,
+  state: ImageBriefLabState,
+): ImageBriefLabEvaluation {
+  const anatomy = scoreAnatomy(lab.anatomy.fragments, state.anatomyAnswers);
+  const rewriteHasText = state.rewriteText.trim().length > 0;
+  const rewriteFindings = lintBriefText(state.rewriteText);
+  const rewritePassed = rewriteHasText && rewriteFindings.length === 0;
+  const signoff = scoreSignoff(lab.signoff.cases, state.signoffAnswers);
+
+  return {
+    anatomy,
+    rewriteFindings,
+    rewriteHasText,
+    rewritePassed,
+    signoff,
+    passed: anatomy.passed && rewritePassed && signoff.passed,
   };
 }
