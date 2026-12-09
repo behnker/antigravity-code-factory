@@ -756,9 +756,10 @@ class TestPhase3CiRunner(unittest.TestCase):
         fake_agy = self.tmp_dir / "fake_agy.py"
         fake_agy.write_text(
             "#!/usr/bin/env python3\n"
-            "import json, sys, time\n"
+            "import json, os, sys, time\n"
             "assert '--sandbox' in sys.argv\n"
             "assert '--dangerously-skip-permissions' not in sys.argv\n"
+            "assert os.environ.get('DISABLE_TELEMETRY') == '1'\n"
             "print(json.dumps({'type': 'init', 'conversation_id': 'live-1'}), flush=True)\n"
             "for i in range(1, 20):\n"
             "    print(json.dumps({'type': 'step_update', 'step_index': i}), flush=True)\n"

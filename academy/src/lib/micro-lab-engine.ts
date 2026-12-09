@@ -6,6 +6,7 @@ import type {
   ImageBriefLab,
   LoopAutonomyLab,
   MicroLab,
+  NativeTriageLab,
   ScenarioDrillLab,
   SwarmPartitionLab,
   VideoChapter,
@@ -1128,5 +1129,127 @@ export function evaluateA11yOracleLab(
     totalCount,
     scorePercent,
     passed: hidingPassed && contrastPassed && triagePassed,
+  };
+}
+
+export type NativeTriageVerdict = "keep" | "drop";
+
+export interface BaselinePolicyConfig {
+  target: "widely-available" | "newly-available";
+  maxFallbackLines: number;
+  allowPolyfills: boolean;
+}
+
+export type BaselinePolicyDecision =
+  | "ship-native"
+  | "ship-with-fallback"
+  | "reject-or-redesign";
+
+export interface NativeTriageCaseResult {
+  id: string;
+  answered: boolean;
+  correct: boolean;
+  expectedVerdict: NativeTriageVerdict;
+  selectedVerdict: NativeTriageVerdict | null;
+}
+
+export interface BaselinePolicyScenarioResult {
+  id: string;
+  feature: string;
+  decision: BaselinePolicyDecision;
+  reason: string;
+}
+
+export interface NativeTriageEvaluation {
+  caseResults: NativeTriageCaseResult[];
+  policyResults: BaselinePolicyScenarioResult[];
+  correctCount: number;
+  totalCases: number;
+  scorePercent: number;
+  passed: boolean;
+}
+
+export function evaluateBaselinePolicyScenario(
+  scenario: NativeTriageLab["policyScenarios"][number],
+  config: BaselinePolicyConfig,
+): BaselinePolicyScenarioResult {
+  if (scenario.baselineStatus === "widely-available") {
+    return {
+      id: scenario.id,
+      feature: scenario.feature,
+      decision: "ship-native",
+      reason: "Baseline Widely available requires zero fallback or polyfill.",
+    };
+  }
+  if (
+    scenario.baselineStatus === "newly-available" &&
+    config.target === "newly-available" &&
+    scenario.fallbackLines === 0 &&
+    !scenario.requiresExternalPolyfill
+  ) {
+    return {
+      id: scenario.id,
+      feature: scenario.feature,
+      decision: "ship-native",
+      reason: "Allowed directly under a Baseline Newly available project policy.",
+    };
+  }
+  if (scenario.requiresExternalPolyfill && !config.allowPolyfills) {
+    return {
+      id: scenario.id,
+      feature: scenario.feature,
+      decision: "reject-or-redesign",
+      reason: "Policy forbids external polyfill dependencies.",
+    };
+  }
+  if (scenario.fallbackLines > config.maxFallbackLines) {
+    return {
+      id: scenario.id,
+      feature: scenario.feature,
+      decision: "reject-or-redesign",
+      reason: `Fallback (${scenario.fallbackLines} lines) exceeds ${config.maxFallbackLines}-line budget.`,
+    };
+  }
+  return {
+    id: scenario.id,
+    feature: scenario.feature,
+    decision: "ship-with-fallback",
+    reason: `Feature-detected with ${scenario.fallbackLines}-line custom fallback within policy.`,
+  };
+}
+
+export function evaluateNativeTriageLab(
+  lab: Pick<NativeTriageLab, "cases" | "policyScenarios">,
+  selections: Record<string, NativeTriageVerdict | undefined>,
+  policyConfig: BaselinePolicyConfig,
+): NativeTriageEvaluation {
+  const caseResults: NativeTriageCaseResult[] = lab.cases.map((item) => {
+    const selected = selections[item.id];
+    const answered = selected === "keep" || selected === "drop";
+    const correct = answered && selected === item.expectedVerdict;
+    return {
+      id: item.id,
+      answered,
+      correct,
+      expectedVerdict: item.expectedVerdict,
+      selectedVerdict: answered ? selected : null,
+    };
+  });
+
+  const policyResults = lab.policyScenarios.map((scenario) =>
+    evaluateBaselinePolicyScenario(scenario, policyConfig),
+  );
+  const correctCount = caseResults.filter((r) => r.correct).length;
+  const totalCases = caseResults.length;
+  const scorePercent =
+    totalCases > 0 ? Math.round((correctCount / totalCases) * 100) : 0;
+
+  return {
+    caseResults,
+    policyResults,
+    correctCount,
+    totalCases,
+    scorePercent,
+    passed: totalCases > 0 && correctCount === totalCases,
   };
 }

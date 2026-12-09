@@ -81,3 +81,6 @@ Allow: /
   ]
 }
 ```
+
+## 5. Experimental Agent-Operable Web (`WebMCP`)
+- For Chromium `146+` agentic interfaces, retrieve `webmcp` and `agentic-forms` via `modern-web-guidance` (use `AbortSignal` cleanup, explicit schemas, and exclude destructive actions from auto-submission).

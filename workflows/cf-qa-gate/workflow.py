@@ -31,12 +31,14 @@ _ALLOWED_ARG_KEYS = frozenset(
         "preview_url",
         "run_browser_audit",
         "run_a11y_gate",
+        "mwg_legacy_scan",
         "design_md_base_ref",
         "visual_assets_manifest",
     }
 )
 _PREVIEW_URL_RE = re.compile(r"\Ahttps?://[A-Za-z0-9._-]+(:[0-9]+)?(/.*)?\Z")
 _REQUIRED_VIEWPORTS = (375, 768, 1440)
+_ALLOWED_MWG_MODES = frozenset({"off", "warn", "strict"})
 
 _DESIGN_REF_RE = re.compile(r"\A[A-Za-z0-9._/-]{1,100}\Z")
 _GIT_SHOW_TIMEOUT_S = 10
@@ -44,11 +46,13 @@ _ADAPTER_TIMEOUT_S = 30
 _A11Y_GATE_TIMEOUT_S = 60
 _MAX_DESIGN_MD_BYTES = 512 * 1024
 _ADAPTER_REL_PARTS = ("skills", "cf-design-tokens", "scripts", "designmd-adapter.mjs")
+_MWG_ADAPTER_REL_PARTS = ("skills", "cf-next-verify", "scripts", "mwg-adapter.mjs")
 _VISUAL_AUDIT_REL_PARTS = ("skills", "cf-visual-assets", "scripts", "audit-visual-assets.mjs")
 _VERIFY_MAP_REL_PARTS = ("skills", "cf-verify-map", "scripts", "run-verify-map.mjs")
 _DEFAULT_VISUAL_MANIFEST_REL = "design/assets/assets.manifest.json"
 _FEATURE_MAP_REL = ".memory/feature-map.md"
 DESIGN_GATE_NOT_INSTALLED_NOTE = "design gate skipped: adapter not installed"
+MWG_NOT_INSTALLED_NOTE = "mwg legacy-scan skipped: adapter not installed"
 A11Y_FALLBACK_NOTE = "a11y runtime gate fell back to Chrome DevTools / browser diagnostic audit"
 _DETAIL_MAX = 300
 
@@ -106,6 +110,10 @@ def validate_qa_args(raw_args: Any) -> dict[str, Any]:
     if not isinstance(run_a11y_gate, bool):
         raise ValueError("run_a11y_gate must be a boolean")
 
+    mwg_legacy_scan = raw_args.get("mwg_legacy_scan", "off")
+    if not isinstance(mwg_legacy_scan, str) or mwg_legacy_scan not in _ALLOWED_MWG_MODES:
+        raise ValueError("mwg_legacy_scan must be one of 'off', 'warn', or 'strict'")
+
     design_md_base_ref: str | None = None
     if raw_args.get("design_md_base_ref") is not None:
         design_md_base_ref = validate_design_ref(raw_args["design_md_base_ref"])
@@ -124,6 +132,7 @@ def validate_qa_args(raw_args: Any) -> dict[str, Any]:
         "preview_url": preview_url,
         "run_browser_audit": run_browser_audit,
         "run_a11y_gate": run_a11y_gate,
+        "mwg_legacy_scan": mwg_legacy_scan,
         "design_md_base_ref": design_md_base_ref,
         "visual_assets_manifest": visual_assets_manifest,
     }
@@ -593,6 +602,135 @@ def run_a11y_gate(
     return evaluate_a11y_gate(res.returncode, res.stdout or "", res.stderr or "")
 
 
+def _parse_mwg_report(stdout: str) -> dict[str, Any] | None:
+    """Parse and shape-check mwg-adapter.mjs legacy-scan --json stdout."""
+    text = (stdout or "").strip()
+    if not text:
+        return None
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(obj, dict):
+        return None
+    if obj.get("status") not in ("PASS", "WARN", "FAIL") or not isinstance(obj.get("rules"), list):
+        return None
+    return obj
+
+
+def evaluate_mwg_gate(
+    returncode: int, stdout: str, stderr: str = "", mode: str = "warn"
+) -> dict[str, Any]:
+    """Pure decision logic mapping mwg-adapter.mjs legacy-scan output to PASS/WARN/BLOCK/SKIPPED."""
+    if returncode == 2 and _stderr_error_code(stderr) in {
+        "MWG_NOT_INSTALLED",
+        "MWG_NODE_VERSION_TOO_OLD",
+    }:
+        return {
+            "status": "SKIPPED",
+            "blocking": [],
+            "non_blocking": [MWG_NOT_INSTALLED_NOTE],
+        }
+
+    parsed = _parse_mwg_report(stdout) if returncode in (0, 1) else None
+    if parsed is None:
+        err_code = _stderr_error_code(stderr)
+        reason = err_code or _short(stderr) or "no parseable mwg-adapter report on stdout"
+        return {
+            "status": "ERROR",
+            "blocking": [f"MWG legacy-scan failed (exit {returncode}): {reason}"],
+            "non_blocking": [],
+        }
+
+    findings_labels: list[str] = []
+    for rule in parsed["rules"]:
+        if not isinstance(rule, dict):
+            continue
+        rule_id = str(rule.get("ruleId", "unknown"))
+        rubric = rule.get("verifierRubric") if isinstance(rule.get("verifierRubric"), dict) else {}
+        keep_hint = _short((rubric.get("keepWhen") or [""])[0])
+        for item in rule.get("findings") or []:
+            if not isinstance(item, dict):
+                continue
+            fpath = str(item.get("file", ""))
+            line = item.get("line", 0)
+            msg = _short(item.get("message", ""))
+            rubric_note = f" [keepWhen: {keep_hint}]" if keep_hint else ""
+            findings_labels.append(f"MWG {rule_id} ({fpath}:{line}): {msg}{rubric_note}")
+
+    if returncode != 0 and mode != "strict":
+        err_code = _stderr_error_code(stderr)
+        reason = err_code or _short(stderr) or f"mwg legacy-scan exited {returncode}"
+        return {
+            "status": "ERROR",
+            "blocking": [f"MWG legacy-scan failed (exit {returncode}): {reason}"],
+            "non_blocking": [],
+        }
+
+    is_strict_fail = mode == "strict" and (
+        returncode == 1 or parsed.get("status") == "FAIL" or bool(findings_labels)
+    )
+    if is_strict_fail:
+        if not findings_labels:
+            findings_labels.append("MWG legacy-scan failed in strict mode")
+        return {
+            "status": "BLOCK",
+            "blocking": findings_labels,
+            "non_blocking": [],
+        }
+
+    if findings_labels:
+        return {
+            "status": "WARN",
+            "blocking": [],
+            "non_blocking": findings_labels,
+        }
+    return {"status": "PASS", "blocking": [], "non_blocking": []}
+
+
+def run_mwg_gate(
+    validated: dict[str, Any],
+    *,
+    runner: Callable[..., Any] | None = None,
+    plugin_root: pathlib.Path | None = None,
+    cwd: str | None = None,
+) -> dict[str, Any] | None:
+    """Run the optional Modern Web Guidance legacy-scan triage gate."""
+    mode = str(validated.get("mwg_legacy_scan", "off"))
+    if mode == "off":
+        return None
+    target = (pathlib.Path(cwd or os.getcwd()) / validated["target_dir"]).resolve()
+    root = plugin_root if plugin_root is not None else _resolve_plugin_root()
+    adapter = root.joinpath(*_MWG_ADAPTER_REL_PARTS) if root is not None else None
+    if adapter is None or not adapter.is_file():
+        return {
+            "status": "ERROR",
+            "blocking": ["MWG legacy-scan failed: mwg-adapter.mjs not found in plugin root"],
+            "non_blocking": [],
+        }
+
+    run = runner or subprocess.run
+    child_env = {**os.environ, "DISABLE_TELEMETRY": "1"}
+    try:
+        res = run(
+            ["node", str(adapter), "legacy-scan", "--target", ".", "--mode", mode, "--json"],
+            cwd=str(target),
+            env=child_env,
+            capture_output=True,
+            text=True,
+            timeout=_ADAPTER_TIMEOUT_S,
+            check=False,
+            shell=False,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return {
+            "status": "ERROR",
+            "blocking": [f"MWG legacy-scan failed: {_short(exc)}"],
+            "non_blocking": [],
+        }
+    return evaluate_mwg_gate(res.returncode, res.stdout or "", res.stderr or "", mode=mode)
+
+
 def _clean_str_list(raw: Any) -> list[str]:
     if not isinstance(raw, list):
         return []
@@ -615,8 +753,9 @@ def synthesize_qa_verdict(
     design_res: dict[str, Any] | None = None,
     visual_assets_res: dict[str, Any] | None = None,
     a11y_res: dict[str, Any] | None = None,
+    mwg_res: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Synthesize reviewer, tester, optional browser, design, visual-asset, and a11y gate results into SHIP/BLOCK."""
+    """Synthesize reviewer, tester, optional browser, design, visual-asset, a11y, and MWG gate results into SHIP/BLOCK."""
     blocking: list[str] = []
     non_blocking: list[str] = []
 
@@ -646,6 +785,10 @@ def synthesize_qa_verdict(
     if isinstance(a11y_res, dict):
         blocking.extend(_clean_str_list(a11y_res.get("blocking")))
         non_blocking.extend(_clean_str_list(a11y_res.get("non_blocking")))
+
+    if isinstance(mwg_res, dict):
+        blocking.extend(_clean_str_list(mwg_res.get("blocking")))
+        non_blocking.extend(_clean_str_list(mwg_res.get("non_blocking")))
 
     viewports_verified: list[int] = []
     browser_ok = True
@@ -712,6 +855,11 @@ def synthesize_qa_verdict(
         if isinstance(a11y_res, dict)
         else ""
     )
+    mwg_note = (
+        f"MWG legacy-scan gate: {mwg_res.get('status', 'UNKNOWN')}. "
+        if isinstance(mwg_res, dict)
+        else ""
+    )
     answerability = (
         f"QA Gate {verdict} for target '{validated_args['target_dir']}'. "
         f"Verification '{validated_args['verify_cmd']}' passed={checks_passed}. "
@@ -719,6 +867,7 @@ def synthesize_qa_verdict(
         + design_note
         + visual_note
         + a11y_note
+        + mwg_note
         + (f"Review: {review_summary} " if review_summary else "")
         + (f"Tests: {test_summary}" if test_summary else "")
     ).strip()
@@ -779,6 +928,13 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
         a11y_res = run_a11y_gate(validated)
         if a11y_res is not None:
             log(f"A11y runtime gate status: {a11y_res.get('status')}")
+
+    mwg_res: dict[str, Any] | None = None
+    if validated.get("mwg_legacy_scan", "off") != "off":
+        phase("MWG Legacy-Scan Triage Gate")
+        mwg_res = run_mwg_gate(validated)
+        if mwg_res is not None:
+            log(f"MWG legacy-scan gate status: {mwg_res.get('status')}")
 
     phase("Decoupled Parallel QA")
     review_schema = {
@@ -902,6 +1058,7 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
         design_res,
         visual_assets_res,
         a11y_res,
+        mwg_res,
     )
     log(json.dumps(verdict_obj))
     print(json.dumps(verdict_obj))

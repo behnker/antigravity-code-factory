@@ -78,6 +78,10 @@ HIGH_IMPACT_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(r"(?:^|[\s;&|()])(?:\S*/)?designmd-adapter\.mjs\s+setup(?:\s|$)", re.IGNORECASE),
     ),
     (
+        "code-factory mwg setup",
+        re.compile(r"(?:^|[\s;&|()])['\"]?(?:\S*/)?mwg-adapter\.mjs['\"]?\s+setup(?:\s|$)", re.IGNORECASE),
+    ),
+    (
         "skills-lock update",
         re.compile(r"(?:^|[\s;&|()])(?:\S*/)?verify_skills_lock\.py\b[^\n;&|]*\s--update(?:\s|=|$)", re.IGNORECASE),
     ),

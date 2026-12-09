@@ -491,7 +491,7 @@ describe("Course 13 accessible-by-default & 22/22 skill traceability across all 
     expect(screen.getByTestId("a11y-oracle-lab")).toBeInTheDocument();
   });
 
-  it("confirms all 22/22 root skills are covered across all 14 courses (00..13)", () => {
+  it("confirms all 22/22 root skills are covered across all 15 courses (00..14)", () => {
     const discoveredSkills = fs
       .readdirSync(REPO_SKILLS_ROOT, { withFileTypes: true })
       .filter(
@@ -506,8 +506,8 @@ describe("Course 13 accessible-by-default & 22/22 skill traceability across all 
     expect(discoveredSkills).toHaveLength(22);
 
     const courses = loadAllCoursesFromDisk();
-    expect(courses).toHaveLength(14);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    expect(courses).toHaveLength(15);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
 
     const allPrompts = courses.flatMap((c) => c.prompts);
     const promptById = new Map(allPrompts.map((p) => [p.id, p]));

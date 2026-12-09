@@ -16,6 +16,7 @@ Verify that every UI route, `data-testid` selector, API contract, and (with `--a
 ## Prerequisites
 - `.memory/feature-map.md` exists in the workspace root (scaffold with `cf-bootstrap` if missing).
 - Never store plaintext credentials in `.memory/feature-map.md`; read test credentials from `.env.test.local` / environment variables only.
+- **Performance & INP cross-links:** For interaction responsiveness diagnosis alongside runtime verification, retrieve `identify-inp-causes` and `break-up-long-tasks` via `modern-web-guidance`.
 
 ## Execution Protocol
 

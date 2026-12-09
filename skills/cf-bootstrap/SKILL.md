@@ -27,5 +27,6 @@ Initialize the standardized `.memory/` Memory Bank and `plans/` Spec-Driven Deve
    - `.memory/decisions/0001-record-template.md` (from [adr-template.md](./resources/adr-template.md))
    - `plans/templates/feature-spec-template.md` (from [feature-spec-template.md](./resources/feature-spec-template.md))
    - `.dependency-cruiser.cjs` *(when `package.json` is detected; from `../cf-verify-map/resources/dependency-cruiser.template.cjs`)*
+   - `.agents/rules/browser-support.md` *(when `package.json` is detected; from [browser-support-policy.md](./resources/browser-support-policy.md))*
 4. Remind the user to keep `.tmp/` in `.gitignore` so failure screenshots from `cf-verify-map` remain untracked. If the repository already has source code, offer to populate `.memory/architecture.md` and `.memory/feature-map.md` by scanning the project's tech stack, routes, and directory structure.
 5. Remind the user that global invariants (Security, Scalability, UI/UX, Testing) are already active via the `code-factory` plugin; project-specific overrides can optionally be added under `.agents/rules/`.

@@ -32,7 +32,8 @@ type CanonicalCourseKey =
   | "mission-control-and-ci"
   | "design-contracts"
   | "creative-direction"
-  | "accessible-by-default";
+  | "accessible-by-default"
+  | "native-first-web";
 
 const COURSE_KEYS_BY_NUMBER: readonly CanonicalCourseKey[] = [
   "zero-to-one-foundations",
@@ -174,6 +175,16 @@ const COURSE_THEMES: Record<CanonicalCourseKey, CourseVisualTheme> = {
       "border-emerald-glow/45 bg-gradient-to-br from-emerald-glow/18 via-cyan-glow/12 to-emerald-glow/12",
     iconColorClass: "text-emerald-glow",
     themeLabel: "Accessible by Default · Emerald & Cyan",
+  },
+  "native-first-web": {
+    borderClass: "border-cyan-glow/45 hover:border-emerald-glow/85",
+    activeBorderClass: "border-2 border-cyan-glow",
+    topBarClass: "bg-gradient-to-r from-cyan-glow via-emerald-glow to-cyan-glow",
+    badgeClass: "border-cyan-glow/45 bg-cyan-glow/15 text-cyan-glow",
+    emblemContainerClass:
+      "border-cyan-glow/45 bg-gradient-to-br from-cyan-glow/18 via-emerald-glow/12 to-cyan-glow/12",
+    iconColorClass: "text-cyan-glow",
+    themeLabel: "Native-First Web · Cyan & Emerald",
   },
 };
 
@@ -948,6 +959,51 @@ function EmblemArtwork({
             cy="15.5"
             r="2"
             fill="var(--color-ink-primary)"
+          />
+        </svg>
+      );
+
+    case "native-first-web":
+      // Course 14 (Cyan / Emerald): Native browser window frame + Baseline diamond + fast-forward arrow
+      return (
+        <svg
+          viewBox="0 0 32 32"
+          className={svgClass}
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="4"
+            y="6"
+            width="24"
+            height="20"
+            rx="4"
+            stroke="var(--color-cyan-glow)"
+            strokeWidth="1.8"
+          />
+          <line
+            x1="4"
+            y1="11.5"
+            x2="28"
+            y2="11.5"
+            stroke="var(--color-cyan-glow)"
+            strokeOpacity="0.55"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M11 19L15.5 15L20 19L15.5 23L11 19Z"
+            fill="var(--color-emerald-glow)"
+            fillOpacity="0.25"
+            stroke="var(--color-emerald-glow)"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M14 19L15.5 20.5L18 17.5"
+            stroke="var(--color-ink-primary)"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       );

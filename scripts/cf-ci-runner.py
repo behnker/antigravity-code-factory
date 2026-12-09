@@ -1261,11 +1261,14 @@ def execute_live_stream(
          rolling tail so the child process can never deadlock on a full stderr pipe.
     """
     validate_agy_argv(argv)
+    child_env = {**os.environ, "DISABLE_TELEMETRY": "1"}
+    child_env.pop("DEBUG_MWG_TELEMETRY", None)
     try:
         proc = subprocess.Popen(
             argv,
             shell=False,
             cwd=str(cwd),
+            env=child_env,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=False,

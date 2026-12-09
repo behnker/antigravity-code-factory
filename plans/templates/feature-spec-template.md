@@ -26,8 +26,10 @@ sequenceDiagram
 - Schema migrations, new tables/columns, foreign keys, and required indexes.
 
 ## 5. UI/UX & Accessibility Specs
-- Component hierarchy, design tokens, Loading / Error / Empty states, responsive breakpoints (375px / 768px / 1440px), and WCAG 2.1 AA requirements.
+- Component hierarchy, design tokens, Loading / Error / Empty states, responsive breakpoints (375px / 768px / 1440px), and WCAG 2.2 AA requirements.
 - **Design Contract References** *(when `DESIGN.md` exists)*: cite `DESIGN.md` sections (e.g. `DESIGN.md#Colors`) and component token names instead of raw hex values. Translucent surfaces must name their `x-cf-backdrop`.
+- **Browser Support Policy:** Reference `.agents/rules/browser-support.md` (or state `Baseline Widely available` / `Baseline YYYY` target and fallback bounds `<= 20` lines, zero external polyfills).
+- **Native-First Check:** Record any interactive UI primitive (`dialog`, `popover`, `anchor`, `select`, `:user-invalid`, `view-transition`, `scroll-timeline`, `toSorted`) verified via `modern-web-guidance` before adding JS/CSS dependencies.
 
 ## 6. Security, Scalability & Testing Checklist
 - Input validation, auth middleware, timeout/retry limits, deterministic unit/integration tests, and edge cases.

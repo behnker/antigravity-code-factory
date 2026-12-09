@@ -66,7 +66,7 @@ export function FourDomainShowcase({
   onOpenCourse,
 }: FourDomainShowcaseProps) {
   const orderedCases = useMemo(
-    () => [...domainCases].sort((a, b) => a.order - b.order),
+    () => domainCases.toSorted((a, b) => a.order - b.order),
     [domainCases],
   );
 
