@@ -1,0 +1,9 @@
+{
+  "name": "cf-mwg-pin",
+  "private": true,
+  "description": "Code Factory pinned cache manifest for modern-web-guidance (ADR-0016). Installed out-of-repo via `mwg-adapter.mjs setup`.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "modern-web-guidance": "1.0.4"
+  }
+}

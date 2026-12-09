@@ -50,6 +50,7 @@ Orchestrate cutting-edge, accessible, 3D-enhanced, AI-search-citable websites en
      6. `cf-design-tokens/scripts/audit-frontend-craft.mjs --dir src/ --strict` (greenfield anti-slop & craft gate)
      7. `cf-verify-map/scripts/run-verify-map.mjs --map .memory/feature-map.md --all-viewports` (375px / 768px / 1440px, 0 console/page/network errors, 0 horizontal overflow)
    - Run the `browser` rendered craft critique (`1440×900` opening + scrolled, `390×844` mobile) per `cf-qa-review/references/frontend-craft-critique.md` and delegate independent `cf-reviewer` audit (`cf-eval`) for an explicit **`SHIP` / `BLOCK`** verdict.
+   - *(Optional Experimental WebMCP Track)* When building agent-operable browser tools (Chromium `146+`, behind `#enable-webmcp-testing`), retrieve `webmcp` and `agentic-javascript-tools` via `modern-web-guidance` and gate all destructive actions behind explicit user confirmation outside agent control.
 
 6. **Stage 5 — Proof Pack, Staging Deploy & Handover (`cf-deploy-staging` + `cf-handover`):**
    - Capture final stage screenshots & walkthrough recording (`proof-pack/`).

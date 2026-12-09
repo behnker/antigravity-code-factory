@@ -58,5 +58,6 @@
 - **Performance & Frame Inspection:**
   - `stats-gl` (`trackGPU: true`) or `r3f-webgpu-perf` for live FPS/CPU/GPU ms during development.
   - Three.js r181+ built-in `Inspector` (`renderer.inspector`) for native timeline/memory panels.
-  - Browser extensions: **Spector.js** (WebGL 2 draw calls) and **WebGPU Inspector** (WGSL passes).
-  - Always test WebGL fallback with `forceWebGL: true` and on a real mobile viewport before launch.
+- **Browser extensions:** **Spector.js** (WebGL 2 draw calls) and **WebGPU Inspector** (WGSL passes).
+- **Modern Web Guidance cross-links:** Retrieve `expose-canvas-content-to-browser-features` and `interactive-content-in-3d-scenes` via `modern-web-guidance` for canvas accessibility and DOM overlay patterns.
+- Always test WebGL fallback with `forceWebGL: true` and on a real mobile viewport before launch.

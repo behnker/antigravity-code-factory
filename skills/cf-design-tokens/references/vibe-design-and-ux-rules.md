@@ -1,6 +1,7 @@
 # Vibe Design & Token-First UX Standards
 
 > Normative for Code Factory. `references/upstream/gemini-frontend-design.md` is pinned craft depth; where they differ, this file wins. Known deliberate deviations are listed in §5.
+> **Modern Web Guidance cross-links:** Retrieve `design-token-reactivity`, `color`, and `dark-mode` via `modern-web-guidance` for modern CSS mechanisms (`oklch`, `light-dark()`, `@property`); Code Factory 3-layer `tokens.json` and composite contrast remain normative.
 
 *Reconciled from the Code Factory Vibe Design playbook, W3C Design Token patterns (`nextlevelbuilder/ui-ux-pro-max-skill`, MIT), and pinned upstream craft guidance (`google-gemini/demolab`, Apache-2.0).*
 

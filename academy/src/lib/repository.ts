@@ -101,7 +101,7 @@ export function queryCourses(opts: CourseQueryOptions): CourseQueryResult {
     return true;
   });
 
-  const sorted = [...filtered].sort((a, b) => a.number - b.number);
+  const sorted = filtered.toSorted((a, b) => a.number - b.number);
   const safeLimit = Math.min(Math.max(1, Math.floor(opts.limit)), 100);
   const safeOffset = Math.max(0, Math.floor(opts.offset));
 

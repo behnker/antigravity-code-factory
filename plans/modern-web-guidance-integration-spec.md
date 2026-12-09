@@ -20,7 +20,7 @@
 
 ### 1.2 Goals
 - **G1 — Pinned Out-of-Repo Adapter (`skills/cf-next-verify/scripts/mwg-adapter.mjs`):** Pin `modern-web-guidance@1.0.4` (`Apache-2.0`, 0 runtime npm dependencies, Node `>= 22`) into `${CF_MWG_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/code-factory/mwg/1.0.4}` via human-approved `setup` (`force_ask` in `hooks/hitl-gate.py`), verify SHA-512 integrity, enforce `cwd`-confined targets, and force `DISABLE_TELEMETRY=1` on every child invocation.
-- **G2 — Stage 4 `legacy-scan` Triage Gate (`cf-qa-review` + `workflows/cf-qa-gate/`):** Add optional `mwg_legacy_scan` (`"off" | "warn" | "strict"`, default `"warn"`) to `cf-qa-gate/workflow.py` and `workflow.json`, emitting normalized `MwgScanReport` JSON with Keep/Drop rubrics into `.memory/qa-report.md` and gracefully skipping when `MWG_NOT_INSTALLED` (exit `2`).
+- **G2 — Stage 4 `legacy-scan` Triage Gate (`cf-qa-review` + `workflows/cf-qa-gate/`):** Add optional `mwg_legacy_scan` (`"off" | "warn" | "strict"`, default `"off"` in `workflow.json` for backward compatibility; `cf-qa-review` passes `"warn"` on frontend/UI reviews) to `cf-qa-gate/workflow.py` and `workflow.json`, emitting normalized `MwgScanReport` JSON with Keep/Drop rubrics into `.memory/qa-report.md` and gracefully skipping when `MWG_NOT_INSTALLED` (exit `2`).
 - **G3 — Oracle-Gaming Guard (`cf-eval`):** Add an explicit trigger to `skills/cf-eval/references/eval-rubric.md` blocking commits that delete intentional fallbacks or modify safe code solely to zero out `legacy-scan`.
 - **G4 — Browser Support Policy & Native-First Pipeline Updates (`cf-bootstrap`, `cf-plan`, `cf-research`, cross-links):**
   - Add a **Browser Support Policy** block in `cf-bootstrap` project templates (non-destructive, zero bytes added to `rules/AGENTS.md`).
@@ -149,7 +149,7 @@ type MwgScanReport = {
 **Error codes:** `MWG_NOT_INSTALLED`, `MWG_INTEGRITY_MISMATCH`, `MWG_NODE_VERSION_TOO_OLD`, `MWG_TIMEOUT`, `PATH_OUTSIDE_WORKSPACE`, `INVALID_ARGS`, `MWG_EXEC_ERROR`.
 
 ### 3.2 `workflows/cf-qa-gate/{workflow.json,workflow.py}` Extension
-- Add optional argument `mwg_legacy_scan`: `"off" | "warn" | "strict"` (default `"warn"`).
+- Add optional argument `mwg_legacy_scan`: `"off" | "warn" | "strict"` (default `"off"` in `workflow.json` matching `run_a11y_gate` opt-in parity; `cf-qa-review` sets `"warn"` on frontend reviews).
 - `validate_qa_args` rejects any value outside `{"off", "warn", "strict"}` (fail-closed).
 - When `mwg_legacy_scan != "off"`, `workflow.py` runs `node <repo>/skills/cf-next-verify/scripts/mwg-adapter.mjs legacy-scan --target <target_dir> --mode <mode> --json` (`shell=False`, `30s` timeout, `DISABLE_TELEMETRY=1`):
   - Exit `2` (`MWG_NOT_INSTALLED` or `MWG_NODE_VERSION_TOO_OLD`) → non-blocking skip note `"mwg legacy-scan skipped: adapter not installed"` (matching `DESIGN_GATE_NOT_INSTALLED_NOTE` pattern).

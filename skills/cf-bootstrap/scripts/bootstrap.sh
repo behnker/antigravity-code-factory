@@ -43,6 +43,10 @@ if [[ -f "${TARGET_DIR}/package.json" && -f "${VERIFY_MAP_RESOURCES}/dependency-
   copy_if_missing "${VERIFY_MAP_RESOURCES}/dependency-cruiser.template.cjs" "${TARGET_DIR}/.dependency-cruiser.cjs"
 fi
 
+if [[ -f "${TARGET_DIR}/package.json" && -f "${RESOURCES_DIR}/browser-support-policy.md" ]]; then
+  copy_if_missing "${RESOURCES_DIR}/browser-support-policy.md" "${TARGET_DIR}/.agents/rules/browser-support.md"
+fi
+
 if [[ ! -f "${TARGET_DIR}/.gitignore" ]] || ! grep -Eq '(^|/)\.tmp(/|$)' "${TARGET_DIR}/.gitignore"; then
   echo "  [tip]    Add '.tmp/' to .gitignore so verification screenshots stay untracked."
 fi

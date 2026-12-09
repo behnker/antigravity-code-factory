@@ -858,7 +858,7 @@ describe("Filesystem-Backed 22/22 Skill Traceability & 4-Domain Regression Gate 
     return textFields.some((field) => typeof field === "string" && field.includes(skillSlug));
   }
 
-  it("enforces 100% (22/22) standalone Prompt Vault + Curriculum step traceability, companion cf-code-intel linkage, and valid step.promptId resolution across all 14 courses", () => {
+  it("enforces 100% (22/22) standalone Prompt Vault + Curriculum step traceability, companion cf-code-intel linkage, and valid step.promptId resolution across all 15 courses", () => {
     const discoveredSkills = fs
       .readdirSync(REPO_SKILLS_DIR, { withFileTypes: true })
       .filter(
@@ -874,9 +874,9 @@ describe("Filesystem-Backed 22/22 Skill Traceability & 4-Domain Regression Gate 
     expect(discoveredSkills).toHaveLength(22);
 
     const courses = loadAllCoursesFromDisk();
-    // v3.6.0 (spec a11y-runtime-gate-spec §5.1): 13 -> 14 courses (Course 13 accessible-by-default).
-    expect(courses).toHaveLength(14);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    // v3.7.0 (spec modern-web-guidance-integration-spec §3.4): 14 -> 15 courses (Course 14 native-first-web).
+    expect(courses).toHaveLength(15);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
 
     const allPrompts = courses.flatMap((course) => course.prompts);
     const promptById = new Map<string, PromptCard>();

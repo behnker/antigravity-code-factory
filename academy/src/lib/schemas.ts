@@ -525,6 +525,31 @@ export const A11yOracleLabSchema = MicroLabBaseSchema.extend({
   triageItems: z.array(A11yTriageItemSchema).min(3).max(6),
 });
 
+export const NativeTriageCaseSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  file: z.string().min(1).max(160),
+  line: z.number().int().min(1),
+  ruleId: z.string().min(1).max(80),
+  snippet: z.string().min(1).max(280),
+  rubricHint: z.string().min(1).max(240),
+  expectedVerdict: z.enum(["keep", "drop"]),
+  rationale: z.string().min(1).max(320),
+});
+
+export const BaselinePolicyScenarioSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  feature: z.string().min(1).max(120),
+  baselineStatus: z.enum(["widely-available", "newly-available", "limited"]),
+  fallbackLines: z.number().int().min(0).max(200),
+  requiresExternalPolyfill: z.boolean(),
+});
+
+export const NativeTriageLabSchema = MicroLabBaseSchema.extend({
+  kind: z.literal("native-triage-lab"),
+  cases: z.array(NativeTriageCaseSchema).min(4).max(8),
+  policyScenarios: z.array(BaselinePolicyScenarioSchema).min(2).max(5),
+});
+
 export const MicroLabSchema = z.discriminatedUnion("kind", [
   ScenarioDrillLabSchema,
   ContextBudgetLabSchema,
@@ -535,6 +560,7 @@ export const MicroLabSchema = z.discriminatedUnion("kind", [
   GlassContrastLabSchema,
   ImageBriefLabSchema,
   A11yOracleLabSchema,
+  NativeTriageLabSchema,
 ]);
 
 export const BeforeAfterImageSchema = z.object({
@@ -738,6 +764,9 @@ export type CiStreamTraceScenario = z.infer<typeof CiStreamTraceScenarioSchema>;
 export type CiBudgetSarifLab = z.infer<typeof CiBudgetSarifLabSchema>;
 export type GlassContrastLab = z.infer<typeof GlassContrastLabSchema>;
 export type ImageBriefLab = z.infer<typeof ImageBriefLabSchema>;
+export type NativeTriageCase = z.infer<typeof NativeTriageCaseSchema>;
+export type BaselinePolicyScenario = z.infer<typeof BaselinePolicyScenarioSchema>;
+export type NativeTriageLab = z.infer<typeof NativeTriageLabSchema>;
 export type BeforeAfterImage = z.infer<typeof BeforeAfterImageSchema>;
 export type BeforeAfterPair = z.infer<typeof BeforeAfterPairSchema>;
 export type MicroLab = z.infer<typeof MicroLabSchema>;

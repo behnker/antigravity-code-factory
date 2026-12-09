@@ -1,0 +1,533 @@
+{
+  "id": "native-first-web",
+  "slug": "native-first-web",
+  "number": 14,
+  "title": "Native-First: Modern Web Platform Fluency",
+  "eli5Title": "Replacing Bloated JavaScript With Native Modern Browser Features",
+  "subtitle": "Outgrow LLM training-data lag with Baseline browser-support policies, native HTML/CSS primitive swaps, INP/long-task performance, Passkeys & Trusted Types, Keep/Drop legacy-scan triage, and experimental WebMCP.",
+  "eli5Tagline": "Learn why coding agents reach for old 2019 libraries, how to set clear browser-support rules, and how to judge modern platform code without gaming static scanners.",
+  "illustration": {
+    "src": "/media/illustrations/vibe-website-factory-studio.jpg",
+    "alt": "Editorial studio illustration of a modern web workbench and browser primitives, reused for Course 14.",
+    "caption": "Native-First pairs Chrome/Edge/Firefox/MDN Modern Web Guidance with Code Factory's pinned adapter, Browser Support Policy, and Keep/Drop Stage 4 triage.",
+    "visualAnalogy": "A Native Browser Blueprint, Baseline Policy Dial, Performance Flamegraph & Keep/Drop Triage Desk"
+  },
+  "level": "all-levels",
+  "estimatedMinutes": 55,
+  "threeScenePreset": "sdlc-orbital",
+  "accentTone": "cyan",
+  "tags": [
+    "modern-web-guidance",
+    "baseline",
+    "native-first",
+    "inp",
+    "passkeys",
+    "trusted-types",
+    "webmcp",
+    "legacy-scan",
+    "v3.7.0"
+  ],
+  "video": {
+    "title": "Native-First: Modern Web Platform Fluency",
+    "durationLabel": "Coming soon",
+    "provider": "coming_soon",
+    "posterLabel": "Course 14 walkthrough video is in production",
+    "chapters": []
+  },
+  "microLab": {
+    "id": "native-first-web-triage-lab",
+    "kind": "native-triage-lab",
+    "title": "Native Triage Lab: Keep/Drop Scanner Findings & Baseline Policy",
+    "eli5Title": "Hands-On Lab: Judge Scanner Warnings & Test Browser Rules",
+    "subtitle": "Classify real legacy-scan findings (including the Academy's own toSorted() upgrades) using Keep/Drop rubrics without deleting intentional fallbacks, then simulate Baseline browser-support policies.",
+    "eli5Subtitle": "Sort real code alerts into Keep (worth upgrading) or Drop (false alarm or needed safety net), then test how browser-support rules handle new features.",
+    "badgeLabel": "Course 14 · Native Triage Lab",
+    "estimatedMinutes": 7,
+    "cases": [
+      {
+        "id": "academy-four-domain",
+        "file": "academy/src/components/FourDomainShowcase.tsx",
+        "line": 69,
+        "ruleId": "js/copying-array-methods",
+        "snippet": "() => [...domainCases].sort((a, b) => a.order - b.order),",
+        "rubricHint": "keepWhen: Array copied via [...arr] before .sort(). academy/tsconfig.json includes lib: ['esnext'] and targets modern Next 16 browsers.",
+        "expectedVerdict": "keep",
+        "rationale": "KEEP: domainCases is a real typed Array and modern targets support Array.prototype.toSorted(), removing the unnecessary shallow copy."
+      },
+      {
+        "id": "academy-repository",
+        "file": "academy/src/lib/repository.ts",
+        "line": 104,
+        "ruleId": "js/copying-array-methods",
+        "snippet": "const sorted = [...filtered].sort((a, b) => a.number - b.number);",
+        "rubricHint": "keepWhen: Array copied via [...arr] before .sort(). Running on Node >= 22 + Next 16.",
+        "expectedVerdict": "keep",
+        "rationale": "KEEP: filtered is an Array from Array.prototype.filter(); filtered.toSorted(...) is cleaner and eliminates the extra clone."
+      },
+      {
+        "id": "nodelist-spread",
+        "file": "src/dom/tabs.ts",
+        "line": 24,
+        "ruleId": "js/copying-array-methods",
+        "snippet": "const orderedTabs = [...container.querySelectorAll('[role=tab]')].sort(byIndex);",
+        "rubricHint": "dropWhen: Spread [...x] on non-Array iterable (NodeList, Set, Map, HTMLCollection).",
+        "expectedVerdict": "drop",
+        "rationale": "DROP: querySelectorAll() returns a NodeList, which does not have .toSorted(). Replacing [...nodeList].sort() directly throws a TypeError."
+      },
+      {
+        "id": "popover-fallback",
+        "file": "src/ui/tooltip-fallback.ts",
+        "line": 14,
+        "ruleId": "ui/native-popover-guard",
+        "snippet": "if (!('popover' in HTMLElement.prototype)) { initLegacyTooltip(el); }",
+        "rubricHint": "dropWhen: Intentional feature guard or fallback required by the project's Browser Support Policy.",
+        "expectedVerdict": "drop",
+        "rationale": "DROP: Removing an intentional feature-detected fallback just to zero out a static scanner breaks supported older browsers (oracle gaming)."
+      }
+    ],
+    "policyScenarios": [
+      {
+        "id": "dialog-closedby-baseline",
+        "feature": "<dialog closedby=\"any\"> + Popover API",
+        "baselineStatus": "widely-available",
+        "fallbackLines": 0,
+        "requiresExternalPolyfill": false
+      },
+      {
+        "id": "anchor-positioning-custom",
+        "feature": "CSS Anchor Positioning tooltip",
+        "baselineStatus": "newly-available",
+        "fallbackLines": 14,
+        "requiresExternalPolyfill": false
+      },
+      {
+        "id": "heavy-polyfill-bundle",
+        "feature": "Legacy JS polyfill wrapper (38 KB)",
+        "baselineStatus": "limited",
+        "fallbackLines": 45,
+        "requiresExternalPolyfill": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "step-1-why-agents-write-legacy",
+      "order": 1,
+      "title": "Why Agents Write 2019 Code & Eval-Pruned Guidance",
+      "stageTag": "Stage 1 · Platform Fluency",
+      "summary": "LLMs default to heavyweight JavaScript patterns because training corpora are dominated by pre-2022 code. GoogleChrome/modern-web-guidance (stewarded by Chrome, Edge, Firefox, and MDN teams) ships ~210 eval-pruned guides via an official Antigravity plugin.",
+      "eli5": {
+        "plainTitle": "Why AI Coding Assistants Default to Old Tricks",
+        "oneLineHook": "Most public code on the internet is years old, so AI copies yesterday's workarounds unless nudged toward modern browser features.",
+        "everydayAnalogy": "Asking a chef trained on 1990s cookbooks to bake — they whip cream by hand even though a stand mixer is sitting right on the counter.",
+        "simpleExplanation": "Modern browsers can now close modal dialogs on backdrop clicks, position tooltips near buttons, validate forms after blur, and animate transitions with native HTML and CSS. Modern Web Guidance feeds compact, eval-tested recipes into your agent before it installs extra packages.",
+        "whyItMatters": "Skipping native primitives adds bundle bloat, accessibility bugs, and fragile dependencies you have to maintain forever.",
+        "roleInProtocol": "Code Factory installs the official modern-web-guidance-plugin rather than forking 2.5 MB of guides, while owning deterministic gates and telemetry defaults via mwg-adapter.mjs.",
+        "howToUseGoingForward": "Before accepting a UI npm library in Stage 1, check Modern Web Guidance for a native platform replacement.",
+        "whenToUse": "Whenever designing or reviewing frontend UI, CSS layout, forms, animations, or client-side performance.",
+        "realWorldExample": "An agent proposes installing a 15 KB modal focus/backdrop library instead of using <dialog closedby=\"any\"> with dialog.showModal().",
+        "audioScript": "Have you noticed how AI assistants often pull in extra JavaScript packages just to open a modal, position a tooltip, or sort an array without mutating it? That happens because training data is full of 2019 workarounds. Modern Web Guidance, maintained by browser teams across Chrome, Edge, Firefox, and MDN, keeps agents anchored to what browsers already do natively. Instead of duplicating two hundred guides, Code Factory pairs that official plugin with a pinned, zero-telemetry adapter."
+      },
+      "keyTakeaways": [
+        "Use the official `modern-web-guidance-plugin` for up-to-date guidance; never copy 2.5 MB of upstream markdown into `code-factory`.",
+        "Always run `mwg-adapter.mjs` (which forces `DISABLE_TELEMETRY=1`) or export `DISABLE_TELEMETRY=1` in interactive shells to opt out of Clearcut logging.",
+        "Reference: https://developer.chrome.com/docs/modern-web-guidance"
+      ],
+      "actionChecklist": [
+        "Verify `modern-web-guidance-plugin` is enabled when working on frontend UI.",
+        "Set `export DISABLE_TELEMETRY=1` in your shell profile for interactive `npx` queries.",
+        "Run `cf-research` MWG search before approving any new UI npm dependency."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "mwg-adapter-quickstart.sh",
+        "code": "# Human-approved one-time cache install (zero runtime dependencies, SHA-512 verified)\nnode skills/cf-next-verify/scripts/mwg-adapter.mjs setup\n\n# Offline local search & scan with DISABLE_TELEMETRY=1 forced\nnode skills/cf-next-verify/scripts/mwg-adapter.mjs search --query \"light dismiss dialog\" --json\nnode skills/cf-next-verify/scripts/mwg-adapter.mjs legacy-scan --target academy/src --mode warn --json"
+      },
+      "mermaidDiagram": "flowchart LR\n  Prompt[\"UI Task\"] --> Plugin[\"modern-web-guidance-plugin (Search & Retrieve)\"]\n  Plugin --> Spec[\"cf-plan Native-First Check\"]\n  Spec --> Build[\"Stage 3 Implementation\"]\n  Build --> Gate[\"mwg-adapter.mjs legacy-scan (DISABLE_TELEMETRY=1)\"]",
+      "repoArtifactPath": "skills/cf-next-verify/scripts/mwg-adapter.mjs",
+      "promptId": "mwg-prompt-native-research"
+    },
+    {
+      "id": "step-2-baseline-browser-policy",
+      "order": 2,
+      "title": "Baseline Targets & Browser Support Policies",
+      "stageTag": "Stage 0–2 · Policy",
+      "summary": "Baseline Widely available features ship safely without fallbacks. Newly available features require feature detection and a lightweight fallback (<= 20 lines, zero external polyfill packages) unless overridden in `.agents/rules/browser-support.md`.",
+      "eli5": {
+        "plainTitle": "Setting Clear Rules for Which Browsers You Support",
+        "oneLineHook": "If you never tell the agent which browsers matter, it either breaks old phones or ships massive polyfills.",
+        "everydayAnalogy": "Knowing the minimum road clearance before packing a camper van — no guessing at every pothole.",
+        "simpleExplanation": "Web features move through Baseline: Limited, Newly available, and Widely available. Writing a short Browser Support Policy in `.agents/rules/browser-support.md` tells both humans and agents when to use native features directly and when a small fallback is required.",
+        "whyItMatters": "Without an explicit policy, agents silently pull heavy polyfill packages or delete safeguards.",
+        "roleInProtocol": "cf-bootstrap creates `.agents/rules/browser-support.md` and cf-plan records `Browser Support Policy` in every feature spec without bloating global rules/AGENTS.md.",
+        "howToUseGoingForward": "Review `.agents/rules/browser-support.md` at project kickoff and cite it in §5 of every UI spec.",
+        "whenToUse": "On every greenfield web project or whenever adopting a Newly available CSS/JS API.",
+        "realWorldExample": "CSS Anchor Positioning is Newly available: a 14-line JS positioning fallback keeps tooltips readable everywhere without adding Floating UI.",
+        "audioScript": "Every project needs a clear browser-support line. Baseline Widely available means all major engines have shipped the feature long enough that you do not need a fallback. Newly available means it works in the newest browsers, so you pair it with a tiny feature-detected fallback under twenty lines and zero external polyfill dependencies. Code Factory puts this rule in dot-agents slash rules slash browser-support-dot-md via cf-bootstrap, keeping global context lean."
+      },
+      "keyTakeaways": [
+        "`Baseline Widely available` features require no polyfills.",
+        "`Newly available` features use feature detection + `<= 20`-line custom fallback (zero external polyfills).",
+        "Keep project policy in `.agents/rules/browser-support.md` (`+0 B` in `rules/AGENTS.md`)."
+      ],
+      "actionChecklist": [
+        "Scaffold `.agents/rules/browser-support.md` with `cf-bootstrap`.",
+        "Document your Baseline target in §5 of `plans/<feature>-spec.md`.",
+        "Test policy trade-offs in the Native Triage Lab below."
+      ],
+      "codeSnippet": {
+        "language": "markdown",
+        "filename": ".agents/rules/browser-support.md",
+        "code": "## 1. Baseline Target\n- **Default:** `Baseline Widely available` features ship without polyfills.\n- **Newly available:** Require feature detection + custom fallback (`<= 20` lines, zero external polyfill deps)."
+      },
+      "repoArtifactPath": "skills/cf-bootstrap/resources/browser-support-policy.md",
+      "mermaidDiagram": "flowchart LR\n  Target[\"Baseline Widely Available\"] -->|\"Ship directly\"| Native[\"Zero Polyfill\"]\n  Newly[\"Baseline Newly Available\"] -->|\"Feature detect + <=20 lines\"| Fallback[\"Lightweight Fallback\"]",
+      "promptId": "mwg-prompt-browser-policy"
+    },
+    {
+      "id": "step-3-native-primitive-swaps",
+      "order": 3,
+      "title": "Native HTML & CSS Primitive Swaps",
+      "stageTag": "Stage 3 · Implementation",
+      "summary": "Swap brittle JS state machines for native browser primitives: `<dialog closedby=\"any\">`, Popover API (`popover`, `commandfor`), Anchor Positioning, `:user-invalid`, `field-sizing: content`, View Transitions, Container Queries, and `toSorted()`.",
+      "eli5": {
+        "plainTitle": "Trading Custom Plumbing for Built-In Browser Parts",
+        "oneLineHook": "The browser already ships focus trapping, light-dismiss backdrops, and immutable sorting — stop rebuilding them by hand.",
+        "everydayAnalogy": "Using the building's elevator instead of hauling lumber up the stairwell to build your own pulley.",
+        "simpleExplanation": "Native `<dialog>` gives you the top layer, Escape key handling, and `closedby=\"any\"` light-dismiss. `:user-invalid` waits until a user actually interacts with a field before showing red errors. `toSorted()` sorts a copy in one call.",
+        "whyItMatters": "Native primitives get hardware optimization, built-in accessibility affordances, and fewer bugs.",
+        "roleInProtocol": "Course 14 cross-links `cf-design-tokens` (`design-token-reactivity`, `color`, `dark-mode`) while preserving Code Factory's 3-layer tokens as normative.",
+        "howToUseGoingForward": "During `cf-plan` §5 Native-First Check, map each interactive widget to its native HTML/CSS primitive first.",
+        "whenToUse": "When building modals, menus, tooltips, forms, responsive cards, or array transformations.",
+        "realWorldExample": "Replacing `[...filtered].sort((a, b) => a.number - b.number)` with `filtered.toSorted(...)` in `academy/src/lib/repository.ts`.",
+        "audioScript": "Let's look at the swaps that give you the biggest win right away. First, modal dialogs: `<dialog closedby='any'>` paired with `showModal` handles backdrop click-to-close, Escape key dismissal, and top-layer stacking natively. Second, forms: `:user-invalid` avoids shouting red errors before the user even finishes typing. Third, CSS: container queries, `light-dark()`, and `oklch` pair cleanly with Code Factory design tokens. And in JavaScript, `.toSorted()` replaces the old spread-and-sort mutation dance."
+      },
+      "keyTakeaways": [
+        "Use `<dialog closedby=\"any\">` + `showModal()` and Popover API before installing modal libraries.",
+        "Use `:user-invalid` for post-interaction form validation and `field-sizing: content` where appropriate.",
+        "Use `arr.toSorted()` / `arr.toReversed()` when targeting ES2023+ typed Arrays (not `NodeList` or `Set`)."
+      ],
+      "actionChecklist": [
+        "Complete the Native-First Check table in `cf-plan` before coding UI.",
+        "Keep Code Factory 3-layer `tokens.json` and `x-cf-backdrop` composite contrast normative over generic CSS snippets.",
+        "Verify SSR guards when referencing `HTMLElement` or `document` in Next.js Client Components."
+      ],
+      "codeSnippet": {
+        "language": "html",
+        "filename": "native-dialog-and-form.html",
+        "code": "<dialog id=\"confirm-delete\" closedby=\"any\">\n  <form method=\"dialog\">\n    <label for=\"reason\">Reason</label>\n    <input id=\"reason\" required />\n    <button value=\"confirm\">Confirm</button>\n  </form>\n</dialog>\n<style>\n  input:user-invalid { border-color: var(--color-rose-glow); }\n</style>"
+      },
+      "repoArtifactPath": "academy/src/lib/repository.ts",
+      "mermaidDiagram": "flowchart LR\n  Modal[\"Custom JS Modal\"] -->|\"Swap\"| Dialog[\"<dialog closedby=any>\"]\n  Clone[\"[...arr].sort()\"] -->|\"Swap\"| Sorted[\"arr.toSorted()\"]\n  Form[\"JS Blur Errors\"] -->|\"Swap\"| UserInv[\":user-invalid\"]",
+      "promptId": "mwg-prompt-spec-native-check"
+    },
+    {
+      "id": "step-4-performance-inp-and-priority",
+      "order": 4,
+      "title": "Performance You Can Feel: INP, `scheduler.yield` & Priority",
+      "stageTag": "Stage 3–4 · Performance",
+      "summary": "Keep Interaction to Next Paint (INP < 200ms) snappy by breaking up long main-thread tasks with `scheduler.yield()`, deferring off-screen work with `content-visibility: auto`, and tuning `fetchpriority` on hero media.",
+      "eli5": {
+        "plainTitle": "Keeping Buttons Snappy When Pages Work Hard",
+        "oneLineHook": "If JavaScript hogs the main thread for half a second, clicks feel frozen even on a fast laptop.",
+        "everydayAnalogy": "Letting a passenger with one ticket step through the turnstile between long cargo deliveries.",
+        "simpleExplanation": "INP measures how fast the screen paints after a click or tap. Yielding between chunks of work with `scheduler.yield()` lets browser input events cut in line, while `content-visibility: auto` skips rendering off-screen sections until you scroll near them.",
+        "whyItMatters": "Smooth 60fps interactivity matters more to users than raw initial bundle size alone.",
+        "roleInProtocol": "cf-verify-map and cf-threejs-craft cross-link `identify-inp-causes`, `break-up-long-tasks`, and `expose-canvas-content-to-browser-features`.",
+        "howToUseGoingForward": "Diagnose slow UI interactions by checking long tasks (> 50ms) and yielding between batches.",
+        "whenToUse": "When rendering large lists, filtering tables, hydrating charts, or layering HTML over 3D scenes.",
+        "realWorldExample": "Breaking a 300ms client-side filter/sort loop with `await scheduler.yield()` (feature-detected with a `setTimeout(0)` fallback).",
+        "audioScript": "Fast initial page load is only half the story. Interaction to Next Paint, or INP, measures how long the browser waits before painting after a user clicks or types. When one JavaScript function runs nonstop for three hundred milliseconds, the whole page feels stuck. Breaking long loops with `await scheduler.yield()`, setting `fetchpriority='high'` on your hero image, and applying `content-visibility: auto` to below-the-fold sections keeps every tap under two hundred milliseconds."
+      },
+      "keyTakeaways": [
+        "Target `INP < 200ms`: yield inside heavy client loops using `scheduler.yield()` with a lightweight fallback.",
+        "Use `content-visibility: auto` + `contain-intrinsic-size` on long off-screen sections to avoid layout shift.",
+        "Cross-link `cf-verify-map` with MWG guides `identify-inp-causes` and `break-up-long-tasks`."
+      ],
+      "actionChecklist": [
+        "Check heavy interactive loops for >50ms main-thread blocking.",
+        "Pair `content-visibility: auto` with `contain-intrinsic-size` so scrollbars do not jump.",
+        "Keep 3D `<canvas>` overlays accessible (`expose-canvas-content-to-browser-features`)."
+      ],
+      "codeSnippet": {
+        "language": "typescript",
+        "filename": "yield-long-task.ts",
+        "code": "async function yieldToMain(): Promise<void> {\n  const sched = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;\n  if (sched?.yield) return sched.yield();\n  return new Promise((resolve) => setTimeout(resolve, 0));\n}"
+      },
+      "repoArtifactPath": "skills/cf-verify-map/SKILL.md",
+      "mermaidDiagram": "flowchart LR\n  Task[\"Long Task > 50ms\"] --> Yield[\"await scheduler.yield()\"]\n  Yield --> Paint[\"Next Input Paints < 200ms INP\"]",
+      "promptId": "mwg-prompt-qa-triage"
+    },
+    {
+      "id": "step-5-secure-by-platform",
+      "order": 5,
+      "title": "Secure-by-Platform: Passkeys, Trusted Types & Origin Guards",
+      "stageTag": "Stage 3–4 · Security",
+      "summary": "Lean on platform security boundaries instead of fragile regex filters: WebAuthn Passkeys, Trusted Types against DOM XSS, HTML Sanitizer API, and strict origin/redirect validation.",
+      "eli5": {
+        "plainTitle": "Letting the Browser Enforce Security Locks",
+        "oneLineHook": "Hand-written HTML regex filters get bypassed; browser-enforced Trusted Types and Passkeys close whole bug classes.",
+        "everydayAnalogy": "Using a bank vault door with biometric hardware instead of a padlock and a sticky note.",
+        "simpleExplanation": "Modern browsers offer WebAuthn Passkeys for phishing-resistant logins, Trusted Types to block unsafe `innerHTML` assignments before they run, and standard URL/origin checks.",
+        "whyItMatters": "Security invariants hold best when enforced by the platform rather than scattered string checks.",
+        "roleInProtocol": "Aligns with Code Factory §3 Security Invariants and SSRF/sandbox guards (`ssrf-guard.mjs`, `schemas.ts` URL allowlists).",
+        "howToUseGoingForward": "Retrieve MWG security guides (`passkeys`, `trusted-types`, `sanitize-untrusted-html`, `validate-origins`) before writing custom auth or HTML parsers.",
+        "whenToUse": "Whenever rendering untrusted rich text, validating URLs/redirects, or designing sign-in flows.",
+        "realWorldExample": "Blocking `innerHTML` string sinks via Trusted Types policies rather than attempting regex-based `<script>` stripping.",
+        "audioScript": "Security bugs often come from reinventing primitives poorly, like trying to sanitize HTML with a homegrown regex. Modern Web Guidance highlights platform-enforced defenses: Passkeys for phishing-resistant authentication, Trusted Types to stop DOM cross-site scripting at the sink, and strict origin validation. Combine those platform controls with Code Factory's runtime Zod boundary schemas and SSRF checks."
+      },
+      "keyTakeaways": [
+        "Prefer WebAuthn Passkeys (`passkey-authentication`, `passkey-conditional-create`) over SMS/password-only flows.",
+        "Guard DOM XSS sinks with `trusted-types` and `sanitize-untrusted-html` instead of regex HTML stripping.",
+        "Validate origins and redirect hops explicitly (`validate-origins`), matching Code Factory §3 invariants."
+      ],
+      "actionChecklist": [
+        "Audit any `dangerouslySetInnerHTML` or `innerHTML` sink against Trusted Types / sanitizer rules.",
+        "Verify all external URLs and redirects through allowlists or `ssrf-guard.mjs`.",
+        "Keep secrets strictly server-side (never `NEXT_PUBLIC_*`)."
+      ],
+      "codeSnippet": {
+        "language": "typescript",
+        "filename": "origin-check.ts",
+        "code": "export function isSameTrustedOrigin(rawUrl: string, expectedOrigin: string): boolean {\n  try {\n    return new URL(rawUrl).origin === expectedOrigin;\n  } catch {\n    return false;\n  }\n}"
+      },
+      "repoArtifactPath": "skills/cf-eval/references/eval-rubric.md",
+      "mermaidDiagram": "flowchart LR\n  Untrusted[\"Untrusted HTML / Origin\"] --> TT[\"Trusted Types + Origin Check\"]\n  Auth[\"Password Flow\"] --> PK[\"WebAuthn Passkeys\"]",
+      "promptId": "mwg-prompt-qa-triage"
+    },
+    {
+      "id": "step-6-triage-like-a-reviewer",
+      "order": 6,
+      "title": "Triage Like a Reviewer: Keep/Drop Without Gaming the Scanner",
+      "stageTag": "Stage 4 · QA & Eval",
+      "summary": "`legacy-scan` checks ~20% of the corpus (52 deterministic rules across 38 guides) and outputs a `verifierRubric` (`keepWhen` / `dropWhen`). Reviewers must triage findings honestly — never delete fallbacks just to force 0 findings.",
+      "eli5": {
+        "plainTitle": "Reading Scanner Alerts With Human Judgment",
+        "oneLineHook": "A static scanner catches real shortcuts and false alarms alike — your job is knowing which is which.",
+        "everydayAnalogy": "A smoke alarm tells you to check the kitchen; you do not rip out the batteries just to make the beep stop.",
+        "simpleExplanation": "When `mwg-adapter.mjs legacy-scan` runs in Stage 4 `warn` mode, every finding comes with `keepWhen` and `dropWhen` rules. Real array clones like `[...arr].sort()` are worth upgrading to `.toSorted()`, while spreading a `NodeList` or an intentional fallback must be dropped.",
+        "whyItMatters": "Forcing static scanners to zero by deleting fallback guards breaks real users and triggers `cf-eval` Oracle Honesty failures.",
+        "roleInProtocol": "workflows/cf-qa-gate/workflow.py runs `mwg-adapter.mjs legacy-scan` (default warn in cf-qa-review) and surfaces Keep/Drop hints to `cf-reviewer`.",
+        "howToUseGoingForward": "Complete the interactive Native Triage Lab on this page to practice classifying real Academy findings and traps.",
+        "whenToUse": "During every Stage 4 `cf-qa-review` and decoupled `cf-eval` review.",
+        "realWorldExample": "Scanning `academy/src` caught `FourDomainShowcase.tsx:69` and `repository.ts:104` (both true KEEPs -> `.toSorted()`), while `[...querySelectorAll(...)]` is a DROP.",
+        "audioScript": "Here is where human reviewers earn their keep. The `legacy-scan` tool checks deterministic patterns across thirty-eight guides and gives each match a `keepWhen` and `dropWhen` rubric. In Stage 4 QA, `mwg-adapter.mjs` runs in warning mode so reviewers can judge each item honestly. On the Academy codebase, it caught two real spread-and-sort lines we upgraded to `.toSorted()`. Meanwhile, deleting a real browser fallback just to hit zero findings is an oracle-gaming failure."
+      },
+      "keyTakeaways": [
+        "`legacy-scan` runs in `warn` mode by default during `cf-qa-review`, surfacing `verifierRubric` (`keepWhen` / `dropWhen`).",
+        "Real Academy dogfooding: `FourDomainShowcase.tsx:69` and `repository.ts:104` upgraded `[...arr].sort()` -> `.toSorted()`.",
+        "`MWG Legacy-Scan Anti-Gaming` in `cf-eval`: never delete intentional fallbacks or alter safe non-Array code just to silence the scanner."
+      ],
+      "actionChecklist": [
+        "Run `node skills/cf-next-verify/scripts/mwg-adapter.mjs legacy-scan --target <src> --mode warn --json`.",
+        "Record each finding's Keep/Drop disposition in `.memory/qa-report.md`.",
+        "Pass all 4 scenarios in the Native Triage Lab below."
+      ],
+      "codeSnippet": {
+        "language": "typescript",
+        "filename": "academy-triage-diff.ts",
+        "code": "// Before (legacy-scan finding: js/copying-array-methods)\nconst sorted = [...filtered].sort((a, b) => a.number - b.number);\n\n// After (KEEP — filtered is Array, target is modern Next 16 / Node 22+)\nconst sorted = filtered.toSorted((a, b) => a.number - b.number);"
+      },
+      "mermaidDiagram": "flowchart TD\n  Scan[\"mwg-adapter legacy-scan --json\"] --> Rubric{\"Check verifierRubric\"}\n  Rubric -->|\"keepWhen matches\"| Keep[\"KEEP: Modernize cleanly + re-verify tests\"]\n  Rubric -->|\"dropWhen / fallback\"| Drop[\"DROP: Document disposition in qa-report.md\"]\n  Drop -->|\"Never delete fallback\"| Eval[\"cf-eval Oracle Honesty PASS\"]",
+      "repoArtifactPath": "workflows/cf-qa-gate/workflow.py",
+      "promptId": "mwg-prompt-qa-triage",
+      "proofGallery": {
+        "title": "Academy Dogfooding Proof: Native-First Keep/Drop & Zero-Telemetry Adapter",
+        "summary": "Running Code Factory's pinned, zero-telemetry mwg-adapter.mjs (modern-web-guidance@1.0.4) against academy/src surfaced two real .toSorted() modernization opportunities, which were fixed cleanly while keeping policy-compliant fallbacks untouched.",
+        "pipelinePhase": "Stage 4 · MWG Triage & Dogfooding (v3.7.0)",
+        "skillsUsed": [
+          "cf-next-verify",
+          "cf-qa-review",
+          "cf-eval",
+          "cf-research",
+          "cf-plan",
+          "cf-bootstrap"
+        ],
+        "promptsVerified": [
+          "mwg-prompt-native-research",
+          "mwg-prompt-qa-triage"
+        ],
+        "metrics": [
+          {
+            "label": "legacy-scan Findings (academy/src)",
+            "before": "2 findings ([...arr].sort)",
+            "after": "0 findings (.toSorted)",
+            "status": "pass"
+          },
+          {
+            "label": "Telemetry Protection",
+            "before": "Clearcut ON by default",
+            "after": "DISABLE_TELEMETRY=1 forced",
+            "status": "pass"
+          },
+          {
+            "label": "AGENTS.md Context Delta",
+            "before": "10,075 B",
+            "after": "10,075 B (+0 B)",
+            "status": "pass"
+          }
+        ],
+        "artifacts": [
+          {
+            "id": "academy-mwg-scan-before-after",
+            "label": "academy/src legacy-scan Before & After",
+            "caption": "Verified mwg-adapter.mjs legacy-scan output before and after replacing [...arr].sort() with .toSorted() in FourDomainShowcase.tsx and repository.ts.",
+            "command": "node skills/cf-next-verify/scripts/mwg-adapter.mjs legacy-scan --target academy/src --mode warn --json",
+            "cliExcerpt": "=== Before (.toSorted() dogfood) ===\n{\n  \"totalFindings\": 2,\n  \"scannedFileCount\": 38,\n  \"rules\": [\n    \"js/copying-array-methods (components/FourDomainShowcase.tsx:69, lib/repository.ts:104)\"\n  ]\n}\n\n=== After (verified live) ===\n{\n  \"adapterVersion\": \"1.0.4\",\n  \"telemetryDisabled\": true,\n  \"mode\": \"warn\",\n  \"status\": \"PASS\",\n  \"target\": \"academy/src\",\n  \"scannedFileCount\": 38,\n  \"activeGuideCount\": 38,\n  \"activeRuleCount\": 52,\n  \"totalFindings\": 0,\n  \"rules\": []\n}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step-7-experimental-webmcp",
+      "order": 7,
+      "title": "Experimental Agent-Ready Websites (`WebMCP`)",
+      "stageTag": "Stage 2–4 · Experimental",
+      "summary": "WebMCP (Chromium 146+ behind `#enable-webmcp-testing`) exposes client-side page tools via `document.modelContext.registerTool()` or declarative `<form toolname>` attributes. Use strict schemas, `AbortSignal` cleanup, and never auto-submit destructive actions.",
+      "eli5": {
+        "plainTitle": "Making Web Pages Operable by AI Agents Safely",
+        "oneLineHook": "WebMCP lets a browser tab declare clean buttons and forms as agent tools — without exposing backend secrets.",
+        "everydayAnalogy": "Putting a clearly labeled service bell and order form on a shop counter instead of handing visitors the back-office keys.",
+        "simpleExplanation": "Unlike backend MCP servers, WebMCP runs entirely inside the browser tab using existing page state and framework hooks (`useWebMCP`). You name tools with clear verbs, type their inputs, clean them up with `AbortSignal`, and keep destructive clicks human-confirmed.",
+        "whyItMatters": "Good tool schemas prevent agents from guessing brittle CSS selectors while keeping high-blast-radius actions Human-Lit.",
+        "roleInProtocol": "Marked as an optional experimental track in `cf-website-factory` and `cf-geo-seo` (`webmcp`, `agentic-forms`).",
+        "howToUseGoingForward": "Keep WebMCP experimental and behind explicit confirmation for any delete, payment, or account-mutation flow.",
+        "whenToUse": "When prototyping agent-operable dashboards or forms targeting Chromium 146+.",
+        "realWorldExample": "Registering a read-only `filter-catalog` tool with `annotations: { readOnlyHint: true }` and an `AbortSignal`, while leaving checkout Human-Lit.",
+        "audioScript": "Finally, let's look ahead at experimental WebMCP in Chromium one forty-six plus. WebMCP lets a web page act as a client-side tool registry inside the browser tab, either declaratively on HTML forms or via framework hooks like `useWebMCP`. Keep tool names specific, put constraints in the input schema, unregister cleanly with `AbortSignal`, mark read-only tools with `readOnlyHint: true`, and never wire destructive actions like account deletion without manual human confirmation."
+      },
+      "keyTakeaways": [
+        "WebMCP runs client-side in the tab (Tools only, no backend HTTP/stdio transport) and is still experimental.",
+        "Always clean up registered tools with `AbortSignal` and set `annotations: { readOnlyHint: true }` on read-only tools.",
+        "Never auto-submit destructive/irreversible actions via WebMCP without human confirmation."
+      ],
+      "actionChecklist": [
+        "Retrieve `webmcp`, `agentic-forms`, and `agentic-javascript-tools` before prototyping.",
+        "Use framework wrappers (`useWebMCP`) rather than raw `registerTool()` inside components.",
+        "Require manual human confirmation outside agent control for destructive actions."
+      ],
+      "codeSnippet": {
+        "language": "html",
+        "filename": "declarative-webmcp-form.html",
+        "code": "<!-- Experimental Chromium 146+ declarative read-only search tool -->\n<form toolname=\"search-courses\" tooldescription=\"Filter Academy courses by topic keyword\">\n  <label for=\"topic\">Topic</label>\n  <input id=\"topic\" name=\"topic\" type=\"search\" required />\n  <button type=\"submit\">Search</button>\n</form>"
+      },
+      "repoArtifactPath": "skills/cf-geo-seo/references/geo-aeo-seo-playbook.md",
+      "mermaidDiagram": "flowchart LR\n  Form[\"<form toolname=...>\"] -->|\"useWebMCP + AbortSignal\"| Tab[\"Browser Tool Registry\"]\n  Tab -->|\"Destructive Action\"| Human[\"Manual Human Confirmation\"]",
+      "promptId": "mwg-prompt-webmcp-experimental"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "mwg-prompt-native-research",
+      "title": "Stage 1 Native-First Check Before Adding Frontend Dependencies",
+      "eli5Title": "Check If the Browser Already Does It Before Installing npm Packages",
+      "stage": "research",
+      "difficulty": "beginner",
+      "skillRef": "cf-research",
+      "description": "Searches Modern Web Guidance in Stage 1 to replace proposed UI/DOM/date npm dependencies with Baseline web platform primitives.",
+      "whenToUse": "Use in Stage 1 whenever a feature proposal suggests adding a modal, popover, tooltip, carousel, or array/date utility dependency.",
+      "template": "Run a Stage 1 `cf-research` native-first check for `{{ui_need}}`:\n\n1. Run `node skills/cf-next-verify/scripts/mwg-adapter.mjs search --query \"{{mwg_query}}\" --json` (with `DISABLE_TELEMETRY=1`).\n2. Retrieve matching guides and compare the native HTML/CSS/JS solution against any proposed npm package (bundle size, license, Baseline status).\n3. Record the decision in `.memory/research.md` before moving to `cf-plan`.",
+      "variables": [
+        {
+          "key": "ui_need",
+          "label": "UI Requirement",
+          "placeholder": "Light-dismiss confirmation modal",
+          "defaultValue": "Light-dismiss confirmation modal"
+        },
+        {
+          "key": "mwg_query",
+          "label": "MWG Search Query (2-5 words)",
+          "placeholder": "light dismiss dialog",
+          "defaultValue": "light dismiss dialog"
+        }
+      ],
+      "expectedOutcome": "A documented native-first trade-off in .memory/research.md avoiding unnecessary frontend dependencies."
+    },
+    {
+      "id": "mwg-prompt-browser-policy",
+      "title": "Author Project Browser Support Policy (.agents/rules/browser-support.md)",
+      "eli5Title": "Write Clear Browser Rules for Humans and AI Agents",
+      "stage": "architecture",
+      "difficulty": "beginner",
+      "skillRef": "cf-bootstrap",
+      "description": "Creates or updates `.agents/rules/browser-support.md` using the cf-bootstrap Browser Support Policy template.",
+      "whenToUse": "Use during Stage 0 bootstrap or whenever a project targets a specific Baseline year or browser matrix.",
+      "template": "Using `cf-bootstrap` (`skills/cf-bootstrap/resources/browser-support-policy.md`), configure `.agents/rules/browser-support.md` for `{{project_name}}`:\n\n1. Set the Baseline target (`{{baseline_target}}`).\n2. Define the fallback ceiling (`<= 20` lines custom fallback, zero external polyfills).\n3. Confirm `DISABLE_TELEMETRY=1` opt-out instructions are present for local CLI runs.",
+      "variables": [
+        {
+          "key": "project_name",
+          "label": "Project Name",
+          "placeholder": "academy",
+          "defaultValue": "academy"
+        },
+        {
+          "key": "baseline_target",
+          "label": "Baseline Target",
+          "placeholder": "Baseline Widely available",
+          "defaultValue": "Baseline Widely available"
+        }
+      ],
+      "expectedOutcome": "A concise `.agents/rules/browser-support.md` file without adding bytes to global rules/AGENTS.md."
+    },
+    {
+      "id": "mwg-prompt-spec-native-check",
+      "title": "Lock Native-First & Browser Policy Section in Stage 2 Spec",
+      "eli5Title": "Add Browser Rules & Native Primitive Checks to Your Feature Spec",
+      "stage": "spec",
+      "difficulty": "intermediate",
+      "skillRef": "cf-plan",
+      "description": "Populates §5 Browser Support Policy and Native-First Check in plans/<feature>-spec.md before Stage 3 implementation starts.",
+      "whenToUse": "Use in Stage 2B when locking any frontend feature spec with cf-plan.",
+      "template": "Complete §5 of `plans/{{feature_slug}}-spec.md` using `cf-plan`:\n\n1. Cite `.agents/rules/browser-support.md` and list every Newly available feature requiring feature detection + `<= 20`-line fallback.\n2. Fill the **Native-First Check** table mapping each UI interaction (`dialog`, `popover`, `anchor`, `:user-invalid`, `toSorted`) to its Modern Web Guidance guide ID.\n3. Confirm Code Factory 3-layer `tokens.json` and WCAG 2.2 AA remain normative.",
+      "variables": [
+        {
+          "key": "feature_slug",
+          "label": "Feature Slug",
+          "placeholder": "settings-drawer",
+          "defaultValue": "settings-drawer"
+        }
+      ],
+      "expectedOutcome": "A locked Stage 2 spec with explicit Browser Support Policy and verified native platform primitives."
+    },
+    {
+      "id": "mwg-prompt-qa-triage",
+      "title": "Run Stage 4 Keep/Drop Legacy-Scan Triage (Zero Telemetry)",
+      "eli5Title": "Scan for Legacy Patterns and Sort Keep vs Drop Honestly",
+      "stage": "test",
+      "difficulty": "intermediate",
+      "skillRef": "cf-qa-review",
+      "description": "Runs pinned mwg-adapter.mjs legacy-scan with DISABLE_TELEMETRY=1 and records Keep/Drop verdicts in .memory/qa-report.md without gaming fallbacks.",
+      "whenToUse": "Use during Stage 4 cf-qa-review on any frontend/UI PR.",
+      "template": "Run Stage 4 Modern Web Guidance triage on `{{target_dir}}` via `cf-qa-review`:\n\n1. Execute `node skills/cf-next-verify/scripts/mwg-adapter.mjs legacy-scan --target {{target_dir}} --mode warn --json` (or pass `\"mwg_legacy_scan\": \"warn\"` to `workflows/cf-qa-gate/workflow.py`).\n2. Evaluate every finding against `verifierRubric.keepWhen` and `verifierRubric.dropWhen`.\n3. Upgrade verified KEEP items cleanly, preserve intentional fallbacks/DROP items untouched (anti-gaming), and document all dispositions in `.memory/qa-report.md`.",
+      "variables": [
+        {
+          "key": "target_dir",
+          "label": "Target Source Directory",
+          "placeholder": "academy/src",
+          "defaultValue": "academy/src"
+        }
+      ],
+      "expectedOutcome": "A deterministic, zero-telemetry legacy-scan report with honest Keep/Drop dispositions in .memory/qa-report.md."
+    },
+    {
+      "id": "mwg-prompt-webmcp-experimental",
+      "title": "Prototype Experimental WebMCP Client Tools Safely",
+      "eli5Title": "Expose Safe Read-Only Browser Tools With WebMCP",
+      "stage": "build",
+      "difficulty": "senior",
+      "skillRef": "cf-website-factory",
+      "description": "Designs an experimental Chromium 146+ WebMCP integration with typed schemas, AbortSignal cleanup, and manual confirmation guards for destructive actions.",
+      "whenToUse": "Use when experimenting with agent-operable client UI tools in cf-website-factory.",
+      "template": "Design an experimental WebMCP integration for `{{app_surface}}` using `cf-website-factory` + Modern Web Guidance (`webmcp`, `agentic-javascript-tools`):\n\n1. Use framework hooks (`useWebMCP`) and clean up every registration via `AbortSignal`.\n2. Provide atomic verb names, typed schemas, and `annotations: { readOnlyHint: true }` for non-mutating tools.\n3. Exclude destructive or irreversible actions unless guarded by explicit manual user confirmation outside agent control.",
+      "variables": [
+        {
+          "key": "app_surface",
+          "label": "UI Surface",
+          "placeholder": "Course Catalog Filter",
+          "defaultValue": "Course Catalog Filter"
+        }
+      ],
+      "expectedOutcome": "A safely bounded, experimental WebMCP prototype adhering to schema, AbortSignal, and Human-Lit safety rules."
+    }
+  ]
+}

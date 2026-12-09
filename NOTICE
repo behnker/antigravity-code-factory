@@ -26,3 +26,18 @@ google-labs-code/stitch-skills
     horizontal overflow detection, :focus-visible sampling, and same-origin
     @media breakpoint extraction.
 --------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+GoogleChrome/modern-web-guidance
+  Source:  https://github.com/GoogleChrome/modern-web-guidance
+  NPM:     modern-web-guidance@1.0.4 (commit 9eb7c28, 2026-11-30)
+  License: Apache License, Version 2.0 (code/CLI);
+           Creative Commons Attribution 4.0 International / CC-BY 4.0 (guides)
+
+  Usage in Antigravity Enterprise Code Factory (ADR-0016):
+  - Pinned out-of-repo CLI adapter (skills/cf-next-verify/scripts/mwg-adapter.mjs)
+    and Stage 4 Keep/Drop legacy-scan triage gate (workflows/cf-qa-gate/workflow.py)
+    invoking modern-web-guidance@1.0.4 with DISABLE_TELEMETRY=1.
+  - Guide ID cross-links and Course 14 ("Native-First: Modern Web Platform
+    Fluency") curriculum linking to official Chrome documentation.
+--------------------------------------------------------------------------------

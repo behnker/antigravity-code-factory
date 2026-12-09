@@ -20,6 +20,8 @@ import {
   type A11yHidingPrediction,
   type A11yOracleLab,
   type A11yTriageVerdict,
+  type BaselinePolicyConfig,
+  type NativeTriageVerdict,
   estimateCiRunCostUsd,
   evaluateA11yOracleLab,
   evaluateCiBudgetSarifLab,
@@ -27,6 +29,7 @@ import {
   evaluateGlassContrast,
   evaluateImageBriefLab,
   evaluateLoopAutonomy,
+  evaluateNativeTriageLab,
   evaluateScenarioDrill,
   evaluateSwarmPartition,
   evaluateWebsiteFactoryLab,
@@ -38,6 +41,7 @@ import type {
   LearningDepthMode,
   LoopAutonomyLab,
   MicroLab,
+  NativeTriageLab,
   ScenarioDrillLab,
   SwarmPartitionLab,
   WebsiteFactoryLab,
@@ -2704,6 +2708,296 @@ function A11yOracleLabView({
   );
 }
 
+function NativeTriageLabView({
+  lab,
+  learningDepthMode,
+  isCompleted,
+  onMarkComplete,
+}: {
+  lab: NativeTriageLab;
+  learningDepthMode: LearningDepthMode;
+  isCompleted: boolean;
+  onMarkComplete: (labId: string) => void;
+}) {
+  const [selections, setSelections] = useState<
+    Record<string, NativeTriageVerdict | undefined>
+  >({});
+  const [policyConfig, setPolicyConfig] = useState<BaselinePolicyConfig>({
+    target: "widely-available",
+    maxFallbackLines: 20,
+    allowPolyfills: false,
+  });
+
+  const evalResult = useMemo(
+    () => evaluateNativeTriageLab(lab, selections, policyConfig),
+    [lab, selections, policyConfig],
+  );
+
+  useEdgeTriggeredLabCompletion(evalResult.passed, lab.id, onMarkComplete);
+
+  const handleReset = () => {
+    setSelections({});
+    setPolicyConfig({
+      target: "widely-available",
+      maxFallbackLines: 20,
+      allowPolyfills: false,
+    });
+  };
+
+  const isEli5 = learningDepthMode === "eli5";
+
+  return (
+    <div data-testid="native-triage-lab">
+      <LabHeader
+        lab={lab}
+        learningDepthMode={learningDepthMode}
+        isCompleted={isCompleted}
+        passed={evalResult.passed}
+        onReset={handleReset}
+      />
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-glass-border bg-void-950/65 px-3.5 py-2.5">
+        <p className="text-xs leading-relaxed text-ink-secondary">
+          {isEli5
+            ? "Sort each scanner match into Keep (real upgrade) or Drop (false alarm / needed fallback), then test how your Browser Support Policy treats new features."
+            : "Triage legacy-scan findings against verifierRubric (keepWhen vs dropWhen) without gaming intentional fallbacks, then simulate your Baseline browser-support policy."}
+        </p>
+        <span
+          data-testid="native-triage-score"
+          className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+            evalResult.passed
+              ? "border-emerald-glow/45 bg-emerald-glow/12 text-emerald-glow"
+              : "border-cyan-glow/35 bg-cyan-glow/10 text-cyan-glow"
+          }`}
+        >
+          {evalResult.correctCount}/{evalResult.totalCases} triaged ·{" "}
+          {evalResult.scorePercent}%
+        </span>
+      </div>
+
+      <div className="space-y-3">
+        {lab.cases.map((item) => {
+          const result = evalResult.caseResults.find((r) => r.id === item.id);
+          const selected = result?.selectedVerdict ?? null;
+
+          return (
+            <div
+              key={item.id}
+              data-testid={`native-triage-case-${item.id}`}
+              className="rounded-xl border border-glass-border bg-void-950/65 p-3.5"
+            >
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md border border-cyan-glow/35 bg-cyan-glow/10 px-2 py-0.5 font-mono text-[11px] text-cyan-glow">
+                    {item.ruleId}
+                  </span>
+                  <span className="font-mono text-xs text-ink-primary">
+                    {item.file}:{item.line}
+                  </span>
+                </div>
+                {result?.answered && (
+                  <span
+                    className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold ${
+                      result.correct ? "text-emerald-glow" : "text-rose-glow"
+                    }`}
+                  >
+                    {result.correct ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Verified
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                        Re-check rubric
+                      </>
+                    )}
+                  </span>
+                )}
+              </div>
+
+              <pre
+                tabIndex={0}
+                aria-label={`Code snippet for ${item.file}:${item.line}`}
+                className="mb-2 overflow-x-auto rounded-lg border border-glass-border bg-void-900/90 px-3 py-2 font-mono text-xs text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+              >
+                <code>{item.snippet}</code>
+              </pre>
+              <p className="mb-3 text-xs text-ink-secondary">
+                <strong className="text-ink-primary">Rubric hint:</strong>{" "}
+                {item.rubricHint}
+              </p>
+
+              <div
+                role="group"
+                aria-label={`Keep or Drop verdict for ${item.file}:${item.line}`}
+                className="flex flex-wrap gap-2"
+              >
+                {(["keep", "drop"] as const).map((verdict) => {
+                  const active = selected === verdict;
+                  return (
+                    <button
+                      key={verdict}
+                      type="button"
+                      data-testid={`native-triage-case-${item.id}-${verdict}`}
+                      aria-pressed={active}
+                      onClick={() =>
+                        setSelections((prev) => ({
+                          ...prev,
+                          [item.id]: verdict,
+                        }))
+                      }
+                      className={`min-h-[44px] rounded-lg border px-3.5 py-2 font-mono text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow ${
+                        active
+                          ? verdict === "keep"
+                            ? "border-emerald-glow bg-emerald-glow/20 text-emerald-glow"
+                            : "border-amber-glow bg-amber-glow/20 text-amber-glow"
+                          : "border-glass-border bg-void-900/75 text-ink-secondary hover:border-cyan-glow/45 hover:text-ink-primary"
+                      }`}
+                    >
+                      {verdict === "keep"
+                        ? "Keep (Modernize)"
+                        : "Drop (Keep Current / Fallback)"}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {result?.answered && (
+                <p
+                  className={`mt-2.5 text-xs leading-relaxed ${
+                    result.correct ? "text-emerald-glow" : "text-amber-glow"
+                  }`}
+                >
+                  {item.rationale}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-5 rounded-xl border border-glass-border bg-void-950/65 p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-xs font-bold text-ink-primary">
+            Browser Support Policy Simulator
+          </h4>
+          <span className="font-mono text-[11px] text-ink-muted">
+            .agents/rules/browser-support.md
+          </span>
+        </div>
+
+        <div className="mb-4 grid gap-3 sm:grid-cols-3">
+          <label className="flex flex-col gap-1.5 text-xs text-ink-secondary">
+            <span>Baseline Target</span>
+            <select
+              data-testid="native-policy-target"
+              value={policyConfig.target}
+              onChange={(e) =>
+                setPolicyConfig((prev) => ({
+                  ...prev,
+                  target:
+                    e.target.value === "newly-available"
+                      ? "newly-available"
+                      : "widely-available",
+                }))
+              }
+              className="min-h-[44px] rounded-lg border border-glass-border bg-void-900 px-3 py-2 text-xs text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+            >
+              <option value="widely-available">Baseline Widely available</option>
+              <option value="newly-available">Baseline Newly available</option>
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5 text-xs text-ink-secondary">
+            <span>Max Fallback Lines ({policyConfig.maxFallbackLines})</span>
+            <input
+              data-testid="native-policy-fallback-lines"
+              type="range"
+              min={0}
+              max={60}
+              step={5}
+              value={policyConfig.maxFallbackLines}
+              onChange={(e) =>
+                setPolicyConfig((prev) => ({
+                  ...prev,
+                  maxFallbackLines: Number(e.target.value),
+                }))
+              }
+              className="min-h-[44px] accent-cyan-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+            />
+          </label>
+
+          <label className="flex min-h-[44px] items-center gap-2.5 self-end rounded-lg border border-glass-border bg-void-900/75 px-3 py-2 text-xs text-ink-primary">
+            <input
+              data-testid="native-policy-allow-polyfills"
+              type="checkbox"
+              checked={policyConfig.allowPolyfills}
+              onChange={(e) =>
+                setPolicyConfig((prev) => ({
+                  ...prev,
+                  allowPolyfills: e.target.checked,
+                }))
+              }
+              className="h-4 w-4 accent-cyan-glow"
+            />
+            <span>Allow external polyfills</span>
+          </label>
+        </div>
+
+        <div className="space-y-2">
+          {evalResult.policyResults.map((res) => (
+            <div
+              key={res.id}
+              data-testid={`native-policy-result-${res.id}`}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-glass-border bg-void-900/75 px-3 py-2 text-xs"
+            >
+              <div>
+                <p className="font-semibold text-ink-primary">{res.feature}</p>
+                <p className="text-ink-secondary">{res.reason}</p>
+              </div>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+                  res.decision === "ship-native"
+                    ? "border-emerald-glow/45 bg-emerald-glow/12 text-emerald-glow"
+                    : res.decision === "ship-with-fallback"
+                      ? "border-cyan-glow/45 bg-cyan-glow/12 text-cyan-glow"
+                      : "border-rose-glow/45 bg-rose-glow/12 text-rose-glow"
+                }`}
+              >
+                {res.decision}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-glass-border pt-3 text-xs">
+        <span className="text-ink-secondary">
+          Pass requires 100% Keep/Drop triage accuracy across all findings.
+        </span>
+        <span
+          data-testid="native-triage-complete"
+          className={`inline-flex items-center gap-1.5 font-mono font-semibold ${
+            evalResult.passed || isCompleted
+              ? "text-emerald-glow"
+              : "text-ink-muted"
+          }`}
+        >
+          {evalResult.passed || isCompleted ? (
+            <>
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Keep/Drop triage verified · Progress saved
+            </>
+          ) : (
+            "Classify all findings to complete lab"
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function InteractiveMicroLab({
   lab,
   learningDepthMode,
@@ -2783,6 +3077,14 @@ export function InteractiveMicroLab({
       )}
       {lab.kind === "a11y-oracle-lab" && (
         <A11yOracleLabView
+          lab={lab}
+          learningDepthMode={learningDepthMode}
+          isCompleted={isCompleted}
+          onMarkComplete={onMarkComplete}
+        />
+      )}
+      {lab.kind === "native-triage-lab" && (
+        <NativeTriageLabView
           lab={lab}
           learningDepthMode={learningDepthMode}
           isCompleted={isCompleted}

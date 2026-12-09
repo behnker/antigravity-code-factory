@@ -1,12 +1,11 @@
 # Active Milestone Tasks
 
 ## Current Milestone
-- **Goal:** Merge, push, and deploy **`code-factory` `v3.6.0` (WCAG 2.2 AA Runtime Accessibility Gate + Academy Course 13 `accessible-by-default`)** on `feat/v3.6.0-a11y-runtime-gate`, then queue **`v3.7.0`**.
+- **Goal:** Obtain Human-Lit approval to commit, merge to `main`, push, and deploy **`code-factory` `v3.7.0` (Modern Web Guidance Integration + Academy Course 14 `native-first-web`)** on `feat/v3.7.0-modern-web-guidance`.
 - **Repository:** https://github.com/behnker/antigravity-code-factory
 
 ## In Progress
-- [ ] **Commit, merge to `main`, push, and deploy `code-factory` `v3.6.0`** (awaiting Human-Lit approval).
-- [ ] **`code-factory` v3.7.0 — Modern Web Guidance Integration (`mwg-adapter.mjs`, Browser Support Policy, Stage 4 Keep/Drop Triage & Academy Course 14 `native-first-web`)** (`plans/modern-web-guidance-integration-spec.md`, ADR-0016): **Spec LOCKED 2026-12-07** (`modern-web-guidance-plugin` v1.0.4 installed); execution gated on `v3.6.0` merging.
+- [ ] **Commit, merge to `main`, push, and deploy `code-factory` `v3.7.0`** (awaiting Human-Lit approval on `feat/v3.7.0-modern-web-guidance`).
 
 ## Up Next
 - [ ] Optional: Delete old `nexite-os/antigravity-academy` project from `ralphb-6281` Vercel dashboard (personal team `ralphbehnke91-9335s-projects/antigravity-academy` is now live at `https://antigravity-academy-azure.vercel.app`).
@@ -14,7 +13,10 @@
 - [ ] Optional: Generate a Spanish (`ES`) launch cut or voiceover version of *Herd of Ibiza — GT-Alpaca Edition* inside `/Users/ralphb/Projects_Personal/product-video-studio`.
 
 ## Completed
-- [x] **`code-factory` `v3.6.0` — WCAG 2.2 AA Runtime Accessibility Gate (`cf-verify-map --a11y`), Chrome DevTools Playbook & Academy Course 13 `accessible-by-default` (`feat/v3.6.0-a11y-runtime-gate`, `cf-reviewer` Pass 2 `SHIP`):**
+- [x] **`code-factory` `v3.7.0` — Modern Web Guidance Integration (`mwg-adapter.mjs`, Browser Support Policy, Stage 4 Keep/Drop Triage & Academy Course 14 `native-first-web`, `feat/v3.7.0-modern-web-guidance`, `cf-reviewer` Pass 2 `SHIP`):**
+  - Pinned `modern-web-guidance@1.0.4` (`Apache-2.0` / `CC-BY-4.0`, `0` third-party deps, SHA-512 verified) via out-of-repo `skills/cf-next-verify/scripts/mwg-adapter.mjs` (`DISABLE_TELEMETRY=1` forced, `DEBUG_MWG_TELEMETRY` scrubbed, Node `>= 22`, `cwd` confined), registered `force_ask` setup in `hooks/hitl-gate.py`, forced `DISABLE_TELEMETRY=1` in `scripts/cf-ci-runner.py`, wired `mwg_legacy_scan` (`off|warn|strict`) into `workflows/cf-qa-gate/`, added `.agents/rules/browser-support.md` template in `cf-bootstrap`, updated `cf-plan`/`cf-research`/`cf-qa-review`/`cf-eval` (`MWG Legacy-Scan Anti-Gaming`), added guide-ID cross-links, and kept `rules/AGENTS.md` at `10,075 B` (`+0 B`).
+  - Shipped Academy Course 14 `native-first-web` (`NativeTriageLabSchema`, `evaluateNativeTriageLab`, `InteractiveMicroLab.tsx`, `CourseEmblem.tsx`, `native-first-web.test.tsx`), modernized `FourDomainShowcase.tsx:69` & `repository.ts:104` to `.toSorted()` (`2 -> 0` real `legacy-scan` findings), passed `205/205` Vitest, `151/151` Python `unittest`, `177` Node (`10/10` `mwg-adapter.test.mjs` w/ live `CF_MWG_INTEGRATION=1`), `0` Ruff/depcruise/High-Critical CVEs, `18/18` `verify:map --a11y`, live 3-viewport Course 14 Axe check (`0` blocking), and `cf-reviewer` Pass 2 `SHIP`.
+- [x] **`code-factory` `v3.6.0` — WCAG 2.2 AA Runtime Accessibility Gate (`cf-verify-map --a11y`), Chrome DevTools Playbook & Academy Course 13 `accessible-by-default` (`d4f08c1`, merged to `origin/main` at `56c25a0`, live at `https://antigravity-academy-azure.vercel.app`, `cf-reviewer` Pass 2 `SHIP`):**
   - Shipped zero-dep `skills/cf-verify-map/scripts/a11y-checks.mjs` (reusing `parseColor`, `compositeOver`, `relativeLuminance` from `generate-tokens.mjs`), `run-verify-map.mjs` (`--a11y`, `--wcag-level 2.2|2.1`, `--allow-missing-axe`, `a11y` / `a11yModalTriggers`, standalone `--` support for `pnpm run verify:map -- --a11y`), 9 HTML fixtures (`skills/cf-verify-map/scripts/fixtures/`), `workflows/cf-qa-gate` (`run_a11y_gate`), `skills/cf-qa-review/references/a11y-debugging.md` (Apache-2.0 vendored header, pinned in `skills-lock.json` `11/11` OK), `eval-rubric.md` WCAG 2.2 AA + Oracle Honesty auto-fail trigger, and `rules/AGENTS.md` §5.2 (`10,075 B <= 10,240 B`).
   - Shipped Academy Course 13 `accessible-by-default` (`a11y-oracle-lab` schema, `evaluateA11yOracleLab`, `InteractiveMicroLab.tsx`, `CourseEmblem.tsx`), exact-pinned `@axe-core/playwright@4.14.1` (`devDependency`), dogfooded `verify:map --a11y` (`BLOCK` -> fixed `AudioExplainerBar.tsx` WCAG 2.5.3 label + scrollable `<pre>` `tabIndex={0}` -> `SHIP 18/18`), `200/200` Vitest, `154/154` Node (`4` skipped), `145/145` Python `unittest`, `0` Ruff/depcruise/High-Critical CVEs, `browser` 3-viewport QA PASS, and `cf-reviewer` Pass 2 `SHIP`.
 - [x] **`code-factory` `v3.5.0` — Frontend Craft + Addenda A1–A4 / B1–B5 + Academy Course 12 `design-taste` (`a757621` & `2d7e4b4` pushed to `origin/main`, live at `https://antigravity-academy-azure.vercel.app`, `cf-reviewer` Pass 2 `SHIP`):**
