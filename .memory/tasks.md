@@ -1,11 +1,11 @@
 # Active Milestone Tasks
 
 ## Current Milestone
-- **Goal:** Obtain Human-Lit approval to commit, merge to `main`, push, and deploy **`code-factory` `v3.7.0` (Modern Web Guidance Integration + Academy Course 14 `native-first-web`)** on `feat/v3.7.0-modern-web-guidance`.
+- **Goal:** `code-factory` **`v3.7.0`** (`50f51f2`) shipped to `origin/main` and live in production at `https://antigravity-academy-azure.vercel.app` (`15` courses `00–14`, `98` synced resources).
 - **Repository:** https://github.com/behnker/antigravity-code-factory
 
 ## In Progress
-- [ ] **Commit, merge to `main`, push, and deploy `code-factory` `v3.7.0`** (awaiting Human-Lit approval on `feat/v3.7.0-modern-web-guidance`).
+- None (`v3.7.0` merged, pushed, and deployed).
 
 ## Up Next
 - [ ] Optional: Delete old `nexite-os/antigravity-academy` project from `ralphb-6281` Vercel dashboard (personal team `ralphbehnke91-9335s-projects/antigravity-academy` is now live at `https://antigravity-academy-azure.vercel.app`).
