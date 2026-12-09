@@ -495,7 +495,7 @@ export function PromptVault({
                           </span>
                         </span>
                       </div>
-                      <pre className="max-h-56 max-w-full overflow-auto whitespace-pre-wrap break-words rounded-xl border border-glass-border bg-void-950/90 p-3.5 font-mono text-xs leading-relaxed text-ink-primary">
+                      <pre tabIndex={0} aria-label={`Prompt template for ${prompt.title}`} className="max-h-56 max-w-full overflow-auto whitespace-pre-wrap break-words rounded-xl border border-glass-border bg-void-950/90 p-3.5 font-mono text-xs leading-relaxed text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow">
                         <code>{interpolated}</code>
                       </pre>
                     </div>

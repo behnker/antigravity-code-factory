@@ -306,8 +306,8 @@ export function AudioExplainerBar({
             onClick={() => void handlePlayPause()}
             aria-label={
               status === "playing"
-                ? `Pause audio explainer for ${stepTitle}`
-                : `Play audio explainer for ${stepTitle}`
+                ? `Pause Audio explainer for ${stepTitle}`
+                : `Listen (ELI5) audio explainer for ${stepTitle}`
             }
             className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-deep px-3.5 py-2 text-xs font-semibold text-ink-primary transition-colors hover:bg-cyan-glow hover:text-void-950 disabled:cursor-not-allowed disabled:opacity-50"
           >

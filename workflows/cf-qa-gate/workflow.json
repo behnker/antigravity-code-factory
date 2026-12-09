@@ -17,6 +17,7 @@
         "pattern": "^https?://[A-Za-z0-9._-]+(:[0-9]+)?(/.*)?$"
       },
       "run_browser_audit": { "type": "boolean", "default": false },
+      "run_a11y_gate": { "type": "boolean", "default": false },
       "design_md_base_ref": {
         "type": "string",
         "pattern": "^[A-Za-z0-9._/-]{1,100}$"

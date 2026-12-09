@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Small Targets Fixture</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: system-ui, sans-serif;
+      margin: 24px;
+    }
+    .adjacent-row {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 48px;
+    }
+    .tiny-btn {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: 1px solid #0f172a;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 10px;
+      line-height: 1;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+    .spaced-wrap {
+      margin-top: 48px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Small Targets Fixture</h1>
+    <div class="adjacent-row">
+      <button id="tiny-a" class="tiny-btn" type="button" aria-label="Tiny A">A</button>
+      <button id="tiny-b" class="tiny-btn" type="button" aria-label="Tiny B">B</button>
+    </div>
+    <p>Read our <a id="inline-exempt-link" href="#terms">terms of service</a> inside prose.</p>
+    <div class="spaced-wrap">
+      <button id="spaced-small-btn" class="tiny-btn" type="button" aria-label="Spaced small">+</button>
+    </div>
+  </main>
+</body>
+</html>

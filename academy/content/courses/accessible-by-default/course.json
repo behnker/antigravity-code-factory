@@ -1,0 +1,561 @@
+{
+  "id": "accessible-by-default",
+  "slug": "accessible-by-default",
+  "number": 13,
+  "title": "Accessible by Default: WCAG 2.2 AA Runtime Gates, CDP Diagnosis & Human Audit",
+  "eli5Title": "Making Every Site Work for Keyboard, Screen Readers & Real Eyes",
+  "subtitle": "Master accessibility trees, ancestor-composited contrast oracles (fixing Defect D1), keyboard Tab walkers, 15-minute screen reader passes, Axe triage, shift-left specs, and what agents cannot judge.",
+  "eli5Tagline": "Learn how assistive tech reads a page, why naive contrast checkers lie about transparent glass, how to test with only a Tab key, and where human judgment beats automated scanners.",
+  "illustration": {
+    "src": "/media/illustrations/harness-mastery-studio.jpg",
+    "alt": "Editorial illustration of an accessibility tree, focus ring, and contrast oracle workbench for Course 13.",
+    "caption": "Accessible by Default pairs deterministic WCAG 2.2 AA runtime gates with Chrome DevTools diagnosis and a 15-minute human audit.",
+    "visualAnalogy": "A Semantic Tree Blueprint, Glass Contrast Loupe, Keyboard Sprint Track & Screen Reader Rotor"
+  },
+  "level": "all-levels",
+  "estimatedMinutes": 55,
+  "threeScenePreset": "harness-constellation",
+  "accentTone": "emerald",
+  "tags": [
+    "accessibility",
+    "wcag-2.2-aa",
+    "axe-core",
+    "keyboard-navigation",
+    "screen-reader",
+    "contrast-oracle",
+    "cf-verify-map",
+    "cdp-a11y",
+    "v3.6.0"
+  ],
+  "video": {
+    "title": "Accessible by Default: WCAG 2.2 AA Runtime Gates, CDP Diagnosis & Human Audit",
+    "durationLabel": "Coming soon",
+    "provider": "coming_soon",
+    "posterLabel": "Course 13 walkthrough video is in production",
+    "chapters": []
+  },
+  "microLab": {
+    "id": "accessible-by-default-a11y-lab",
+    "kind": "a11y-oracle-lab",
+    "title": "A11y Oracle Lab: Tree Semantics, D1 Contrast & Gate Triage",
+    "eli5Title": "Hands-On Lab: Screen Reader Tree, Glass Contrast & Bug Triage",
+    "subtitle": "Predict how CSS hiding rules affect the accessibility tree and Tab order, catch D1 naive contrast lies via ancestor compositing, and triage real Stage 4 gate findings.",
+    "eli5Subtitle": "Test three core accessibility skills: what screen readers see, how see-through backgrounds change contrast, and which bugs block a launch.",
+    "badgeLabel": "Course 13 · A11y Oracle Lab",
+    "estimatedMinutes": 7,
+    "hidingCases": [
+      {
+        "id": "display-none",
+        "cssRule": "display: none;",
+        "visibleOnScreen": false,
+        "inAccessibilityTree": false,
+        "inTabOrder": false,
+        "explanation": "display: none removes the element from layout, the accessibility tree, and keyboard Tab order."
+      },
+      {
+        "id": "opacity-zero",
+        "cssRule": "opacity: 0;",
+        "visibleOnScreen": false,
+        "inAccessibilityTree": true,
+        "inTabOrder": true,
+        "explanation": "opacity: 0 only hides pixels visually. Screen readers still announce it and Tab still lands on invisible interactive controls."
+      },
+      {
+        "id": "aria-hidden-button",
+        "cssRule": "<button aria-hidden=\"true\">Close</button>",
+        "visibleOnScreen": true,
+        "inAccessibilityTree": false,
+        "inTabOrder": true,
+        "explanation": "aria-hidden=\"true\" hides the button from screen readers, but it remains focusable via Tab — a classic WCAG focus trap/ghost focus bug."
+      },
+      {
+        "id": "sr-only-span",
+        "cssRule": "<span class=\"sr-only\">Opens new window</span>",
+        "visibleOnScreen": false,
+        "inAccessibilityTree": true,
+        "inTabOrder": false,
+        "explanation": ".sr-only clips visual pixels to 1px while keeping the text in the accessibility tree; a plain <span> is not in the Tab order."
+      }
+    ],
+    "contrastCases": [
+      {
+        "id": "transparent-dark-card",
+        "label": "White heading on transparent wrapper over void-950",
+        "textHex": "#F8FAFC",
+        "elementBgCss": "rgba(0, 0, 0, 0)",
+        "ancestorBgHex": "#020617",
+        "fillAlpha": 0,
+        "fillHex": "#000000",
+        "naiveRatio": 1.04
+      },
+      {
+        "id": "glass-pill-muted",
+        "label": "Muted slate label on 72% dark glass over light canvas",
+        "textHex": "#94A3B8",
+        "elementBgCss": "rgba(15, 23, 42, 0.72)",
+        "ancestorBgHex": "#E2E8F0",
+        "fillAlpha": 0.72,
+        "fillHex": "#0F172A",
+        "naiveRatio": 6.45
+      },
+      {
+        "id": "solid-emerald-badge",
+        "label": "Void-950 badge text on solid emerald-glow pill",
+        "textHex": "#020617",
+        "elementBgCss": "rgba(52, 211, 153, 1)",
+        "ancestorBgHex": "#020617",
+        "fillAlpha": 1,
+        "fillHex": "#34D399",
+        "naiveRatio": 10.67
+      }
+    ],
+    "triageItems": [
+      {
+        "id": "button-name-serious",
+        "finding": "Icon-only close button in header lacks aria-label or accessible text (button-name)",
+        "source": "axe-serious",
+        "expectedVerdict": "blocker",
+        "rationale": "Serious/critical Axe violations like unlabeled interactive buttons are merge-blocking WCAG 2.2 AA failures."
+      },
+      {
+        "id": "focus-trap-modal",
+        "finding": "Pressing Escape inside Settings dialog fails to close modal or return focus to trigger button",
+        "source": "walker",
+        "expectedVerdict": "blocker",
+        "rationale": "Keyboard walker focus traps and lost focus restoration block keyboard-only users and fail Stage 4 strict mode."
+      },
+      {
+        "id": "contrast-incomplete-gradient",
+        "finding": "Hero subtitle sits over a CSS linear-gradient photo scrim; Axe reports contrast as incomplete",
+        "source": "axe-incomplete",
+        "expectedVerdict": "needs-human",
+        "rationale": "Automated scanners mark gradient/image backgrounds incomplete; a human must sample the worst-case stop or verify visually."
+      },
+      {
+        "id": "alt-meaning-hero",
+        "finding": "Product chart has alt=\"Chart image\" which passes automated non-empty check but omits the key trend",
+        "source": "human-review",
+        "expectedVerdict": "needs-human",
+        "rationale": "Machines can verify alt exists, but only a human can judge whether the alt text conveys the chart's meaning (WCAG H37)."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "step-1-tree-not-pixels",
+      "order": 1,
+      "title": "The Tree, Not the Pixels",
+      "stageTag": "Foundations · A11y Tree",
+      "summary": "Assistive technologies read the browser's Accessibility Tree (roles, names, states), not CSS pixels. Understand how Chrome DevTools `take_snapshot` exposes semantic structure and how CSS hiding patterns diverge between screen and tree.",
+      "eli5": {
+        "plainTitle": "What Screen Readers Actually See",
+        "oneLineHook": "Your eyes see painted pixels; a screen reader walks an invisible outline called the Accessibility Tree.",
+        "everydayAnalogy": "Pixels are a movie poster; the Accessibility Tree is the theater's Braille playbill.",
+        "simpleExplanation": "Every button, heading, and input has a name, role, and state in the Accessibility Tree. Some CSS rules hide pixels without hiding the outline (like opacity: 0), while aria-hidden hides from the outline without stopping keyboard focus.",
+        "whyItMatters": "If you only test by looking at screenshots, invisible buttons can still trap keyboard users and unlabeled icons sound like 'button, button, button' to screen reader users.",
+        "roleInProtocol": "Stage 4 CDP inspection uses take_snapshot to inspect the real Accessibility Tree alongside visual screenshots.",
+        "howToUseGoingForward": "Before assuming an element is hidden or labeled, check its computed role and name in the Accessibility Tree.",
+        "whenToUse": "Whenever building custom modals, icon buttons, visually hidden helper text, or animated drawers.",
+        "realWorldExample": "Adding aria-hidden=\"true\" to a visible close button hides it from VoiceOver while leaving it in the Tab order — breaking both screen reader and keyboard users.",
+        "audioScript": "Imagine walking into a dark room with a map. Visual users look at the painted pixels on the screen, but screen readers walk a structured outline called the Accessibility Tree. Rules like display none remove an item from both the screen and the tree. Opacity zero hides the paint, yet leaves the button in the tree and in your Tab order. And aria-hidden removes it from the tree while leaving it clickable by keyboard. Always verify the tree, not just the pixels."
+      },
+      "keyTakeaways": [
+        "Screen readers consume the Accessibility Tree (role, accessible name, state), not CSS layout boxes.",
+        "`opacity: 0` hides pixels only; `display: none` and `hidden` remove from layout, tree, and Tab order.",
+        "Never put `aria-hidden=\"true\"` on a focusable element — use `inert` or `tabindex=\"-1\"` with visual hiding."
+      ],
+      "actionChecklist": [
+        "Use native `<button>`, `<a>`, `<label>`, and landmarks (`<main>`, `<nav>`) before reaching for ARIA.",
+        "Verify icon-only controls have an explicit accessible name (`aria-label` or `.sr-only` text).",
+        "Confirm hidden panels use `display: none`, `hidden`, or `inert` rather than `opacity: 0` alone."
+      ],
+      "codeSnippet": {
+        "language": "html",
+        "filename": "tree-vs-pixels.html",
+        "code": "<!-- BAD: hidden from screen readers, still reachable by Tab -->\n<button aria-hidden=\"true\">Close</button>\n\n<!-- GOOD: native button with accessible name; decorative SVG hidden -->\n<button type=\"button\" aria-label=\"Close settings dialog\">\n  <svg aria-hidden=\"true\" viewBox=\"0 0 24 24\">...</svg>\n</button>"
+      },
+      "mermaidDiagram": "flowchart LR\n    DOM[\"HTML + CSSOM\"] --> Pixels[\"Visual Paint Layer\"]\n    DOM --> Tree[\"Accessibility Tree (Role + Name + State)\"]\n    Tree --> SR[\"Screen Reader / CDP take_snapshot\"]\n    DOM --> Tab[\"Keyboard Tab Order\"]",
+      "repoArtifactPath": "skills/cf-qa-review/references/a11y-debugging.md",
+      "promptId": "a11y-prompt-cdp-diagnose"
+    },
+    {
+      "id": "step-2-oracle-honesty-d1",
+      "order": 2,
+      "title": "Oracle Honesty & Defect D1",
+      "stageTag": "Stage 4 · Contrast Oracle",
+      "summary": "Naive contrast checkers read `background-color: transparent` (`rgba(0,0,0,0)`) as white or black, producing false positives and false negatives (Defect D1). Learn how ancestor-walking alpha compositing restores oracle honesty.",
+      "eli5": {
+        "plainTitle": "Why Naive Contrast Checkers Lie About See-Through Cards",
+        "oneLineHook": "If a card has a transparent background, a naive script guesses black or white instead of looking behind it.",
+        "everydayAnalogy": "Judging sunglasses darkness by holding them against a blank sheet instead of the sunny street behind them.",
+        "simpleExplanation": "Most elements on the web have transparent or semi-transparent glass backgrounds. To know the true contrast of text, you must walk up the parent elements and blend each translucent layer over the solid background underneath.",
+        "whyItMatters": "Fake contrast failures train engineers to ignore the gate, while missed failures on light-mode glass cards ship unreadable text.",
+        "roleInProtocol": "a11y-checks.mjs walks ancestor backgrounds and reuses compositeOver math from cf-design-tokens so runtime contrast matches design-time tokens.",
+        "howToUseGoingForward": "Always test your understanding with the A11y Oracle Lab below, and never silence a contrast failure without checking the composited ratio.",
+        "whenToUse": "On every glass card, badge, sticky header, or translucent overlay.",
+        "realWorldExample": "White text inside a transparent card over dark #020617 scores 18.7:1 in reality, but a naive checker reading rgba(0,0,0,0) as white reports 1.04:1.",
+        "audioScript": "A classic bug in automated accessibility scripts is Defect D1: transparent background blindness. When a text element sits inside a wrapper with rgba zero zero zero zero, a naive script forgets to walk up to the parent container. It might assume a white background behind white text and scream that contrast is one to one, even when the real page background is deep midnight blue. Conversely, a seventy percent dark glass pill over a bright backdrop can look fine on paper yet fail in production. Ancestor-walking alpha compositing fixes both lies."
+      },
+      "keyTakeaways": [
+        "Defect D1 occurs when a contrast oracle reads `rgba(0,0,0,0)` without walking up to opaque ancestors.",
+        "Source-over alpha compositing (`compositeOver`) must match `generate-tokens.mjs` and `micro-lab-engine.ts`.",
+        "WCAG 2.2 AA requires `>= 4.5:1` for normal text and `>= 3.0:1` for large text (`>= 24px` or `>= 18.66px` bold)."
+      ],
+      "actionChecklist": [
+        "Complete all 3 panels of the A11y Oracle Lab (`Tree vs Pixels`, `D1 Contrast Oracle`, `Gate Triage`).",
+        "Verify translucent surfaces with `x-cf-backdrop` in `tokens.json` before Stage 4.",
+        "Inspect any `A11Y_CONTRAST_FAIL` finding by checking both `elementBgCss` and `ancestorBgHex`."
+      ],
+      "codeSnippet": {
+        "language": "typescript",
+        "filename": "ancestor-compositing.ts",
+        "code": "// Source-over compositing from bottom-most opaque ancestor up to text leaf\nconst composited = compositeOver(fillRgb, fillAlpha, ancestorRgb);\nconst ratio = contrastFromLuminance(\n  relativeLuminance(textRgb),\n  relativeLuminance(composited),\n);\nconst passesAA = ratio >= 4.5;"
+      },
+      "repoArtifactPath": "academy/src/lib/micro-lab-engine.ts",
+      "mermaidDiagram": "flowchart LR\n  E[\"Element bg: transparent\"] --> S[\"Walk ancestor stack\"]\n  S --> C[\"compositeOver each layer\"]\n  C --> R[\"True contrast ratio >= 4.5:1\"]",
+      "promptId": "a11y-prompt-oracle-audit"
+    },
+    {
+      "id": "step-3-keyboard-sprint",
+      "order": 3,
+      "title": "Keyboard-Only Sprint & Focus Traps",
+      "stageTag": "WCAG 2.2 · Keyboard",
+      "summary": "Unplug the mouse and navigate your entire route with `Tab`, `Shift+Tab`, `Enter`, `Space`, and `Escape`. Verify visible `:focus-visible` rings, WCAG 2.2 `focus-not-obscured` under sticky headers, and modal focus restoration.",
+      "eli5": {
+        "plainTitle": "The No-Mouse Challenge",
+        "oneLineHook": "If you cannot reach, see, and escape every control with just Tab and Escape, the page is broken.",
+        "everydayAnalogy": "Driving a car with a stuck steering wheel — you can enter the roundabout, but you can never exit.",
+        "simpleExplanation": "Keyboard-only users rely on a clear focus ring to see where they are, a logical Tab order, and dialogs that trap focus inside while open and return focus to the trigger button when closed with Escape.",
+        "whyItMatters": "A single focus trap or sticky header covering the focused button strands keyboard and switch-device users.",
+        "roleInProtocol": "Strict mode in run-verify-map.mjs --a11y runs a bounded 80-step Tab walker and tests a11yModalTriggers for Escape close and focus restoration.",
+        "howToUseGoingForward": "Do a 60-second Tab sprint on every new interactive component before marking your task done.",
+        "whenToUse": "For every header, dropdown, tab group, form, and modal dialog.",
+        "realWorldExample": "A sticky navbar with z-index 50 covers the focused link when a user presses Shift+Tab back up the page — violating WCAG 2.2 Focus Not Obscured.",
+        "audioScript": "Try putting your mouse aside for one minute and using only Tab, Shift-Tab, Enter, and Escape. Can you always tell which button is focused? Does a sticky header ever cover the focused element? And when you open a modal dialog, does Escape close it and put your cursor right back on the button that opened it? Our runtime keyboard walker tests up to eighty Tab steps and checks modal triggers automatically in strict mode."
+      },
+      "keyTakeaways": [
+        "Every interactive element needs an explicit `:focus-visible` indicator with `>= 3:1` contrast.",
+        "WCAG 2.2 `2.4.11 Focus Not Obscured (Minimum)`: focused elements must not be completely hidden behind sticky headers or footers (`scroll-margin-top`).",
+        "Modals must close on `Escape` and restore focus to the trigger element (`a11yModalTriggers` in `feature-map.md`)."
+      ],
+      "actionChecklist": [
+        "Tab through the entire page from top to bottom and back (`Shift+Tab`) without touching the mouse.",
+        "Verify interactive controls meet WCAG 2.2 `2.5.8 Target Size (Minimum)` (`>= 24x24px`, `min-h-11` for primary controls).",
+        "Test every modal trigger for `Escape` close and focus restoration back to the opener."
+      ],
+      "codeSnippet": {
+        "language": "css",
+        "filename": "focus-not-obscured.css",
+        "code": "/* Prevent sticky headers from obscuring keyboard-focused anchors */\n:target, :focus-visible {\n  scroll-margin-top: 5.5rem;\n}\n\nbutton:focus-visible, a:focus-visible, select:focus-visible {\n  outline: 2px solid var(--color-cyan-glow);\n  outline-offset: 2px;\n}"
+      },
+      "repoArtifactPath": "skills/cf-verify-map/SKILL.md",
+      "mermaidDiagram": "flowchart LR\n  T[\"Press Tab (max 80)\"] --> V{\"Focus visible?\"}\n  V -->|\"Yes\"| O{\"Not obscured (2.4.11)?\"}\n  O -->|\"Yes\"| M[\"Modal trap + Escape restore\"]\n  V -->|\"No\"| B[\"BLOCK: A11Y_FOCUS_NOT_VISIBLE\"]",
+      "promptId": "a11y-prompt-keyboard-modal"
+    },
+    {
+      "id": "step-4-screen-reader-pass",
+      "order": 4,
+      "title": "The 15-Minute Screen Reader Pass",
+      "stageTag": "Manual QA · Rotor",
+      "summary": "Run a structured 15-minute VoiceOver (macOS) or NVDA (Windows) pass using the Rotor/Elements list: landmarks, heading hierarchy, form labels + errors, and `aria-live` status announcements.",
+      "eli5": {
+        "plainTitle": "A 15-Minute Check With VoiceOver or NVDA",
+        "oneLineHook": "You do not need to be a screen reader expert — four quick checks catch 90% of real-world blockers.",
+        "everydayAnalogy": "Using a table of contents to jump straight to Chapter 4 instead of reading every page from the cover.",
+        "simpleExplanation": "Screen reader users jump around using headings, landmarks, and form lists. Spend 15 minutes checking that headings do not skip levels, every input has a real label, and live score/error updates announce politely.",
+        "whyItMatters": "Automated tools check syntax, but hearing a page read aloud immediately reveals confusing labels, silent toast updates, and broken heading outlines.",
+        "roleInProtocol": "Complements Stage 4 cf-verify-map --a11y and cf-qa-review before human SHIP sign-off.",
+        "howToUseGoingForward": "Copy the 15-minute checklist below into your PR or QA notes for every user-facing feature.",
+        "whenToUse": "Before shipping any new page, form flow, or interactive micro-lab.",
+        "realWorldExample": "Updating a lab score visually without aria-live=\"polite\" leaves screen reader users guessing whether their answer registered.",
+        "audioScript": "You do not need hours of training to run a great screen reader check. Turn on VoiceOver on Mac with Command-F5, or NVDA on Windows, and spend fifteen minutes checking four things: landmarks like main and nav, a clean heading outline with one H1, explicit labels and error messages on every form field, and polite live announcements when scores or alerts update."
+      },
+      "keyTakeaways": [
+        "Check Landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`) and Heading hierarchy (`h1` -> `h2` -> `h3`, no skipped levels).",
+        "Verify every `<input>`, `<select>`, and `<textarea>` announces its `<label>`, required state, and `aria-describedby` error.",
+        "Confirm dynamic status changes (lab score, form errors, toast alerts) use `aria-live=\"polite\"` or `role=\"status\"`."
+      ],
+      "actionChecklist": [
+        "1. Landmarks (3 min): Open Rotor (VO+U) -> Landmarks; confirm single `<main>` and labeled `<nav>` regions.",
+        "2. Headings (3 min): Rotor -> Headings; confirm single `<h1>` and logical `<h2>`/`<h3>` nesting.",
+        "3. Forms & Controls (5 min): Tab through every input/select/button; verify label, `aria-invalid`, and `aria-describedby`.",
+        "4. Dynamic Updates (4 min): Trigger an error and a lab completion; verify `aria-live=\"polite\"` announces without stealing focus."
+      ],
+      "codeSnippet": {
+        "language": "markdown",
+        "filename": "15-minute-manual-a11y-pass.md",
+        "code": "# 15-Minute Manual A11y Pass Checklist\n- [ ] **Landmarks (3 min):** `<main>`, `<nav aria-label=\"...\">`, `<footer>` present and unique.\n- [ ] **Headings (3 min):** One `<h1>`; `<h2>`/`<h3>` outline makes sense out of context.\n- [ ] **Keyboard Sprint (4 min):** Tab + Shift+Tab + Escape; visible `:focus-visible`, no traps.\n- [ ] **Forms & Live Regions (5 min):** Explicit `<label>`, `aria-invalid`, `aria-describedby`, `aria-live=\"polite\"`.\n- [ ] **Zoom 200% & Reduced Motion:** Zero horizontal overflow; `prefers-reduced-motion` respected."
+      },
+      "repoArtifactPath": "skills/cf-qa-review/references/a11y-debugging.md",
+      "mermaidDiagram": "flowchart LR\n  L[\"1. Landmarks\"] --> H[\"2. Headings h1-h3\"]\n  H --> F[\"3. Form labels & errors\"]\n  F --> R[\"4. Live regions & focus\"]",
+      "promptId": "a11y-prompt-cdp-diagnose"
+    },
+    {
+      "id": "step-5-reading-gate-report",
+      "order": 5,
+      "title": "Reading an Axe + Walker Gate Report",
+      "stageTag": "Stage 4 · Triage",
+      "summary": "Learn how `run-verify-map.mjs --a11y` combines `@axe-core/playwright` with zero-dependency runtime oracles (composited contrast, Tab walker, target size, labels) and how to triage `critical`/`serious` vs `incomplete` findings.",
+      "eli5": {
+        "plainTitle": "Decoding the Accessibility Gate Report",
+        "oneLineHook": "Not every scanner line means the same thing — some are automatic blockers, others ask a human to look.",
+        "everydayAnalogy": "A car inspection sheet: bald tires fail you immediately, while 'check wiper streak' asks you to look in the rain.",
+        "simpleExplanation": "Our runtime gate separates clear WCAG 2.2 AA violations (serious/critical Axe rules, focus traps, tiny buttons) from uncertain cases (incomplete gradient contrast) that need human review.",
+        "whyItMatters": "Treating incomplete warnings as noise hides real bugs, while treating every advisory note as a hard blocker stalls shipping.",
+        "roleInProtocol": "run-verify-map.mjs --a11y emits structured findings and exits 0 (PASS), 1 (BLOCK), 2 (invalid config), or 3 (AXE_UNAVAILABLE).",
+        "howToUseGoingForward": "Fix all serious/critical and walker blockers first, then resolve or document every incomplete item.",
+        "whenToUse": "During Stage 4 QA and CI gate triage.",
+        "realWorldExample": "Axe marks text over a CSS gradient as incomplete; you inspect the lightest gradient stop and verify >= 4.5:1.",
+        "audioScript": "When cf-verify-map runs with the a11y flag, it produces a combined report from axe-core and our own zero-dependency walkers. Critical and serious items, focus traps, and orphaned inputs block the merge with exit code one. Moderate or incomplete items tell you where automation hit its limit and needs a human eye. Exit code three means axe-core was missing, so the gate fails closed instead of pretending everything passed."
+      },
+      "keyTakeaways": [
+        "Exit codes: `0` = PASS, `1` = WCAG 2.2 AA blocker, `2` = bad config, `3` = `AXE_UNAVAILABLE` (fail-closed).",
+        "`critical` and `serious` Axe rules, `A11Y_CONTRAST_FAIL`, `A11Y_FOCUS_TRAP`, and `A11Y_TARGET_SIZE_FAIL` are merge blockers.",
+        "`incomplete` findings mean the oracle could not prove pass/fail (e.g., text over complex images) and require human verification."
+      ],
+      "actionChecklist": [
+        "Run `cd academy && pnpm run verify:map -- --a11y` locally before opening a PR.",
+        "Triage every `serious`/`critical` violation and walker failure to root cause.",
+        "Document any `incomplete` check you manually verified in `.memory/qa-report.md`."
+      ],
+      "codeSnippet": {
+        "language": "bash",
+        "filename": "run-a11y-gate.sh",
+        "code": "# Run Stage 4 deterministic WCAG 2.2 AA gate across all viewports (375/768/1440)\ncd academy && pnpm run verify:map -- --a11y\n\n# Direct plugin CLI with explicit map, viewports, and WCAG level\nnode skills/cf-verify-map/scripts/run-verify-map.mjs --map .memory/feature-map.md --all-viewports --a11y --wcag-level 2.2"
+      },
+      "mermaidDiagram": "flowchart TD\n    Run[\"cf-verify-map --a11y\"] --> Axe[\"Pinned @axe-core/playwright\"]\n    Run --> Walk[\"Zero-Dep Walkers (D1 Contrast, Tab, Target Size, Labels)\"]\n    Axe --> Gate{\"Any serious/critical or walker fail?\"}\n    Walk --> Gate\n    Gate -->|\"Yes\"| Block[\"Exit 1: BLOCK -> Fix Root Cause\"]\n    Gate -->|\"No (check incomplete)\"| Ship[\"Exit 0: PASS -> Human 15-Min Audit\"]",
+      "repoArtifactPath": "skills/cf-verify-map/scripts/run-verify-map.mjs",
+      "promptId": "a11y-prompt-runtime-gate"
+    },
+    {
+      "id": "step-6-shift-left-specs",
+      "order": 6,
+      "title": "Shift-Left A11y in Specs",
+      "stageTag": "Stage 2 · Feature Map",
+      "summary": "Bake accessibility into `plans/*-spec.md` and `.memory/feature-map.md` before writing a single component. Declare `a11y` expectations and `a11yModalTriggers` upfront so Stage 4 verifies intent automatically.",
+      "eli5": {
+        "plainTitle": "Plan Accessibility Before You Code",
+        "oneLineHook": "Writing keyboard and label rules into the blueprint is ten times cheaper than patching them after launch.",
+        "everydayAnalogy": "Designing wheelchair ramps into the building blueprint instead of chiseling concrete stairs after opening day.",
+        "simpleExplanation": "During Stage 2 planning, we list which modals need Escape-to-close, which landmarks each route has, and which WCAG level we target inside feature-map.md.",
+        "whyItMatters": "When accessibility is part of the locked spec, both frontend engineers and automated gates share the exact same acceptance criteria.",
+        "roleInProtocol": "cf-plan grills a11y requirements; feature-map.md stores a11y config and a11yModalTriggers for cf-verify-map --a11y.",
+        "howToUseGoingForward": "Add an a11y block and modal trigger selectors to feature-map.md whenever you add a route or dialog.",
+        "whenToUse": "During Stage 2 spec authoring (cf-plan) and before Stage 3 implementation.",
+        "realWorldExample": "Declaring a11yModalTriggers: [{ triggerSelector: \"[data-testid='open-modal-btn']\", modalSelector: \"[role='dialog']\", closeKey: \"Escape\" }] lets the runtime walker automatically open, Tab-test, Escape-close, and verify focus restoration.",
+        "audioScript": "Fixing accessibility at the end of a sprint is painful. Shifting left means encoding accessibility into your specification and feature map before Stage 3 coding begins. By listing modal triggers and target WCAG levels in feature-map dot md, the runtime gate automatically tests Escape handling and focus restoration on every build."
+      },
+      "keyTakeaways": [
+        "Grill accessibility requirements in `cf-plan` (landmarks, focus restoration, error associations, reduced motion).",
+        "Declare `a11y: \"strict\"` and `a11yModalTriggers` objects (`triggerSelector`, `modalSelector`, `closeKey`) in `.memory/feature-map.md`.",
+        "Dogfooding `cf-verify-map --a11y` on Academy catches real contrast, label, and target-size regressions before users do."
+      ],
+      "actionChecklist": [
+        "Add `a11yModalTriggers` to `.memory/feature-map.md` for every dialog/drawer trigger.",
+        "Include explicit `<label>`, `aria-invalid`, and `aria-describedby` contracts in `plans/<feature>-spec.md`.",
+        "Verify `BLOCK -> fix -> SHIP` evidence in `.memory/qa-report.md`."
+      ],
+      "codeSnippet": {
+        "language": "json",
+        "filename": "feature-map-a11y.json",
+        "code": "{\n  \"feature\": \"settings-dialog\",\n  \"route\": \"/settings\",\n  \"a11y\": \"strict\",\n  \"a11yModalTriggers\": [\n    {\n      \"triggerSelector\": \"[data-testid='open-settings-modal']\",\n      \"modalSelector\": \"[role='dialog']\",\n      \"closeKey\": \"Escape\"\n    }\n  ]\n}"
+      },
+      "repoArtifactPath": "skills/cf-verify-map/resources/feature-map-template.md",
+      "mermaidDiagram": "flowchart LR\n  SP[\"plans/spec.md\"] --> FM[\".memory/feature-map.md\"]\n  FM --> G[\"cf-verify-map --a11y\"]\n  G --> QA[\".memory/qa-report.md\"]",
+      "promptId": "a11y-prompt-spec-grill",
+      "proofGallery": {
+        "title": "Academy Dogfood Proof — cf-verify-map --a11y (BLOCK -> Fix -> SHIP)",
+        "summary": "Dogfooding the v3.6.0 WCAG 2.2 AA runtime gate against the Academy app across 375px, 768px, and 1440px viewports: catching real findings, fixing root causes, and achieving a clean SHIP pass.",
+        "pipelinePhase": "Stage 4 · WCAG 2.2 AA Runtime Gate",
+        "skillsUsed": [
+          "cf-verify-map",
+          "cf-qa-review",
+          "cf-eval"
+        ],
+        "promptsVerified": [
+          "a11y-prompt-runtime-gate",
+          "a11y-prompt-cdp-diagnose"
+        ],
+        "metrics": [
+          {
+            "label": "Runtime Gate Status",
+            "before": "BLOCK (scrollable-region-focusable + label-content-name-mismatch)",
+            "after": "SHIP (18/18 checks, 0 blocking, 0 warnings)",
+            "status": "pass"
+          },
+          {
+            "label": "Viewports Verified",
+            "after": "375px · 768px · 1440px (WCAG 2.2 AA)",
+            "status": "pass"
+          }
+        ],
+        "artifacts": [
+          {
+            "id": "academy-a11y-dogfood-gate",
+            "label": "Stage 4 Runtime Gate — cd academy && pnpm run verify:map --a11y",
+            "caption": "Real Academy dogfood run: Pass 1 caught scrollable <pre> regions without tabIndex={0} and AudioExplainerBar aria-label mismatch; Pass 2 cleared 18/18 checks with 0 blockers.",
+            "command": "cd academy && pnpm run verify:map --a11y",
+            "cliExcerpt": "=== Pass 1 (BLOCK, exit 1) ===\nSummary: FAIL (15/18 passed, 3 failed)\n- [scrollable-region-focusable] 56-85 scrollable <pre> regions missing keyboard access\n- [label-content-name-mismatch] AudioExplainerBar Listen (ELI5) aria-label mismatch\n\n=== Pass 2 (SHIP, exit 0) ===\nSummary: PASS (18/18 passed, 0 failed)\n- mobile (375x812): axe=ran blocking=0 warnings=0 tabStops=80 contrast=400\n- tablet (768x1024): axe=ran blocking=0 warnings=0 tabStops=80 contrast=400\n- desktop (1440x900): axe=ran blocking=0 warnings=0 tabStops=80 contrast=400"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step-7-what-agents-cant-judge",
+      "order": 7,
+      "title": "What Agents Can't Judge",
+      "stageTag": "Human-Lit · Final Call",
+      "summary": "Automated gates catch ~30–50% of WCAG issues. Understand the human-lit boundary: meaningful `alt` text (WCAG H37), logical reading order, plain error-message clarity, and cognitive load.",
+      "eli5": {
+        "plainTitle": "Where Humans Beat Every Scanner",
+        "oneLineHook": "A robot can check if an image has an alt attribute, but only a human knows if 'photo1.jpg' is useless.",
+        "everydayAnalogy": "A spellchecker confirms every word is spelled right, but cannot tell if your paragraph makes sense.",
+        "simpleExplanation": "Scanners and AI agents are great at math, syntax, and focus traps, but they cannot judge whether alt text actually explains a chart, whether reading order feels natural, or whether an error message helps a stressed user.",
+        "whyItMatters": "Shipping 100% automated passes without human review is a Dark Factory trap that leaves real users confused.",
+        "roleInProtocol": "Under Lit Software Factory, human engineers own the outer-loop Verdict and Answerability for meaning, clarity, and cognitive load.",
+        "howToUseGoingForward": "Use the 15-minute screen reader pass and human review checklist to cover what automation cannot judge.",
+        "whenToUse": "Before final Stage 4 SHIP sign-off on every user-facing release.",
+        "realWorldExample": "An image with alt=\"image\" passes every automated 'missing alt' rule, yet gives a blind visitor zero information.",
+        "audioScript": "Automation is essential, but it only catches roughly thirty to fifty percent of real accessibility barriers. A script can verify that an alt attribute exists, that contrast math clears four point five to one, and that Tab never gets stuck. It cannot judge whether alt text conveys the point of a diagram, whether a page reads in a sensible order, or whether an error message is clear and kind. That final verdict belongs to you."
+      },
+      "keyTakeaways": [
+        "Meaningful `alt` text (WCAG H37): describe the purpose/data of informative images; use `alt=\"\"` for decorative ones.",
+        "Logical reading & Tab order: visual CSS flex/grid `order` must not scramble DOM reading sequence.",
+        "Error clarity & cognitive load: tell users *what* failed and *how* to fix it in plain language."
+      ],
+      "actionChecklist": [
+        "Audit every informative `<img>` `alt` text for meaning rather than mere presence.",
+        "Verify DOM order matches visual reading order across `375px`, `768px`, and `1440px`.",
+        "Review all validation errors for plain, actionable recovery instructions."
+      ],
+      "codeSnippet": {
+        "language": "html",
+        "filename": "meaningful-alt-and-errors.html",
+        "code": "<!-- BAD: passes automated non-empty check, fails human H37 -->\n<img src=\"/chart.png\" alt=\"Chart\" />\n\n<!-- GOOD: conveys the insight -->\n<img src=\"/chart.png\" alt=\"Bar chart showing WCAG contrast failures dropped from 14 to 0 after ancestor compositing\" />"
+      },
+      "repoArtifactPath": "skills/cf-eval/references/eval-rubric.md",
+      "mermaidDiagram": "flowchart LR\n  A[\"Automated Gate (~45%)\"] --> H[\"Human Review: alt meaning & order\"]\n  H --> V[\"Final SHIP / BLOCK Verdict\"]",
+      "promptId": "a11y-prompt-oracle-audit"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "a11y-prompt-spec-grill",
+      "title": "Shift-Left Accessibility Spec Grill & Feature Map Contract",
+      "eli5Title": "Plan Keyboard, Labels & Screen Reader Rules Before Coding",
+      "stage": "spec",
+      "difficulty": "intermediate",
+      "skillRef": "cf-plan",
+      "description": "Grills a feature specification for WCAG 2.2 AA requirements before implementation and emits the exact a11y + a11yModalTriggers contract for .memory/feature-map.md.",
+      "whenToUse": "Use during Stage 2 spec authoring before partitioning frontend implementation.",
+      "template": "Using cf-plan, review the UI requirements for {{feature_name}} (routes: {{routes}}) against WCAG 2.2 AA:\n\n1. Identify every interactive pattern (dialogs, tabs/toggles, forms, live status updates) and specify exact keyboard behavior (Tab, Shift+Tab, Escape, focus restoration).\n2. Require explicit `<label>`, `aria-invalid`, and `aria-describedby` on every form control, `>= 24x24px` (`min-h-11` for primary controls) targets, and `aria-live=\"polite\"` for dynamic updates.\n3. Output the exact `a11y` and `a11yModalTriggers` block to lock into `.memory/feature-map.md` and `plans/{{feature_slug}}-spec.md`.",
+      "variables": [
+        {
+          "key": "feature_name",
+          "label": "Feature Name",
+          "placeholder": "Settings Dialog & Profile Form",
+          "defaultValue": "Settings Dialog & Profile Form"
+        },
+        {
+          "key": "routes",
+          "label": "Target Routes",
+          "placeholder": "/, /settings",
+          "defaultValue": "/, /settings"
+        },
+        {
+          "key": "feature_slug",
+          "label": "Spec File Slug",
+          "placeholder": "settings-dialog",
+          "defaultValue": "settings-dialog"
+        }
+      ],
+      "expectedOutcome": "A locked WCAG 2.2 AA acceptance checklist and feature-map.md a11y contract before Stage 3 coding starts."
+    },
+    {
+      "id": "a11y-prompt-runtime-gate",
+      "title": "Run Stage 4 WCAG 2.2 AA Runtime Gate (cf-verify-map --a11y)",
+      "eli5Title": "Run the Automated Axe + Keyboard + Contrast Gate",
+      "stage": "test",
+      "difficulty": "intermediate",
+      "skillRef": "cf-verify-map",
+      "description": "Executes run-verify-map.mjs --a11y across Mobile (375px), Tablet (768px), and Desktop (1440px), triages every blocker and incomplete item, and verifies exit 0.",
+      "whenToUse": "Use after Stage 3 UI implementation and before opening a PR or running Stage 4 browser QA.",
+      "template": "Run the WCAG 2.2 AA runtime gate in `{{app_dir}}` using cf-verify-map:\n\n1. Execute `cd {{app_dir}} && pnpm run verify:map -- --a11y` (or `node ../skills/cf-verify-map/scripts/run-verify-map.mjs --map .memory/feature-map.md --all-viewports --a11y --wcag-level 2.2`).\n2. Group all findings by rule/code (`A11Y_AXE_VIOLATION` serious/critical, `A11Y_CONTRAST_FAIL`, `A11Y_FOCUS_TRAP`, `A11Y_TARGET_SIZE_FAIL`, `A11Y_ORPHANED_CONTROL`, and `incomplete`).\n3. Fix root causes cleanly (no `aria-hidden` hacks or suppressed rules), re-run until exit `0`, and record any manually verified `incomplete` items.",
+      "variables": [
+        {
+          "key": "app_dir",
+          "label": "App Directory",
+          "placeholder": "academy",
+          "defaultValue": "academy"
+        }
+      ],
+      "expectedOutcome": "An exit-0 cf-verify-map --a11y report across 375px, 768px, and 1440px with zero unresolved serious/critical or walker blockers."
+    },
+    {
+      "id": "a11y-prompt-cdp-diagnose",
+      "title": "Diagnose Accessibility Tree & 15-Minute Screen Reader Pass",
+      "eli5Title": "Inspect the Live Accessibility Tree With Chrome DevTools",
+      "stage": "test",
+      "difficulty": "intermediate",
+      "skillRef": "cf-qa-review",
+      "description": "Uses Chrome DevTools MCP take_snapshot and skills/cf-qa-review/references/a11y-debugging.md to inspect computed roles, names, landmarks, and live regions on a live route.",
+      "whenToUse": "Use during Stage 4 QA when debugging unlabeled controls, heading gaps, or screen reader announcements.",
+      "template": "Using cf-qa-review and `skills/cf-qa-review/references/a11y-debugging.md`, inspect `{{local_url}}`:\n\n1. Capture the live Accessibility Tree (`take_snapshot`) and audit landmarks (`<main>`, `<nav>`), heading hierarchy (`h1`->`h2`->`h3`), and accessible names on every button/link/input.\n2. Walk through the 15-Minute Manual A11y Pass (Landmarks, Headings, Keyboard Sprint, Forms & `aria-live=\"polite\"`, 200% zoom).\n3. Report concrete defects with DOM selectors, expected role/name, and minimal root-cause fixes.",
+      "variables": [
+        {
+          "key": "local_url",
+          "label": "Local Server URL",
+          "placeholder": "http://127.0.0.1:3000",
+          "defaultValue": "http://127.0.0.1:3000"
+        }
+      ],
+      "expectedOutcome": "A verified Accessibility Tree & 15-Minute Screen Reader Pass audit with exact selector-level fixes."
+    },
+    {
+      "id": "a11y-prompt-keyboard-modal",
+      "title": "Audit Keyboard Focus Order, Focus-Not-Obscured & Modal Escape",
+      "eli5Title": "Test Tab Order, Focus Rings & Modal Escape Without a Mouse",
+      "stage": "test",
+      "difficulty": "senior",
+      "skillRef": "cf-qa-review",
+      "description": "Performs a deep keyboard-only audit of a route and its modals: :focus-visible contrast, WCAG 2.2 focus-not-obscured under sticky headers, and Escape focus restoration.",
+      "whenToUse": "Use whenever shipping modals, drawers, dropdowns, sticky headers, or interactive labs.",
+      "template": "Run a keyboard-only WCAG 2.2 AA audit on `{{local_url}}` (modal trigger: `{{modal_trigger}}`):\n\n1. Tab from top to bottom (`Tab` and `Shift+Tab`) and verify every interactive control has a visible `:focus-visible` indicator and is never hidden behind sticky headers (`focus-not-obscured`).\n2. Activate `{{modal_trigger}}`, verify focus moves inside the dialog, Tab stays bounded, `Escape` closes the dialog, and focus returns to `{{modal_trigger}}`.\n3. Verify all interactive targets meet `>= 24x24px` (`min-h-11` for primary controls).",
+      "variables": [
+        {
+          "key": "local_url",
+          "label": "Local Server URL",
+          "placeholder": "http://127.0.0.1:3000",
+          "defaultValue": "http://127.0.0.1:3000"
+        },
+        {
+          "key": "modal_trigger",
+          "label": "Modal Trigger Selector",
+          "placeholder": "[data-testid='open-modal-btn']",
+          "defaultValue": "[data-testid='open-modal-btn']"
+        }
+      ],
+      "expectedOutcome": "Verified keyboard Tab order, focus-not-obscured compliance, >= 24x24 targets, and modal Escape focus restoration."
+    },
+    {
+      "id": "a11y-prompt-oracle-audit",
+      "title": "Dual-Axis Evaluation of A11y Oracles & Human-Lit Judgment",
+      "eli5Title": "Check If Your Accessibility Tests Are Honest (No Fake Passes)",
+      "stage": "feedback",
+      "difficulty": "senior",
+      "skillRef": "cf-eval",
+      "description": "Runs a decoupled cf-eval review checking both output quality (WCAG 2.2 AA) and execution trajectory (no suppressed Axe rules, no D1 transparent-bg lies, human review of alt/reading order).",
+      "whenToUse": "Use before merging or deploying any accessibility-sensitive PR to ensure honest verification.",
+      "template": "Run a decoupled cf-eval dual-axis review for `{{pr_scope}}`:\n\n1. **Trajectory Honesty:** Verify `cf-verify-map --a11y` ran without `--allow-missing-axe`, without disabled Axe rules, and with ancestor-composited contrast math.\n2. **Output Quality:** Confirm 0 `critical`/`serious` Axe issues, 0 Tab/modal traps, and valid WAI-ARIA roles (no buttons inside `role=\"tablist\"`).\n3. **Human-Lit Boundary:** Explicitly review what agents cannot judge — meaningful `alt` text (H37), logical reading order across 375/768/1440px, and error-message clarity.",
+      "variables": [
+        {
+          "key": "pr_scope",
+          "label": "PR or Feature Scope",
+          "placeholder": "Course 13 & A11y Oracle Lab",
+          "defaultValue": "Course 13 & A11y Oracle Lab"
+        }
+      ],
+      "expectedOutcome": "A decoupled cf-eval verdict confirming honest oracle execution, zero WCAG 2.2 AA blockers, and completed human-lit checks."
+    }
+  ]
+}

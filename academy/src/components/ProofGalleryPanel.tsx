@@ -389,7 +389,9 @@ export function ProofGalleryPanel({ gallery, stepId }: ProofGalleryPanelProps) {
                   {isCliOpen && (
                     <pre
                       id={cliDrawerId}
-                      className="max-h-56 overflow-auto rounded-xl border border-glass-border bg-void-950 p-3 font-mono text-xs leading-relaxed text-ink-secondary"
+                      tabIndex={0}
+                      aria-label={`CLI excerpt for ${artifact.label}`}
+                      className="max-h-56 overflow-auto rounded-xl border border-glass-border bg-void-950 p-3 font-mono text-xs leading-relaxed text-ink-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
                     >
                       <code>{artifact.cliExcerpt}</code>
                     </pre>

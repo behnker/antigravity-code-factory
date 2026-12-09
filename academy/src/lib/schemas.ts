@@ -490,6 +490,41 @@ export const ImageBriefLabSchema = z.object({
     ),
 });
 
+export const A11yHidingCaseSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/).max(60),
+  cssRule: z.string().min(1).max(120),
+  visibleOnScreen: z.boolean(),
+  inAccessibilityTree: z.boolean(),
+  inTabOrder: z.boolean(),
+  explanation: z.string().min(1).max(280),
+});
+
+export const A11yContrastOracleCaseSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/).max(60),
+  label: z.string().min(1).max(100),
+  textHex: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  elementBgCss: z.string().min(1).max(60),
+  ancestorBgHex: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  fillAlpha: z.number().min(0).max(1),
+  fillHex: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  naiveRatio: z.number().min(1).max(21),
+});
+
+export const A11yTriageItemSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/).max(60),
+  finding: z.string().min(1).max(180),
+  source: z.enum(["axe-serious", "axe-incomplete", "walker", "human-review"]),
+  expectedVerdict: z.enum(["blocker", "fix-next", "needs-human"]),
+  rationale: z.string().min(1).max(280),
+});
+
+export const A11yOracleLabSchema = MicroLabBaseSchema.extend({
+  kind: z.literal("a11y-oracle-lab"),
+  hidingCases: z.array(A11yHidingCaseSchema).min(3).max(5),
+  contrastCases: z.array(A11yContrastOracleCaseSchema).min(2).max(4),
+  triageItems: z.array(A11yTriageItemSchema).min(3).max(6),
+});
+
 export const MicroLabSchema = z.discriminatedUnion("kind", [
   ScenarioDrillLabSchema,
   ContextBudgetLabSchema,
@@ -499,6 +534,7 @@ export const MicroLabSchema = z.discriminatedUnion("kind", [
   CiBudgetSarifLabSchema,
   GlassContrastLabSchema,
   ImageBriefLabSchema,
+  A11yOracleLabSchema,
 ]);
 
 export const BeforeAfterImageSchema = z.object({

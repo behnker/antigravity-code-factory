@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Obscured Focus Fixture</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding-top: 140px;
+    }
+    .sticky-cover {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      z-index: 50;
+      background-color: #0f172a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+    #obscured-btn {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 10;
+      min-width: 120px;
+      min-height: 44px;
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border: none;
+    }
+    #obscured-btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sticky-cover" aria-hidden="true">Sticky Overlay Header</div>
+  <main>
+    <h1>Obscured Focus Fixture</h1>
+    <button id="obscured-btn" type="button">Covered Action</button>
+  </main>
+</body>
+</html>

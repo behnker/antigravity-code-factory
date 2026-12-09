@@ -5,11 +5,14 @@ import type {
   ContextBudgetLab,
   ImageBriefLab,
   LoopAutonomyLab,
+  MicroLab,
   ScenarioDrillLab,
   SwarmPartitionLab,
   VideoChapter,
   WebsiteFactoryLab,
 } from "./schemas";
+
+export type A11yOracleLab = Extract<MicroLab, { kind: "a11y-oracle-lab" }>;
 
 const HEX6_RE = /^#([0-9a-fA-F]{6})$/;
 
@@ -932,5 +935,198 @@ export function evaluateImageBriefLab(
     rewritePassed,
     signoff,
     passed: anatomy.passed && rewritePassed && signoff.passed,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* A11y Oracle Lab (spec a11y-runtime-gate §5.2, Course 13)                   */
+/* -------------------------------------------------------------------------- */
+
+export interface A11yHidingPrediction {
+  inAccessibilityTree?: boolean | null;
+  inTabOrder?: boolean | null;
+}
+
+export type A11yContrastDiagnosis = "pass" | "fail";
+export type A11yTriageVerdict = "blocker" | "fix-next" | "needs-human";
+
+export interface A11yOracleLabState {
+  hidingAnswers: Record<string, A11yHidingPrediction>;
+  contrastAnswers: Record<string, A11yContrastDiagnosis | null | undefined>;
+  triageAnswers: Record<string, A11yTriageVerdict | null | undefined>;
+}
+
+export interface A11yHidingCaseResult {
+  id: string;
+  answered: boolean;
+  correct: boolean;
+  expectedInTree: boolean;
+  expectedInTabOrder: boolean;
+  selectedInTree: boolean | null;
+  selectedInTabOrder: boolean | null;
+}
+
+export interface A11yContrastCaseResult {
+  id: string;
+  answered: boolean;
+  correct: boolean;
+  naiveRatio: number;
+  compositeRatio: number;
+  naivePassesAa: boolean;
+  actualPassesAa: boolean;
+  expectedDiagnosis: A11yContrastDiagnosis;
+  selectedDiagnosis: A11yContrastDiagnosis | null;
+  isD1Defect: boolean;
+}
+
+export interface A11yTriageItemResult {
+  id: string;
+  answered: boolean;
+  correct: boolean;
+  expectedVerdict: A11yTriageVerdict;
+  selectedVerdict: A11yTriageVerdict | null;
+}
+
+export interface A11yOracleLabEvaluation {
+  hidingResults: A11yHidingCaseResult[];
+  contrastResults: A11yContrastCaseResult[];
+  triageResults: A11yTriageItemResult[];
+  hidingCorrect: number;
+  contrastCorrect: number;
+  triageCorrect: number;
+  hidingPassed: boolean;
+  contrastPassed: boolean;
+  triagePassed: boolean;
+  correctCount: number;
+  totalCount: number;
+  scorePercent: number;
+  passed: boolean;
+}
+
+const WCAG_AA_NORMAL_TEXT_MIN = 4.5;
+
+/**
+ * Evaluates all three sections of the Course 13 `a11y-oracle-lab`:
+ * 1) CSS hiding semantics (`inAccessibilityTree`, `inTabOrder`),
+ * 2) Ancestor-composited contrast oracle vs. naive D1 contrast,
+ * 3) Axe + Walker + Human triage verdicts.
+ */
+export function evaluateA11yOracleLab(
+  lab: A11yOracleLab,
+  state: A11yOracleLabState,
+): A11yOracleLabEvaluation {
+  const hidingResults: A11yHidingCaseResult[] = lab.hidingCases.map((item) => {
+    const answer = state.hidingAnswers[item.id];
+    const selectedInTree =
+      typeof answer?.inAccessibilityTree === "boolean"
+        ? answer.inAccessibilityTree
+        : null;
+    const selectedInTabOrder =
+      typeof answer?.inTabOrder === "boolean" ? answer.inTabOrder : null;
+    const answered = selectedInTree !== null && selectedInTabOrder !== null;
+    const correct =
+      answered &&
+      selectedInTree === item.inAccessibilityTree &&
+      selectedInTabOrder === item.inTabOrder;
+
+    return {
+      id: item.id,
+      answered,
+      correct,
+      expectedInTree: item.inAccessibilityTree,
+      expectedInTabOrder: item.inTabOrder,
+      selectedInTree,
+      selectedInTabOrder,
+    };
+  });
+
+  const contrastResults: A11yContrastCaseResult[] = lab.contrastCases.map(
+    (item) => {
+      const textRgb = parseHexColor(item.textHex);
+      const ancestorRgb = parseHexColor(item.ancestorBgHex);
+      const fillRgb = parseHexColor(item.fillHex);
+
+      let compositeRatio = item.naiveRatio;
+      if (textRgb && ancestorRgb && fillRgb) {
+        const compositedBg = compositeOver(fillRgb, item.fillAlpha, ancestorRgb);
+        const lumText = relativeLuminance(textRgb);
+        const lumBg = relativeLuminance(compositedBg);
+        compositeRatio = Number(
+          contrastFromLuminance(lumText, lumBg).toFixed(2),
+        );
+      }
+
+      const naivePassesAa = item.naiveRatio >= WCAG_AA_NORMAL_TEXT_MIN;
+      const actualPassesAa = compositeRatio >= WCAG_AA_NORMAL_TEXT_MIN;
+      const expectedDiagnosis: A11yContrastDiagnosis = actualPassesAa
+        ? "pass"
+        : "fail";
+      const selected = state.contrastAnswers[item.id] ?? null;
+      const answered = selected === "pass" || selected === "fail";
+      const correct = answered && selected === expectedDiagnosis;
+
+      return {
+        id: item.id,
+        answered,
+        correct,
+        naiveRatio: item.naiveRatio,
+        compositeRatio,
+        naivePassesAa,
+        actualPassesAa,
+        expectedDiagnosis,
+        selectedDiagnosis: answered ? selected : null,
+        isD1Defect: naivePassesAa !== actualPassesAa,
+      };
+    },
+  );
+
+  const triageResults: A11yTriageItemResult[] = lab.triageItems.map((item) => {
+    const selected = state.triageAnswers[item.id] ?? null;
+    const answered =
+      selected === "blocker" ||
+      selected === "fix-next" ||
+      selected === "needs-human";
+    const correct = answered && selected === item.expectedVerdict;
+
+    return {
+      id: item.id,
+      answered,
+      correct,
+      expectedVerdict: item.expectedVerdict,
+      selectedVerdict: answered ? selected : null,
+    };
+  });
+
+  const hidingCorrect = hidingResults.filter((r) => r.correct).length;
+  const contrastCorrect = contrastResults.filter((r) => r.correct).length;
+  const triageCorrect = triageResults.filter((r) => r.correct).length;
+
+  const hidingPassed =
+    hidingResults.length > 0 && hidingCorrect === hidingResults.length;
+  const contrastPassed =
+    contrastResults.length > 0 && contrastCorrect === contrastResults.length;
+  const triagePassed =
+    triageResults.length > 0 && triageCorrect === triageResults.length;
+
+  const totalCount =
+    hidingResults.length + contrastResults.length + triageResults.length;
+  const correctCount = hidingCorrect + contrastCorrect + triageCorrect;
+  const scorePercent =
+    totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+
+  return {
+    hidingResults,
+    contrastResults,
+    triageResults,
+    hidingCorrect,
+    contrastCorrect,
+    triageCorrect,
+    hidingPassed,
+    contrastPassed,
+    triagePassed,
+    correctCount,
+    totalCount,
+    scorePercent,
+    passed: hidingPassed && contrastPassed && triagePassed,
   };
 }
