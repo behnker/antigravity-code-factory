@@ -279,24 +279,34 @@ async function runLabelsAndDocumentChecks(page) {
       }
     }
 
+    function hasReducedMotionInRules(cssRules) {
+      if (!cssRules) return false;
+      for (const rule of Array.from(cssRules)) {
+        if (
+          rule.type === CSSRule.MEDIA_RULE &&
+          typeof rule.conditionText === 'string' &&
+          rule.conditionText.includes('prefers-reduced-motion')
+        ) {
+          return true;
+        }
+        if ('cssRules' in rule && rule.cssRules && hasReducedMotionInRules(rule.cssRules)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     let hasReducedMotionRule = false;
     if (hasMotionOrCanvas) {
       for (const sheet of Array.from(document.styleSheets)) {
         try {
-          for (const rule of Array.from(sheet.cssRules || [])) {
-            if (
-              rule.type === CSSRule.MEDIA_RULE &&
-              typeof rule.conditionText === 'string' &&
-              rule.conditionText.includes('prefers-reduced-motion')
-            ) {
-              hasReducedMotionRule = true;
-              break;
-            }
+          if (hasReducedMotionInRules(sheet.cssRules)) {
+            hasReducedMotionRule = true;
+            break;
           }
         } catch {
           // Cross-origin stylesheet cannot be inspected
         }
-        if (hasReducedMotionRule) break;
       }
     }
 
@@ -528,11 +538,13 @@ async function runKeyboardTabWalker(page, wcagLevel) {
     return visibleCount;
   });
 
+  const MAX_NATIVE_MEDIA_TAB_STOPS = 10;
   const visited = [];
   const reportedNoFocus = new Set();
   const reportedObscured = new Set();
   let previousSelector = null;
   let firstSelector = null;
+  let sameElementStreak = 0;
 
   for (let step = 0; step < MAX_TAB_STEPS; step += 1) {
     await page.keyboard.press('Tab');
@@ -560,6 +572,8 @@ async function runKeyboardTabWalker(page, wcagLevel) {
         return tag;
       }
 
+      const tag = el.tagName.toLowerCase();
+      const isNativeMediaControls = (tag === 'video' || tag === 'audio') && el.hasAttribute('controls');
       const selector = buildSelector(el);
       let elId = window.__cfVisitedIds.get(el);
       if (!elId) {
@@ -582,7 +596,9 @@ async function runKeyboardTabWalker(page, wcagLevel) {
       const borderChanged = unfocused ? cs.borderColor !== unfocused.borderColor : false;
       const bgChanged = unfocused ? cs.backgroundColor !== unfocused.backgroundColor : false;
 
-      const focusVisible = (hasOutline && outlineChanged) || shadowChanged || borderChanged || bgChanged;
+      // Native <video controls>/<audio controls> render focus rings on closed UA shadow buttons
+      const focusVisible =
+        isNativeMediaControls || (hasOutline && outlineChanged) || shadowChanged || borderChanged || bgChanged;
 
       let obscured = false;
       if (checkObscured) {
@@ -614,6 +630,7 @@ async function runKeyboardTabWalker(page, wcagLevel) {
         isBody: false,
         elId,
         isSameElement,
+        isNativeMediaControls,
         selector,
         focusVisible,
         obscured,
@@ -629,7 +646,7 @@ async function runKeyboardTabWalker(page, wcagLevel) {
 
     if (step === 0) {
       firstSelector = info.elId;
-    } else if (info.elId === firstSelector && visited.length >= 2) {
+    } else if (info.elId === firstSelector && visited.length >= 2 && !info.isSameElement) {
       break;
     }
 
@@ -653,18 +670,29 @@ async function runKeyboardTabWalker(page, wcagLevel) {
       });
     }
 
-    if (previousSelector && info.isSameElement && !info.inModal) {
-      blocking.push({
-        code: 'A11Y_FOCUS_TRAP',
-        selector: info.selector,
-        detail: 'Keyboard Tab focus remained trapped on a non-modal element.',
-        wcag: '2.1.2',
-      });
-      break;
+    if (previousSelector && info.isSameElement) {
+      sameElementStreak += 1;
+      const allowedStreak = info.isNativeMediaControls ? MAX_NATIVE_MEDIA_TAB_STOPS : 0;
+      if (sameElementStreak > allowedStreak && !info.inModal) {
+        blocking.push({
+          code: 'A11Y_FOCUS_TRAP',
+          selector: info.selector,
+          detail: 'Keyboard Tab focus remained trapped on a non-modal element.',
+          wcag: '2.1.2',
+        });
+        break;
+      }
+      if (info.isNativeMediaControls) {
+        // Internal UA shadow-DOM Tab stop inside <video controls>/<audio controls>
+        previousSelector = info.elId;
+        continue;
+      }
+    } else {
+      sameElementStreak = 0;
     }
 
     visited.push(info.elId);
-    if (step >= 4 && new Set(visited).size <= 2 && totalFocusables > 2 && !info.inModal) {
+    if (visited.length >= 5 && new Set(visited).size <= 2 && totalFocusables > 2 && !info.inModal) {
       blocking.push({
         code: 'A11Y_FOCUS_TRAP',
         selector: info.selector,

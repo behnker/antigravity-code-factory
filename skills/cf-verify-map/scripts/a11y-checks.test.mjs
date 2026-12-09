@@ -43,6 +43,29 @@ const EXTRA_HTML_ROUTES = {
 <head><meta charset="utf-8"><title>   </title></head>
 <body><main><h1>Missing lang and title</h1></main></body>
 </html>`,
+  '/video-and-layer.html': `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Video and Layer Reduced Motion</title>
+<style>
+  @layer base {
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  }
+  body { background-color: #ffffff; color: #111827; font-size: 16px; }
+  button { min-width: 44px; min-height: 44px; background: #1d4ed8; color: #ffffff; transition: opacity 200ms; }
+  button:focus-visible { outline: 3px solid #111827; outline-offset: 2px; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Media and Layered Reduced Motion</h1>
+    <button id="before-btn" type="button">Before Video</button>
+    <video controls width="320" height="180" aria-label="Demo video"></video>
+    <button id="after-btn" type="button">After Video</button>
+  </main>
+</body>
+</html>`,
 };
 
 let server;
@@ -502,6 +525,31 @@ describe('run-verify-map --a11y runtime fixtures', () => {
       fs.rmSync(noAxeCwd, { recursive: true, force: true });
       fs.rmSync(d1, { recursive: true, force: true });
       fs.rmSync(d2, { recursive: true, force: true });
+    }
+  });
+
+  it('handles Tailwind v4 @layer nested prefers-reduced-motion and native <video controls> shadow-DOM tab stops', async () => {
+    const { dir, cfgPath } = writeTempConfig({
+      feature: 'video-and-layer',
+      route: '/video-and-layer.html',
+    });
+    try {
+      const { exitCode, report } = await runCliWithCapturedJson([
+        '--config',
+        cfgPath,
+        '--a11y',
+        '--allow-missing-axe',
+      ]);
+      assert.equal(exitCode, EXIT_CODES.PASS);
+      const a11y = report.results[0].a11y;
+      assert.deepEqual(a11y.blocking, []);
+      assert.equal(
+        a11y.warnings.some((w) => w.code === 'A11Y_REDUCED_MOTION_NOTE'),
+        false,
+        'nested @layer @media (prefers-reduced-motion) should satisfy reduced-motion check'
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

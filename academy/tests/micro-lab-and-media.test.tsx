@@ -589,12 +589,12 @@ describe("InteractiveMicroLab UI rendering & completion persistence", () => {
   });
 });
 
-describe("All 15 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
-  it("verifies Courses 00–09 & 11 have playable MP4 files and posters on disk, Courses 10, 12, 13 & 14 are coming_soon, and Courses 00–05, 07–14 include Micro-Labs", () => {
+describe("All 16 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
+  it("verifies Courses 00–09 & 11 have playable MP4 files and posters on disk, Courses 10 & 12–15 are coming_soon, and Courses 00–05, 07–15 include Micro-Labs", () => {
     const courses = loadAllCourseBundles();
-    // v3.7.0 (spec modern-web-guidance-integration-spec §3.4): 14 -> 15 courses (Course 14 native-first-web).
-    expect(courses).toHaveLength(15);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    // Course 15 design-archaeology appended: 15 -> 16 courses.
+    expect(courses).toHaveLength(16);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 
     for (const course of courses) {
       // v3.3.0 (spec design-md-integration §5.1): Course 10 ships with "no video"; the exception is
@@ -634,6 +634,16 @@ describe("All 15 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () =
         expect(course.video.embedUrl).toBeUndefined();
         expect(course.microLab?.kind).toBe("native-triage-lab");
         expect(course.microLab?.id).toBe("native-first-web-triage-lab");
+        continue;
+      }
+      // Follow-up ADR-0015 (spec design-archaeology-course-spec.md): Course 15 ships with "no video" (coming_soon)
+      // and reuses the scenario-drill micro-lab kind (id: design-archaeology-drill).
+      if (course.slug === "design-archaeology") {
+        expect(course.number).toBe(15);
+        expect(course.video.provider).toBe("coming_soon");
+        expect(course.video.embedUrl).toBeUndefined();
+        expect(course.microLab?.kind).toBe("scenario-drill");
+        expect(course.microLab?.id).toBe("design-archaeology-drill");
         continue;
       }
       expect(course.video.provider).toBe("mp4");

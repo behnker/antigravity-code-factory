@@ -35,45 +35,47 @@ const EXPECTED_COURSE_SLUGS = [
   "accessible-by-default",
   // v3.7.0 (spec modern-web-guidance-integration-spec §3.4): Course 14 native-first-web appended.
   "native-first-web",
+  // Follow-up ADR-0015 (spec design-archaeology-course-spec.md): Course 15 design-archaeology appended.
+  "design-archaeology",
 ] as const;
 
 const ACADEMY_PUBLIC_DIR = path.resolve(__dirname, "..", "public");
 
 describe("Next.js API Route Handlers", () => {
   describe("GET /api/courses", () => {
-    it("returns all 15 validated courses sorted strictly in ascending order 0..14 across limit=10 pages", async () => {
+    it("returns all 16 validated courses sorted strictly in ascending order 0..15 across limit=10 pages", async () => {
       const req = new NextRequest("http://localhost:3000/api/courses?limit=10&offset=0");
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data = await res.json();
       expect(data.items).toHaveLength(10);
-      // v3.7.0 (spec modern-web-guidance-integration-spec §3.4): total is 15 with Course 14; page 1 (limit=10) holds 0..9.
-      expect(data.total).toBe(15);
+      // Course 15 design-archaeology appended: total is 16; page 1 (limit=10) holds 0..9.
+      expect(data.total).toBe(16);
       expect(data.items.map((c: Course) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
       expect(data.items.map((c: Course) => c.slug)).toEqual(EXPECTED_COURSE_SLUGS.slice(0, 10));
       expect(data.limit).toBe(10);
       expect(data.offset).toBe(0);
 
-      // v3.7.0: page 2 contains Courses 10, 11, 12, 13, and 14.
+      // Page 2 contains Courses 10..15.
       const page2 = await getCourses(
         new NextRequest("http://localhost:3000/api/courses?limit=10&offset=10"),
       );
       expect(page2.status).toBe(200);
       const page2Data = await page2.json();
-      expect(page2Data.total).toBe(15);
+      expect(page2Data.total).toBe(16);
       expect(page2Data.offset).toBe(10);
-      expect(page2Data.items.map((c: Course) => c.number)).toEqual([10, 11, 12, 13, 14]);
+      expect(page2Data.items.map((c: Course) => c.number)).toEqual([10, 11, 12, 13, 14, 15]);
       expect(page2Data.items.map((c: Course) => c.slug)).toEqual(EXPECTED_COURSE_SLUGS.slice(10));
     });
 
-    it("enforces 100% ELI5, allowlisted illustration on disk, mermaidDiagram, proofGallery safety, and prompt metadata coverage across courses 0..14", async () => {
+    it("enforces 100% ELI5, allowlisted illustration on disk, mermaidDiagram, proofGallery safety, and prompt metadata coverage across courses 0..15", async () => {
       const req = new NextRequest("http://localhost:3000/api/courses?limit=20&offset=0");
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data: { items: Course[]; total: number } = await res.json();
-      // v3.7.0: 14 -> 15 courses (Course 14 native-first-web).
-      expect(data.total).toBe(15);
-      expect(data.items).toHaveLength(15);
+      // Course 15 design-archaeology appended: 15 -> 16 courses.
+      expect(data.total).toBe(16);
+      expect(data.items).toHaveLength(16);
 
       for (const course of data.items) {
         const parsed = CourseSchema.safeParse(course);
@@ -230,8 +232,8 @@ describe("Next.js API Route Handlers", () => {
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data: { items: Course[]; total: number } = await res.json();
-      // v3.7.0: 14 -> 15 courses (Course 14 native-first-web).
-      expect(data.total).toBe(15);
+      // Course 15 design-archaeology appended: 15 -> 16 courses.
+      expect(data.total).toBe(16);
 
       const course08 = data.items.find((c) => c.slug === "vibe-website-factory");
       expect(course08).toBeDefined();
@@ -270,8 +272,8 @@ describe("Next.js API Route Handlers", () => {
       const res = await getCourses(req);
       expect(res.status).toBe(200);
       const data: { items: Course[]; total: number } = await res.json();
-      // v3.7.0: 14 -> 15 courses (Course 14 native-first-web).
-      expect(data.total).toBe(15);
+      // Course 15 design-archaeology appended: 15 -> 16 courses.
+      expect(data.total).toBe(16);
 
       const course09 = data.items.find((c) => c.slug === "mission-control-and-ci");
       expect(course09).toBeDefined();
@@ -321,8 +323,8 @@ describe("Next.js API Route Handlers", () => {
       const manifest = getRepoManifest();
       // v3.7.0 (spec modern-web-guidance-integration-spec §3.4): plugin version bumped 3.6.0 -> 3.7.0.
       expect(manifest.pluginVersion).toBe("3.7.0");
-      // v3.7.0: 14 -> 15 courses (Course 14 native-first-web).
-      expect(manifest.counts.courses).toBe(15);
+      // Course 15 design-archaeology appended: 15 -> 16 courses.
+      expect(manifest.counts.courses).toBe(16);
       expect(manifest.counts.skills).toBe(22);
       expect(manifest.counts.mcpApps).toBeGreaterThanOrEqual(1);
       expect(manifest.counts.companionPlugins).toBeGreaterThanOrEqual(1);

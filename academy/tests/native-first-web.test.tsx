@@ -163,10 +163,10 @@ describe("InteractiveMicroLab native-triage-lab & Course 14 UI", () => {
     expect(screen.getByText(/0 findings \(\.toSorted\)/i)).toBeInTheDocument();
   });
 
-  it("maintains 22/22 root-skill traceability across all 15 courses (00..14)", () => {
+  it("maintains 22/22 root-skill traceability across all 16 courses (00..15)", () => {
     const courses = loadAllCourses();
-    expect(courses).toHaveLength(15);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    expect(courses).toHaveLength(16);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 
     const discoveredSkills = fs
       .readdirSync(REPO_SKILLS_DIR, { withFileTypes: true })

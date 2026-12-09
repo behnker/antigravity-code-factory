@@ -33,7 +33,8 @@ type CanonicalCourseKey =
   | "design-contracts"
   | "creative-direction"
   | "accessible-by-default"
-  | "native-first-web";
+  | "native-first-web"
+  | "design-archaeology";
 
 const COURSE_KEYS_BY_NUMBER: readonly CanonicalCourseKey[] = [
   "zero-to-one-foundations",
@@ -185,6 +186,16 @@ const COURSE_THEMES: Record<CanonicalCourseKey, CourseVisualTheme> = {
       "border-cyan-glow/45 bg-gradient-to-br from-cyan-glow/18 via-emerald-glow/12 to-cyan-glow/12",
     iconColorClass: "text-cyan-glow",
     themeLabel: "Native-First Web · Cyan & Emerald",
+  },
+  "design-archaeology": {
+    borderClass: "border-amber-glow/45 hover:border-violet-glow/85",
+    activeBorderClass: "border-2 border-amber-glow",
+    topBarClass: "bg-gradient-to-r from-amber-glow via-violet-glow to-amber-glow",
+    badgeClass: "border-amber-glow/45 bg-amber-glow/15 text-amber-glow",
+    emblemContainerClass:
+      "border-amber-glow/45 bg-gradient-to-br from-amber-glow/18 via-violet-glow/12 to-amber-glow/12",
+    iconColorClass: "text-amber-glow",
+    themeLabel: "Design Archaeology · Amber & Violet",
   },
 };
 
@@ -1004,6 +1015,60 @@ function EmblemArtwork({
             strokeWidth="1.75"
             strokeLinecap="round"
             strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case "design-archaeology":
+      // Course 15 (Amber / Violet): Geological token strata + magnifying lens
+      return (
+        <svg
+          viewBox="0 0 32 32"
+          className={svgClass}
+          fill="none"
+          aria-hidden="true"
+        >
+          {/* Token strata layers */}
+          <path
+            d="M5 10.5L16 6L27 10.5L16 15L5 10.5Z"
+            fill="var(--color-amber-glow)"
+            fillOpacity="0.22"
+            stroke="var(--color-amber-glow)"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M5 16L16 20.5L27 16"
+            stroke="var(--color-violet-glow)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M5 21.5L14 25.2"
+            stroke="var(--color-amber-glow)"
+            strokeOpacity="0.7"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          {/* Magnifying glass overlay */}
+          <circle
+            cx="21.5"
+            cy="21"
+            r="4.25"
+            fill="var(--color-violet-glow)"
+            fillOpacity="0.18"
+            stroke="var(--color-ink-primary)"
+            strokeWidth="1.75"
+          />
+          <line
+            x1="24.6"
+            y1="24.1"
+            x2="27.5"
+            y2="27"
+            stroke="var(--color-ink-primary)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
           />
         </svg>
       );

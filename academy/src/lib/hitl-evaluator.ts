@@ -64,8 +64,16 @@ export const HIGH_IMPACT_PATTERNS: readonly HighImpactRule[] = [
     pattern: /(?:^|[\s;&|()])(?:\S*\/)?designmd-adapter\.mjs\s+setup(?:\s|$)/i,
   },
   {
+    label: "code-factory mwg setup",
+    pattern: /(?:^|[\s;&|()])['"]?(?:\S*\/)?mwg-adapter\.mjs['"]?\s+setup(?:\s|$)/i,
+  },
+  {
     label: "skills-lock update",
     pattern: /(?:^|[\s;&|()])(?:\S*\/)?verify_skills_lock\.py\b[^\n;&|]*\s--update(?:\s|=|$)/i,
+  },
+  {
+    label: "visual-asset approve",
+    pattern: /(?:^|[\s;&|()])(?:\S*\/)?record-asset\.mjs\s+approve\b/i,
   },
   {
     label: "database migration",
@@ -440,7 +448,7 @@ export function computeCommandOverwrite(
 /**
  * Deterministic TypeScript port of `evaluate_command()` from `hooks/hitl-gate.py`.
  * Splits chained shell commands into segments, evaluates every segment against
- * all 11 high-impact rules with `--dry-run` exemptions, and computes the final verdict.
+ * all 15 high-impact rules with `--dry-run` exemptions, and computes the final verdict.
  */
 export function evaluateHitlCommand(
   commandLine: string,
