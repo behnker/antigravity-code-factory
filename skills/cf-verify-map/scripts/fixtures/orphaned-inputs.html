@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orphaned Inputs Fixture</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: system-ui, sans-serif;
+      margin: 24px;
+    }
+    input {
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 2px solid #0f172a;
+      color: #0f172a;
+      background-color: #ffffff;
+      display: block;
+      margin-bottom: 16px;
+    }
+    input:focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Orphaned Inputs Fixture</h1>
+    <form>
+      <input type="hidden" name="csrf" value="token-123" />
+      <label for="good-input">Full name</label>
+      <input id="good-input" type="text" />
+      <input id="orphan-input" type="text" placeholder="Unlabeled" />
+      <input id="broken-labelledby-input" type="text" aria-labelledby="missing-label-id" />
+    </form>
+  </main>
+</body>
+</html>

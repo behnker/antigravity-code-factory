@@ -523,9 +523,9 @@ describe("InteractiveMicroLab — spot-the-slop keyboard flow & persistence (spe
 });
 
 /* -------------------------------------------------------------------------- */
-/* 5. 22/22 Skill Traceability Across All 13 Courses (spec §6 & §10)          */
+/* 5. 22/22 Skill Traceability Across All 14 Courses (v3.6.0)                 */
 /* -------------------------------------------------------------------------- */
-describe("22/22 skill traceability across all 13 courses (v3.5.0)", () => {
+describe("22/22 skill traceability across all 14 courses (v3.6.0)", () => {
   function stepReferencesSkill(
     step: LessonStep,
     skillSlug: string,
@@ -571,7 +571,7 @@ describe("22/22 skill traceability across all 13 courses (v3.5.0)", () => {
     return textFields.some((field) => typeof field === "string" && field.includes(skillSlug));
   }
 
-  it("confirms all 22/22 root skills are covered by standalone PromptCards and LessonSteps across all 13 courses (00..12)", () => {
+  it("confirms all 22/22 root skills are covered by standalone PromptCards and LessonSteps across all 14 courses (00..13)", () => {
     const discoveredSkills = fs
       .readdirSync(REPO_SKILLS_ROOT, { withFileTypes: true })
       .filter(
@@ -586,8 +586,8 @@ describe("22/22 skill traceability across all 13 courses (v3.5.0)", () => {
     expect(discoveredSkills).toHaveLength(22);
 
     const courses = loadAllCoursesFromDisk();
-    expect(courses).toHaveLength(13);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(courses).toHaveLength(14);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
 
     const allPrompts = courses.flatMap((c) => c.prompts);
     const promptById = new Map(allPrompts.map((p) => [p.id, p]));
@@ -597,7 +597,7 @@ describe("22/22 skill traceability across all 13 courses (v3.5.0)", () => {
       const standalonePrompts = allPrompts.filter((p) => p.skillRef === skillSlug);
       expect(
         standalonePrompts.length,
-        `Root skill "${skillSlug}" missing standalone PromptCard across 13 courses`,
+        `Root skill "${skillSlug}" missing standalone PromptCard across 14 courses`,
       ).toBeGreaterThanOrEqual(1);
 
       const referencingSteps = allSteps.filter((step) =>
@@ -605,7 +605,7 @@ describe("22/22 skill traceability across all 13 courses (v3.5.0)", () => {
       );
       expect(
         referencingSteps.length,
-        `Root skill "${skillSlug}" missing LessonStep coverage across 13 courses`,
+        `Root skill "${skillSlug}" missing LessonStep coverage across 14 courses`,
       ).toBeGreaterThanOrEqual(1);
     }
   });

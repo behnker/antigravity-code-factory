@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Focus Trap Fixture</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: system-ui, sans-serif;
+      margin: 24px;
+    }
+    button {
+      min-width: 44px;
+      min-height: 44px;
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 2px solid #0f172a;
+      margin-right: 16px;
+      padding: 8px 16px;
+    }
+    button:focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Focus Trap Fixture</h1>
+    <button id="trap-btn" type="button">Trapped Button</button>
+    <button id="after-trap" type="button">Unreachable Button</button>
+  </main>
+  <script>
+    document.getElementById("trap-btn").addEventListener("keydown", function (event) {
+      if (event.key === "Tab") {
+        event.preventDefault();
+        this.focus();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -18,12 +18,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { runA11yChecksOnPage } from './a11y-checks.mjs';
 
 export const EXIT_CODES = Object.freeze({
   PASS: 0,
   VERIFICATION_FAIL: 1,
   CONFIG_ERROR: 2,
   PLAYWRIGHT_UNAVAILABLE: 3,
+  AXE_UNAVAILABLE: 3,
 });
 
 export const DEFAULT_VIEWPORTS = Object.freeze([
@@ -38,6 +40,8 @@ export const ALL_STANDARD_VIEWPORTS = Object.freeze([
 
 const FEATURE_SLUG_RE = /^[a-z0-9][a-z0-9-_]*$/;
 const ALLOWED_WAIT_UNTIL = new Set(['domcontentloaded', 'load', 'networkidle']);
+const ALLOWED_A11Y_MODES = new Set(['strict', 'baseline', 'skip']);
+const ALLOWED_WCAG_LEVELS = new Set(['2.2', '2.1']);
 const LOCALHOST_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 
 /**
@@ -235,6 +239,49 @@ export function validateConfig(raw, options = {}) {
       throw new Error(`targets[${idx}].timeoutMs must be an integer between 1000 and 60000.`);
     }
 
+    const a11y = target.a11y ?? (checkOverflow === false ? 'skip' : 'strict');
+    if (typeof a11y !== 'string' || !ALLOWED_A11Y_MODES.has(a11y)) {
+      throw new Error(
+        `targets[${idx}].a11y must be one of: ${[...ALLOWED_A11Y_MODES].join(', ')}.`
+      );
+    }
+
+    let a11yModalTriggers = [];
+    if (target.a11yModalTriggers !== undefined) {
+      if (!Array.isArray(target.a11yModalTriggers)) {
+        throw new Error(`targets[${idx}].a11yModalTriggers must be an array.`);
+      }
+      if (target.a11yModalTriggers.length > 5) {
+        throw new Error(`targets[${idx}].a11yModalTriggers may contain at most 5 entries.`);
+      }
+      a11yModalTriggers = target.a11yModalTriggers.map((mt, mIdx) => {
+        if (!mt || typeof mt !== 'object' || Array.isArray(mt)) {
+          throw new Error(`targets[${idx}].a11yModalTriggers[${mIdx}] must be an object.`);
+        }
+        if (typeof mt.triggerSelector !== 'string' || !mt.triggerSelector.trim()) {
+          throw new Error(
+            `targets[${idx}].a11yModalTriggers[${mIdx}].triggerSelector must be a non-empty string.`
+          );
+        }
+        if (typeof mt.modalSelector !== 'string' || !mt.modalSelector.trim()) {
+          throw new Error(
+            `targets[${idx}].a11yModalTriggers[${mIdx}].modalSelector must be a non-empty string.`
+          );
+        }
+        const closeKey = mt.closeKey === undefined ? 'Escape' : mt.closeKey;
+        if (typeof closeKey !== 'string' || !closeKey.trim()) {
+          throw new Error(
+            `targets[${idx}].a11yModalTriggers[${mIdx}].closeKey must be a non-empty string.`
+          );
+        }
+        return {
+          triggerSelector: mt.triggerSelector.trim(),
+          modalSelector: mt.modalSelector.trim(),
+          closeKey: closeKey.trim(),
+        };
+      });
+    }
+
     return {
       feature: target.feature,
       route: target.route,
@@ -244,6 +291,8 @@ export function validateConfig(raw, options = {}) {
       selectors,
       checkOverflow,
       timeoutMs,
+      a11y,
+      a11yModalTriggers,
     };
   });
 
@@ -309,6 +358,9 @@ export function parseCliArgs(argv) {
     baseUrl: null,
     screenshotDir: '.tmp/verify-screenshots',
     allowRemote: false,
+    a11y: false,
+    wcagLevel: '2.2',
+    allowMissingAxe: false,
     help: false,
   };
 
@@ -335,6 +387,24 @@ export function parseCliArgs(argv) {
         break;
       case '--allow-remote':
         args.allowRemote = true;
+        break;
+      case '--a11y':
+        args.a11y = true;
+        break;
+      case '--wcag-level': {
+        const level = readRequiredFlagValue(argv, ++i, '--wcag-level');
+        if (!ALLOWED_WCAG_LEVELS.has(level)) {
+          throw new Error(
+            `Invalid --wcag-level "${level}". Allowed values: ${[...ALLOWED_WCAG_LEVELS].join(', ')}.`
+          );
+        }
+        args.wcagLevel = level;
+        break;
+      }
+      case '--allow-missing-axe':
+        args.allowMissingAxe = true;
+        break;
+      case '--':
         break;
       case '-h':
       case '--help':
@@ -381,6 +451,19 @@ export async function loadPlaywright(cwd = process.cwd()) {
   }
 }
 
+/**
+ * Resolves @axe-core/playwright strictly from the target workspace cwd.
+ */
+export function loadAxeBuilder(cwd = process.cwd()) {
+  try {
+    const localRequire = createRequire(path.join(path.resolve(cwd), '__cf_axe_resolver__.cjs'));
+    const mod = localRequire('@axe-core/playwright');
+    return mod?.AxeBuilder ?? mod?.default?.AxeBuilder ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function isMissingBrowserBinaryError(err) {
   const msg = String(err?.message ?? err ?? '');
   return (
@@ -406,6 +489,9 @@ Options:
   --base-url <url>         Override baseUrl from config
   --screenshot-dir <dir>   Directory for failure screenshots (default: .tmp/verify-screenshots)
   --allow-remote           Allow non-localhost baseUrl (disabled by default for safety)
+  --a11y                   Enable WCAG runtime accessibility verification
+  --wcag-level <2.2|2.1>   WCAG level for axe tags & target-size gate (default: "2.2")
+  --allow-missing-axe      Run built-in checks without exit 3 when @axe-core/playwright is absent
   -h, --help               Show this help message`);
 }
 
@@ -492,6 +578,9 @@ export async function runCli(argv = process.argv.slice(2), cwd = process.cwd()) 
     return EXIT_CODES.PLAYWRIGHT_UNAVAILABLE;
   }
 
+  const AxeBuilder = cli.a11y ? loadAxeBuilder(cwd) : null;
+  const axeUnavailable = cli.a11y && !AxeBuilder;
+
   let browser;
   try {
     browser = await playwright.chromium.launch({ headless: true });
@@ -540,6 +629,7 @@ export async function runCli(argv = process.argv.slice(2), cwd = process.cwd()) 
           let httpStatus = null;
           let horizontalOverflowPx = 0;
           let screenshotPath = null;
+          let a11yResult = null;
 
           const url = new URL(target.route, config.baseUrl).toString();
 
@@ -601,6 +691,15 @@ export async function runCli(argv = process.argv.slice(2), cwd = process.cwd()) 
                 return diff > 1 ? diff : 0;
               });
             }
+
+            if (cli.a11y && httpStatus === target.expectedStatus) {
+              a11yResult = await runA11yChecksOnPage({
+                page,
+                target,
+                wcagLevel: cli.wcagLevel,
+                AxeBuilder,
+              });
+            }
           } catch (err) {
             pageErrors.push(`Navigation/Assertion error: ${err.message}`);
           } finally {
@@ -609,12 +708,26 @@ export async function runCli(argv = process.argv.slice(2), cwd = process.cwd()) 
             page.off('response', onResponse);
           }
 
+          if (cli.a11y && !a11yResult) {
+            a11yResult = {
+              mode: target.a11y,
+              wcagLevel: cli.wcagLevel,
+              axeStatus: 'skipped',
+              blocking: [],
+              warnings: [],
+              needsReview: [],
+              stats: { tabStopsChecked: 0, modalsChecked: 0, contrastElementsChecked: 0 },
+            };
+          }
+
+          const a11yFailed = Boolean(a11yResult && a11yResult.blocking.length > 0);
           const failed =
             consoleErrors.length > 0 ||
             pageErrors.length > 0 ||
             networkErrors.length > 0 ||
             missingSelectors.length > 0 ||
-            horizontalOverflowPx > 0;
+            horizontalOverflowPx > 0 ||
+            a11yFailed;
 
           if (failed) {
             failedCount += 1;
@@ -642,6 +755,7 @@ export async function runCli(argv = process.argv.slice(2), cwd = process.cwd()) 
             missingSelectors,
             horizontalOverflowPx,
             screenshotPath,
+            ...(cli.a11y ? { a11y: a11yResult } : {}),
           });
         }
       } finally {
@@ -650,6 +764,24 @@ export async function runCli(argv = process.argv.slice(2), cwd = process.cwd()) 
     }
   } finally {
     await browser.close();
+  }
+
+  if (axeUnavailable && !cli.allowMissingAxe) {
+    printReport({
+      schemaVersion: '1.0',
+      status: 'AXE_UNAVAILABLE',
+      baseUrl: config.baseUrl,
+      scope: cli.feature ?? 'all',
+      error:
+        '@axe-core/playwright is not installed in the current project. Install it as a pinned devDependency, pass --allow-missing-axe, or fall back to Chrome DevTools / browser subagent.',
+      summary: {
+        totalChecks: passedCount + failedCount,
+        passed: passedCount,
+        failed: failedCount,
+      },
+      results,
+    });
+    return EXIT_CODES.AXE_UNAVAILABLE;
   }
 
   const overallPass = failedCount === 0;

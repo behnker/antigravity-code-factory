@@ -29,12 +29,13 @@
 - **Directory:** `academy/src/components/CourseCurriculumStudio.tsx`, `CourseEmblem.tsx`, `Eli5MicrolearningCard.tsx`, `VideoStage.tsx`, `InteractiveMicroLab.tsx`, `MermaidDiagram.tsx`, `ProofGalleryPanel.tsx`
 - **Routes:** `/#courses`
 - **API Endpoints:**
-  - `GET /api/courses?limit=20&offset=0` -> `200 { items[13], total: 13, limit, offset }` (Courses `00–12`, including Course `09` `mission-control-and-ci` for `v3.2.0`, Course `10` `design-contracts` for `v3.3.0`, Course `11` `creative-direction` for `v3.4.0`, and Course `12` `design-taste` for `v3.5.0`)
+  - `GET /api/courses?limit=20&offset=0` -> `200 { items[14], total: 14, limit, offset }` (Courses `00–13`, including Course `09` `mission-control-and-ci` for `v3.2.0`, Course `10` `design-contracts` for `v3.3.0`, Course `11` `creative-direction` for `v3.4.0`, Course `12` `design-taste` for `v3.5.0`, and Course `13` `accessible-by-default` for `v3.6.0`)
 - **Key DOM Selectors:**
   - Courses section: `#courses`, `#courses-heading`
   - Video player stage: `[data-testid="video-stage"]`, `[data-testid="video-player"]`
   - Interactive micro-lab: `[data-testid="interactive-micro-lab"]`, `[data-testid="micro-lab-completed-badge"]`
-  - Course cards: `[data-testid="course-card-<slug>"]` (e.g. `[data-testid="course-card-design-contracts"]`, `[data-testid="course-card-creative-direction"]`, `[data-testid="course-card-design-taste"]`)
+  - Course cards: `[data-testid="course-card-<slug>"]` (e.g. `[data-testid="course-card-design-contracts"]`, `[data-testid="course-card-creative-direction"]`, `[data-testid="course-card-design-taste"]`, `[data-testid="course-card-accessible-by-default"]`)
+  - Course 13 A11y Oracle micro-lab (when `accessible-by-default` is active): `[data-testid="a11y-oracle-lab"]`, `[data-testid="a11y-lab-hiding-<id>"]`, `[data-testid="a11y-lab-contrast-<id>"]`, `[data-testid="a11y-lab-triage-<id>"]`, `[data-testid="a11y-lab-score"]`, `[data-testid="a11y-lab-complete"]`
   - Course 11 Image Brief micro-lab & before/after pairs (when `creative-direction` is active): `[data-testid="image-brief-lab"]`, `[data-testid="image-brief-lab-tab-anatomy"]`, `[data-testid="image-brief-lab-tab-rewrite"]`, `[data-testid="image-brief-lab-tab-signoff"]`, `[data-testid="image-brief-lab-fragment-<fragmentId>"]`, `[data-testid="image-brief-lab-rewrite-input"]`, `[data-testid="image-brief-lab-findings"]`, `[data-testid="image-brief-lab-signoff-<caseId>"]`, `[data-testid="image-brief-lab-score"]`, `[data-testid="course-before-after-<pairId>"]`
   - Course 10 Glass Contrast micro-lab (when `design-contracts` is active): `[data-testid="glass-lab-root"]`, `[data-testid="glass-lab-text-option-<id>"]`, `[data-testid="glass-lab-fill-option-<id>"]`, `[data-testid="glass-lab-alpha-slider"]`, `[data-testid="glass-lab-stop-<index>"]`, `[data-testid="glass-lab-min-ratio"]`, `[data-testid="glass-lab-linter-claim"]`, `[data-testid="glass-lab-complete"]`
   - Course 09 CI Budget & SARIF micro-lab (when `mission-control-and-ci` is active): `[data-testid="ci-budget-sarif-lab"]`, `[data-testid="ci-breaker-status-badge"]`, `[data-testid="ci-report-preview"]`, `[data-testid="ci-budget-sarif-verdict"]`
@@ -114,6 +115,7 @@
         "[data-testid=\"video-player\"]",
         "[data-testid=\"interactive-micro-lab\"]",
         "[data-testid=\"course-card-design-contracts\"]",
+        "[data-testid=\"course-card-accessible-by-default\"]",
         "#prompt-vault",
         "#prompt-vault-search",
         "#sdlc-loop",
@@ -124,6 +126,7 @@
         "#hitl-cmd"
       ],
       "checkOverflow": true,
+      "a11y": "strict",
       "timeoutMs": 15000
     },
     {
@@ -133,6 +136,7 @@
       "waitUntil": "domcontentloaded",
       "selectors": [],
       "checkOverflow": false,
+      "a11y": "skip",
       "timeoutMs": 10000
     },
     {
@@ -142,6 +146,7 @@
       "waitUntil": "domcontentloaded",
       "selectors": [],
       "checkOverflow": false,
+      "a11y": "skip",
       "timeoutMs": 10000
     },
     {
@@ -151,6 +156,7 @@
       "waitUntil": "domcontentloaded",
       "selectors": [],
       "checkOverflow": false,
+      "a11y": "skip",
       "timeoutMs": 10000
     },
     {
@@ -160,6 +166,7 @@
       "waitUntil": "domcontentloaded",
       "selectors": [],
       "checkOverflow": false,
+      "a11y": "skip",
       "timeoutMs": 10000
     },
     {
@@ -169,6 +176,7 @@
       "waitUntil": "domcontentloaded",
       "selectors": [],
       "checkOverflow": false,
+      "a11y": "skip",
       "timeoutMs": 10000
     }
   ]

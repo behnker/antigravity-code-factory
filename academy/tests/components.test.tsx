@@ -639,7 +639,7 @@ describe("Multimodal ELI5 Components (Task 1C)", () => {
       );
 
       const playBtn = screen.getByRole("button", {
-        name: /Play audio explainer for Model vs\. Harness/i,
+        name: /Listen \(ELI5\) audio explainer for Model vs\. Harness/i,
       });
       await waitFor(() => {
         expect(playBtn).toBeDisabled();
@@ -672,7 +672,7 @@ describe("Multimodal ELI5 Components (Task 1C)", () => {
       );
 
       const playBtn = screen.getByRole("button", {
-        name: /Play audio explainer for Model vs\. Harness/i,
+        name: /Listen \(ELI5\) audio explainer for Model vs\. Harness/i,
       });
       const stopBtn = screen.getByRole("button", {
         name: /Stop audio explainer for Model vs\. Harness/i,
@@ -724,7 +724,7 @@ describe("Multimodal ELI5 Components (Task 1C)", () => {
       expect(screen.getByText("Paused")).toBeInTheDocument();
 
       const resumeBtn = screen.getByRole("button", {
-        name: /Play audio explainer for Model vs\. Harness/i,
+        name: /Listen \(ELI5\) audio explainer for Model vs\. Harness/i,
       });
       fireEvent.click(resumeBtn);
       expect(mock.resume).toHaveBeenCalledTimes(1);
@@ -740,7 +740,7 @@ describe("Multimodal ELI5 Components (Task 1C)", () => {
       // Restart playback and verify mandatory speechSynthesis.cancel() on unmount
       fireEvent.click(
         screen.getByRole("button", {
-          name: /Play audio explainer for Model vs\. Harness/i,
+          name: /Listen \(ELI5\) audio explainer for Model vs\. Harness/i,
         }),
       );
       mock.cancel.mockClear();
@@ -765,7 +765,7 @@ describe("Multimodal ELI5 Components (Task 1C)", () => {
       );
 
       const playBtn = screen.getByRole("button", {
-        name: /Play audio explainer for Audio Fallback Step/i,
+        name: /Listen \(ELI5\) audio explainer for Audio Fallback Step/i,
       });
       await waitFor(() => {
         expect(playBtn).toBeEnabled();
@@ -1377,7 +1377,7 @@ describe("Pilot v2 UX & Readability Regressions", () => {
       );
 
       const playBtn = screen.getByRole("button", {
-        name: /Play audio explainer for Brain vs\. Toolbox/i,
+        name: /Listen \(ELI5\) audio explainer for Brain vs\. Toolbox/i,
       });
       await waitFor(() => {
         expect(playBtn).toBeEnabled();
@@ -1399,14 +1399,14 @@ describe("Pilot v2 UX & Readability Regressions", () => {
       expect(screen.getByText(/^Ready · ~\d+s$/)).toBeInTheDocument();
       expect(
         screen.getByRole("button", {
-          name: /Play audio explainer for Brain vs\. Toolbox/i,
+          name: /Listen \(ELI5\) audio explainer for Brain vs\. Toolbox/i,
         }),
       ).toHaveTextContent("Listen (ELI5)");
 
       // Start playback again and trigger a genuine synthesis failure -> transitions to error state
       fireEvent.click(
         screen.getByRole("button", {
-          name: /Play audio explainer for Brain vs\. Toolbox/i,
+          name: /Listen \(ELI5\) audio explainer for Brain vs\. Toolbox/i,
         }),
       );
       expect(mock.utterances).toHaveLength(2);
@@ -1430,7 +1430,7 @@ describe("Pilot v2 UX & Readability Regressions", () => {
       );
 
       const playBtn = screen.getByRole("button", {
-        name: /Play audio explainer for Save Points for Code/i,
+        name: /Listen \(ELI5\) audio explainer for Save Points for Code/i,
       });
       await waitFor(() => {
         expect(playBtn).toBeEnabled();
@@ -1464,7 +1464,7 @@ describe("Pilot v2 UX & Readability Regressions", () => {
 
       // Next Play starts a fresh utterance at 1.25x instead of calling resume() on stale 1.0x speech
       const nextPlayBtn = screen.getByRole("button", {
-        name: /Play audio explainer for Save Points for Code/i,
+        name: /Listen \(ELI5\) audio explainer for Save Points for Code/i,
       });
       fireEvent.click(nextPlayBtn);
 

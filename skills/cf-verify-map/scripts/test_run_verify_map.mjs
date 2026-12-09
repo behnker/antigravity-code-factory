@@ -163,6 +163,83 @@ describe('isLocalhostUrl & validateConfig', () => {
     const all = validateConfig(VALID_CONFIG, { allViewports: true });
     assert.equal(all.viewports.length, 2);
   });
+
+  it('validates a11y mode defaults and a11yModalTriggers schema', () => {
+    const strictDefault = validateConfig(VALID_CONFIG);
+    assert.equal(strictDefault.targets[0].a11y, 'strict');
+    assert.deepEqual(strictDefault.targets[0].a11yModalTriggers, []);
+
+    const skipDefault = validateConfig({
+      ...VALID_CONFIG,
+      targets: [{ feature: 'no-overflow', route: '/', checkOverflow: false }],
+    });
+    assert.equal(skipDefault.targets[0].a11y, 'skip');
+
+    assert.throws(
+      () =>
+        validateConfig({
+          ...VALID_CONFIG,
+          targets: [{ feature: 'bad-a11y', route: '/', a11y: 'loose' }],
+        }),
+      /a11y must be one of/
+    );
+
+    assert.throws(
+      () =>
+        validateConfig({
+          ...VALID_CONFIG,
+          targets: [{ feature: 'bad-mt', route: '/', a11yModalTriggers: 'not-array' }],
+        }),
+      /must be an array/
+    );
+
+    assert.throws(
+      () =>
+        validateConfig({
+          ...VALID_CONFIG,
+          targets: [
+            {
+              feature: 'too-many-mt',
+              route: '/',
+              a11yModalTriggers: Array.from({ length: 6 }, (_, i) => ({
+                triggerSelector: `#t${i}`,
+                modalSelector: `#m${i}`,
+              })),
+            },
+          ],
+        }),
+      /at most 5/
+    );
+
+    assert.throws(
+      () =>
+        validateConfig({
+          ...VALID_CONFIG,
+          targets: [
+            {
+              feature: 'missing-sel',
+              route: '/',
+              a11yModalTriggers: [{ triggerSelector: '#open', modalSelector: '' }],
+            },
+          ],
+        }),
+      /modalSelector/
+    );
+
+    const validMt = validateConfig({
+      ...VALID_CONFIG,
+      targets: [
+        {
+          feature: 'modal-ok',
+          route: '/',
+          a11y: 'baseline',
+          a11yModalTriggers: [{ triggerSelector: '#open', modalSelector: '#dialog' }],
+        },
+      ],
+    });
+    assert.equal(validMt.targets[0].a11y, 'baseline');
+    assert.equal(validMt.targets[0].a11yModalTriggers[0].closeKey, 'Escape');
+  });
 });
 
 describe('isIgnoredUrl & buildSafeScreenshotPath', () => {
@@ -194,6 +271,26 @@ describe('parseCliArgs & runCli exit codes', () => {
 
     assert.throws(() => parseCliArgs(['--base-url']), /requires a value/);
     assert.throws(() => parseCliArgs(['--map', '--all-viewports']), /requires a value/);
+    assert.throws(() => parseCliArgs(['--wcag-level', '3.0']), /Invalid --wcag-level/);
+
+    const a11yParsed = parseCliArgs(['--a11y', '--wcag-level', '2.1', '--allow-missing-axe']);
+    assert.equal(a11yParsed.a11y, true);
+    assert.equal(a11yParsed.wcagLevel, '2.1');
+    assert.equal(a11yParsed.allowMissingAxe, true);
+
+    const pnpmDashParsed = parseCliArgs(['--map', 'foo.md', '--', '--a11y']);
+    assert.equal(pnpmDashParsed.mapPath, 'foo.md');
+    assert.equal(pnpmDashParsed.a11y, true);
+  });
+
+  it('returns EXIT_CODES.CONFIG_ERROR (2) for invalid --wcag-level', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-verify-wcag-'));
+    try {
+      const code = await runCli(['--a11y', '--wcag-level', '2.0'], tmpDir);
+      assert.equal(code, EXIT_CODES.CONFIG_ERROR);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it('supports --config mode and rejects remote baseUrl via CLI exit code 2', async () => {

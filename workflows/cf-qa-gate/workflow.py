@@ -30,6 +30,7 @@ _ALLOWED_ARG_KEYS = frozenset(
         "verify_cmd",
         "preview_url",
         "run_browser_audit",
+        "run_a11y_gate",
         "design_md_base_ref",
         "visual_assets_manifest",
     }
@@ -40,11 +41,15 @@ _REQUIRED_VIEWPORTS = (375, 768, 1440)
 _DESIGN_REF_RE = re.compile(r"\A[A-Za-z0-9._/-]{1,100}\Z")
 _GIT_SHOW_TIMEOUT_S = 10
 _ADAPTER_TIMEOUT_S = 30
+_A11Y_GATE_TIMEOUT_S = 60
 _MAX_DESIGN_MD_BYTES = 512 * 1024
 _ADAPTER_REL_PARTS = ("skills", "cf-design-tokens", "scripts", "designmd-adapter.mjs")
 _VISUAL_AUDIT_REL_PARTS = ("skills", "cf-visual-assets", "scripts", "audit-visual-assets.mjs")
+_VERIFY_MAP_REL_PARTS = ("skills", "cf-verify-map", "scripts", "run-verify-map.mjs")
 _DEFAULT_VISUAL_MANIFEST_REL = "design/assets/assets.manifest.json"
+_FEATURE_MAP_REL = ".memory/feature-map.md"
 DESIGN_GATE_NOT_INSTALLED_NOTE = "design gate skipped: adapter not installed"
+A11Y_FALLBACK_NOTE = "a11y runtime gate fell back to Chrome DevTools / browser diagnostic audit"
 _DETAIL_MAX = 300
 
 
@@ -97,6 +102,10 @@ def validate_qa_args(raw_args: Any) -> dict[str, Any]:
     if not isinstance(run_browser_audit, bool):
         raise ValueError("run_browser_audit must be a boolean")
 
+    run_a11y_gate = raw_args.get("run_a11y_gate", False)
+    if not isinstance(run_a11y_gate, bool):
+        raise ValueError("run_a11y_gate must be a boolean")
+
     design_md_base_ref: str | None = None
     if raw_args.get("design_md_base_ref") is not None:
         design_md_base_ref = validate_design_ref(raw_args["design_md_base_ref"])
@@ -114,6 +123,7 @@ def validate_qa_args(raw_args: Any) -> dict[str, Any]:
         "verify_cmd": verify_cmd.strip(),
         "preview_url": preview_url,
         "run_browser_audit": run_browser_audit,
+        "run_a11y_gate": run_a11y_gate,
         "design_md_base_ref": design_md_base_ref,
         "visual_assets_manifest": visual_assets_manifest,
     }
@@ -452,6 +462,137 @@ def run_visual_assets_gate(
     return evaluate_visual_assets_audit(res.returncode, res.stdout or "", res.stderr or "")
 
 
+def _parse_a11y_report(stdout: str) -> dict[str, Any] | None:
+    """Parse and shape-check run-verify-map.mjs --a11y JSON stdout."""
+    text = (stdout or "").strip()
+    candidates = [text] + [ln.strip() for ln in reversed(text.splitlines()) if ln.strip()]
+    for cand in candidates:
+        try:
+            obj = json.loads(cand)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("results"), list):
+            return obj
+    return None
+
+
+def _format_a11y_finding(item: dict[str, Any], route: str, viewport: Any) -> str:
+    code = str(item.get("code", "A11Y_FAIL"))
+    selector = str(item.get("selector", "") or "").strip()
+    detail = _short(item.get("detail", ""))
+    loc = f"{route}@{viewport}" if route and viewport is not None else (route or "page")
+    prefix = f"A11y {code} ({loc})"
+    if selector and detail:
+        return f"{prefix}: {selector} - {detail}"
+    if detail:
+        return f"{prefix}: {detail}"
+    if selector:
+        return f"{prefix}: {selector}"
+    return prefix
+
+
+def evaluate_a11y_gate(
+    returncode: int, stdout: str, stderr: str = ""
+) -> dict[str, Any]:
+    """Pure decision logic mapping run-verify-map.mjs --a11y output to PASS/BLOCK/FALLBACK."""
+    if returncode == 3:
+        return {
+            "status": "FALLBACK",
+            "blocking": [],
+            "non_blocking": [A11Y_FALLBACK_NOTE],
+        }
+
+    blocking: list[str] = []
+    non_blocking: list[str] = []
+    parsed = _parse_a11y_report(stdout) if returncode in (0, 1) else None
+
+    if parsed is None:
+        reason = _short(stderr) or _short(stdout) or "no parseable verify-map report on stdout"
+        return {
+            "status": "ERROR",
+            "blocking": [f"A11y runtime gate failed (exit {returncode}): {reason}"],
+            "non_blocking": [],
+        }
+
+    for entry in parsed["results"]:
+        if not isinstance(entry, dict):
+            continue
+        route = str(entry.get("route") or entry.get("url") or "")
+        vp = entry.get("viewport")
+        a11y = entry.get("a11y")
+        if isinstance(a11y, dict):
+            for item in a11y.get("blocking", []) or []:
+                if isinstance(item, dict):
+                    blocking.append(_format_a11y_finding(item, route, vp))
+            for key in ("warnings", "needsReview"):
+                for item in a11y.get(key, []) or []:
+                    if isinstance(item, dict):
+                        non_blocking.append(_format_a11y_finding(item, route, vp))
+
+    if returncode == 1 and not blocking:
+        for entry in parsed["results"]:
+            if not isinstance(entry, dict):
+                continue
+            route = str(entry.get("route") or entry.get("url") or "")
+            for err in entry.get("errors", []) or []:
+                if isinstance(err, str) and err.strip():
+                    blocking.append(f"A11y runtime gate ({route or 'page'}): {_short(err)}")
+        if not blocking:
+            reason = _short(stderr) or "a11y runtime gate exited 1"
+            blocking.append(f"A11y runtime gate failed (exit 1): {reason}")
+
+    is_block = returncode != 0 or bool(blocking)
+    return {
+        "status": "BLOCK" if is_block else "PASS",
+        "blocking": blocking,
+        "non_blocking": non_blocking,
+    }
+
+
+def run_a11y_gate(
+    validated: dict[str, Any],
+    *,
+    runner: Callable[..., Any] | None = None,
+    plugin_root: pathlib.Path | None = None,
+    cwd: str | None = None,
+) -> dict[str, Any] | None:
+    """Run the optional WCAG 2.2 AA runtime gate via run-verify-map.mjs --a11y."""
+    if not validated.get("run_a11y_gate"):
+        return None
+    target = (pathlib.Path(cwd or os.getcwd()) / validated["target_dir"]).resolve()
+    feature_map = target / _FEATURE_MAP_REL
+    if feature_map.is_symlink() or not feature_map.is_file():
+        return {"status": "SKIPPED", "blocking": [], "non_blocking": []}
+
+    root = plugin_root if plugin_root is not None else _resolve_plugin_root()
+    script = root.joinpath(*_VERIFY_MAP_REL_PARTS) if root is not None else None
+    if script is None or not script.is_file():
+        return {
+            "status": "ERROR",
+            "blocking": ["A11y runtime gate failed: run-verify-map.mjs not found in plugin root"],
+            "non_blocking": [],
+        }
+
+    run = runner or subprocess.run
+    try:
+        res = run(
+            ["node", str(script), "--map", _FEATURE_MAP_REL, "--all-viewports", "--a11y"],
+            cwd=str(target),
+            capture_output=True,
+            text=True,
+            timeout=_A11Y_GATE_TIMEOUT_S,
+            check=False,
+            shell=False,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return {
+            "status": "ERROR",
+            "blocking": [f"A11y runtime gate failed: {_short(exc)}"],
+            "non_blocking": [],
+        }
+    return evaluate_a11y_gate(res.returncode, res.stdout or "", res.stderr or "")
+
+
 def _clean_str_list(raw: Any) -> list[str]:
     if not isinstance(raw, list):
         return []
@@ -473,8 +614,9 @@ def synthesize_qa_verdict(
     validated_args: dict[str, Any],
     design_res: dict[str, Any] | None = None,
     visual_assets_res: dict[str, Any] | None = None,
+    a11y_res: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Synthesize reviewer, tester, optional browser, design, and visual-asset gate results into SHIP/BLOCK."""
+    """Synthesize reviewer, tester, optional browser, design, visual-asset, and a11y gate results into SHIP/BLOCK."""
     blocking: list[str] = []
     non_blocking: list[str] = []
 
@@ -500,6 +642,10 @@ def synthesize_qa_verdict(
     if isinstance(visual_assets_res, dict):
         blocking.extend(_clean_str_list(visual_assets_res.get("blocking")))
         non_blocking.extend(_clean_str_list(visual_assets_res.get("non_blocking")))
+
+    if isinstance(a11y_res, dict):
+        blocking.extend(_clean_str_list(a11y_res.get("blocking")))
+        non_blocking.extend(_clean_str_list(a11y_res.get("non_blocking")))
 
     viewports_verified: list[int] = []
     browser_ok = True
@@ -561,12 +707,18 @@ def synthesize_qa_verdict(
         if isinstance(visual_assets_res, dict)
         else ""
     )
+    a11y_note = (
+        f"A11y runtime gate: {a11y_res.get('status', 'UNKNOWN')}. "
+        if isinstance(a11y_res, dict)
+        else ""
+    )
     answerability = (
         f"QA Gate {verdict} for target '{validated_args['target_dir']}'. "
         f"Verification '{validated_args['verify_cmd']}' passed={checks_passed}. "
         f"Blocking defects: {len(deduped_blocking)}. "
         + design_note
         + visual_note
+        + a11y_note
         + (f"Review: {review_summary} " if review_summary else "")
         + (f"Tests: {test_summary}" if test_summary else "")
     ).strip()
@@ -620,6 +772,13 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
         visual_assets_res = run_visual_assets_gate(validated)
         if visual_assets_res is not None:
             log(f"Visual assets gate status: {visual_assets_res.get('status')}")
+
+    a11y_res: dict[str, Any] | None = None
+    if validated.get("run_a11y_gate"):
+        phase("A11y Runtime Gate")
+        a11y_res = run_a11y_gate(validated)
+        if a11y_res is not None:
+            log(f"A11y runtime gate status: {a11y_res.get('status')}")
 
     phase("Decoupled Parallel QA")
     review_schema = {
@@ -736,7 +895,13 @@ async def run_qa_gate(raw_args: Any) -> dict[str, Any]:
 
     phase("Verdict Synthesis")
     verdict_obj = synthesize_qa_verdict(
-        review_res, tester_res, browser_res, validated, design_res, visual_assets_res
+        review_res,
+        tester_res,
+        browser_res,
+        validated,
+        design_res,
+        visual_assets_res,
+        a11y_res,
     )
     log(json.dumps(verdict_obj))
     print(json.dumps(verdict_obj))

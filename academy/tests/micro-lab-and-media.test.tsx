@@ -589,12 +589,12 @@ describe("InteractiveMicroLab UI rendering & completion persistence", () => {
   });
 });
 
-describe("All 13 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
-  it("verifies Courses 00–09 & 11 have playable MP4 files and posters on disk, Courses 10 & 12 are coming_soon, and Courses 00–05, 07–12 include Micro-Labs", () => {
+describe("All 14 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () => {
+  it("verifies Courses 00–09 & 11 have playable MP4 files and posters on disk, Courses 10, 12 & 13 are coming_soon, and Courses 00–05, 07–13 include Micro-Labs", () => {
     const courses = loadAllCourseBundles();
-    // v3.5.0 (spec frontend-craft-spec §5.1 & §10.3): 12 -> 13 courses (Course 12 design-taste).
-    expect(courses).toHaveLength(13);
-    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    // v3.6.0 (spec a11y-runtime-gate-spec §5.1): 13 -> 14 courses (Course 13 accessible-by-default).
+    expect(courses).toHaveLength(14);
+    expect(courses.map((c) => c.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
 
     for (const course of courses) {
       // v3.3.0 (spec design-md-integration §5.1): Course 10 ships with "no video"; the exception is
@@ -614,6 +614,16 @@ describe("All 13 Course Bundles — MP4 Media Assets & Micro-Lab Coverage", () =
         expect(course.video.embedUrl).toBeUndefined();
         expect(course.microLab?.kind).toBe("scenario-drill");
         expect(course.microLab?.id).toBe("spot-the-slop");
+        continue;
+      }
+      // v3.6.0 (spec a11y-runtime-gate-spec §5.1): Course 13 ships with "no video" (coming_soon)
+      // and uses the dedicated a11y-oracle-lab micro-lab kind (id: accessible-by-default-a11y-lab).
+      if (course.slug === "accessible-by-default") {
+        expect(course.number).toBe(13);
+        expect(course.video.provider).toBe("coming_soon");
+        expect(course.video.embedUrl).toBeUndefined();
+        expect(course.microLab?.kind).toBe("a11y-oracle-lab");
+        expect(course.microLab?.id).toBe("accessible-by-default-a11y-lab");
         continue;
       }
       expect(course.video.provider).toBe("mp4");

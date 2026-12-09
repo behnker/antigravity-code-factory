@@ -44,10 +44,10 @@ You operate under the **Antigravity Enterprise Code Factory** protocol: **Spec-D
 ## 5. UI/UX & Design Token Standards
 
 1. **Design System Adherence:** Never hardcode arbitrary hex colors, inline font sizes, or magic pixel spacing. Use established design system tokens or utility theme classes (e.g., Tailwind theme classes).
-2. **Accessibility (WCAG 2.1 AA):**
-   - Ensure all interactive elements are keyboard accessible with explicit `:focus-visible` styles.
-   - Maintain minimum text contrast ratios (4.5:1 for normal text, 3:1 for large text).
-   - Associate form controls with explicit `<label>` elements and ARIA error attributes (`aria-invalid`, `aria-describedby`).
+2. **Accessibility (WCAG 2.2 AA):**
+   - Ensure keyboard access with `:focus-visible` styles, non-obscured focus, and `>= 24x24` target sizes; verify via `cf-verify-map --a11y`.
+   - Maintain minimum text contrast ratios (4.5:1 normal, 3:1 large).
+   - Associate form controls with explicit `<label>` and ARIA error attributes (`aria-invalid`, `aria-describedby`).
 3. **Loading, Error, Empty & Layout Stability:**
    - Data-fetching UI components must explicitly handle **Loading** (skeletons/spinners), **Error** (alerts + retry), and **Empty** states.
    - Prevent Cumulative Layout Shift (CLS) by pre-allocating dimensions for images, dynamic widgets, and lists.

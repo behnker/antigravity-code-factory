@@ -13,9 +13,15 @@ import {
   ShieldCheck,
   Sparkles,
   Terminal,
+  XCircle,
 } from "lucide-react";
 import {
+  type A11yContrastDiagnosis,
+  type A11yHidingPrediction,
+  type A11yOracleLab,
+  type A11yTriageVerdict,
   estimateCiRunCostUsd,
+  evaluateA11yOracleLab,
   evaluateCiBudgetSarifLab,
   evaluateContextBudget,
   evaluateGlassContrast,
@@ -2191,6 +2197,513 @@ function ImageBriefLabView({
   );
 }
 
+type A11yOraclePanelId = "hiding" | "contrast" | "triage";
+
+const A11Y_ORACLE_PANELS: ReadonlyArray<{
+  id: A11yOraclePanelId;
+  stepLabel: string;
+  label: string;
+}> = [
+  { id: "hiding", stepLabel: "Panel 1", label: "Tree vs Pixels" },
+  { id: "contrast", stepLabel: "Panel 2", label: "D1 Contrast Oracle" },
+  { id: "triage", stepLabel: "Panel 3", label: "Gate Triage" },
+];
+
+function A11yOracleLabView({
+  lab,
+  learningDepthMode,
+  isCompleted,
+  onMarkComplete,
+}: {
+  lab: A11yOracleLab;
+  learningDepthMode: LearningDepthMode;
+  isCompleted: boolean;
+  onMarkComplete: (labId: string) => void;
+}) {
+  const [activePanel, setActivePanel] = useState<A11yOraclePanelId>("hiding");
+  const [hidingAnswers, setHidingAnswers] = useState<
+    Record<string, A11yHidingPrediction>
+  >({});
+  const [contrastAnswers, setContrastAnswers] = useState<
+    Record<string, A11yContrastDiagnosis | undefined>
+  >({});
+  const [triageAnswers, setTriageAnswers] = useState<
+    Record<string, A11yTriageVerdict | undefined>
+  >({});
+
+  const evalResult = useMemo(
+    () =>
+      evaluateA11yOracleLab(lab, {
+        hidingAnswers,
+        contrastAnswers,
+        triageAnswers,
+      }),
+    [lab, hidingAnswers, contrastAnswers, triageAnswers],
+  );
+
+  useEdgeTriggeredLabCompletion(evalResult.passed, lab.id, onMarkComplete);
+
+  const handleReset = () => {
+    setActivePanel("hiding");
+    setHidingAnswers({});
+    setContrastAnswers({});
+    setTriageAnswers({});
+  };
+
+  const panelPassedMap: Record<A11yOraclePanelId, boolean> = {
+    hiding: evalResult.hidingPassed,
+    contrast: evalResult.contrastPassed,
+    triage: evalResult.triagePassed,
+  };
+
+  const isEli5 = learningDepthMode === "eli5";
+
+  return (
+    <div data-testid="a11y-oracle-lab">
+      <LabHeader
+        lab={lab}
+        learningDepthMode={learningDepthMode}
+        isCompleted={isCompleted}
+        passed={evalResult.passed}
+        onReset={handleReset}
+      />
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-glass-border bg-void-950/65 px-3.5 py-2.5">
+        <p className="text-xs leading-relaxed text-ink-secondary">
+          {isEli5
+            ? "Test three real accessibility checks: what screen readers see, how see-through cards affect contrast, and which issues block a release."
+            : lab.subtitle}
+        </p>
+        <span
+          data-testid="a11y-lab-score"
+          aria-live="polite"
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-semibold ${
+            evalResult.passed
+              ? "border-emerald-glow/55 bg-emerald-glow/15 text-emerald-glow"
+              : "border-cyan-glow/40 bg-cyan-glow/10 text-cyan-glow"
+          }`}
+        >
+          {evalResult.passed ? (
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          {evalResult.correctCount}/{evalResult.totalCount} verified (
+          {evalResult.scorePercent}%)
+        </span>
+      </div>
+
+      {/* Section switcher using role="group" + aria-pressed (WCAG 2.2 AA compliant) */}
+      <div
+        role="group"
+        aria-label="Accessibility Oracle Lab sections"
+        className="mb-4 flex flex-col gap-2 sm:flex-row"
+      >
+        {A11Y_ORACLE_PANELS.map((panel) => {
+          const isSelected = activePanel === panel.id;
+          const isPanelPassed = panelPassedMap[panel.id];
+          return (
+            <button
+              key={panel.id}
+              type="button"
+              aria-pressed={isSelected}
+              data-testid={`a11y-lab-panel-btn-${panel.id}`}
+              onClick={() => setActivePanel(panel.id)}
+              className={`flex min-h-11 flex-1 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow ${
+                isSelected
+                  ? "border-emerald-glow/80 bg-emerald-glow/15 text-ink-primary"
+                  : "border-glass-border bg-void-900/75 text-ink-secondary hover:border-cyan-glow/55 hover:text-ink-primary"
+              }`}
+            >
+              <span className="flex flex-col gap-0.5">
+                <span className="font-mono text-xs text-cyan-glow">
+                  {panel.stepLabel}
+                </span>
+                <span>{panel.label}</span>
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs ${
+                  isPanelPassed
+                    ? "border-emerald-glow/55 bg-emerald-glow/15 text-emerald-glow"
+                    : "border-glass-border bg-void-950/75 text-ink-muted"
+                }`}
+              >
+                {isPanelPassed && (
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                )}
+                {isPanelPassed ? "Pass" : "Open"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Fixed-height container prevents CLS across viewports */}
+      <div className="min-h-[24rem] space-y-3">
+        {activePanel === "hiding" && (
+          <div className="space-y-3" aria-label="CSS hiding semantics drill">
+            {lab.hidingCases.map((item, idx) => {
+              const result = evalResult.hidingResults[idx];
+              const current = hidingAnswers[item.id] ?? {};
+              const treeSelectId = `${lab.id}-hiding-tree-${item.id}`;
+              const tabSelectId = `${lab.id}-hiding-tab-${item.id}`;
+
+              return (
+                <div
+                  key={item.id}
+                  data-testid={`a11y-lab-hiding-${item.id}`}
+                  className="rounded-xl border border-glass-border bg-void-900/60 p-3.5"
+                >
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <code className="rounded-md border border-glass-border bg-void-950/90 px-2.5 py-1 font-mono text-xs text-cyan-glow">
+                      {item.cssRule}
+                    </code>
+                    <span className="rounded-full border border-glass-border bg-void-950/75 px-2.5 py-0.5 font-mono text-xs text-ink-secondary">
+                      {item.visibleOnScreen
+                        ? "Visible on screen"
+                        : "Visually hidden"}
+                    </span>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <label
+                        htmlFor={treeSelectId}
+                        className="block text-xs font-medium text-ink-primary"
+                      >
+                        In Accessibility Tree?
+                      </label>
+                      <select
+                        id={treeSelectId}
+                        value={
+                          current.inAccessibilityTree === true
+                            ? "true"
+                            : current.inAccessibilityTree === false
+                              ? "false"
+                              : ""
+                        }
+                        onChange={(event) => {
+                          const val = event.target.value;
+                          setHidingAnswers((prev) => ({
+                            ...prev,
+                            [item.id]: {
+                              ...prev[item.id],
+                              inAccessibilityTree:
+                                val === "" ? null : val === "true",
+                            },
+                          }));
+                        }}
+                        className="min-h-11 w-full rounded-lg border border-glass-border bg-void-950/90 px-3 py-2 text-xs text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                      >
+                        <option value="">Select tree visibility…</option>
+                        <option value="true">
+                          Yes — exposed to screen readers
+                        </option>
+                        <option value="false">
+                          No — removed from accessibility tree
+                        </option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label
+                        htmlFor={tabSelectId}
+                        className="block text-xs font-medium text-ink-primary"
+                      >
+                        In Keyboard Tab Order?
+                      </label>
+                      <select
+                        id={tabSelectId}
+                        value={
+                          current.inTabOrder === true
+                            ? "true"
+                            : current.inTabOrder === false
+                              ? "false"
+                              : ""
+                        }
+                        onChange={(event) => {
+                          const val = event.target.value;
+                          setHidingAnswers((prev) => ({
+                            ...prev,
+                            [item.id]: {
+                              ...prev[item.id],
+                              inTabOrder: val === "" ? null : val === "true",
+                            },
+                          }));
+                        }}
+                        className="min-h-11 w-full rounded-lg border border-glass-border bg-void-950/90 px-3 py-2 text-xs text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                      >
+                        <option value="">Select keyboard focusability…</option>
+                        <option value="true">Yes — reachable via Tab</option>
+                        <option value="false">No — skipped by Tab</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {result?.answered && (
+                    <div
+                      className={`mt-2.5 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
+                        result.correct
+                          ? "border-emerald-glow/45 bg-emerald-glow/10 text-emerald-glow"
+                          : "border-rose-glow/45 bg-rose-glow/10 text-rose-glow"
+                      }`}
+                    >
+                      {result.correct ? (
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <XCircle
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div>
+                        <span className="font-semibold">
+                          {result.correct ? "Correct: " : "Incorrect: "}
+                        </span>
+                        <span className="text-ink-secondary">
+                          {item.explanation}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {activePanel === "contrast" && (
+          <div className="space-y-3" aria-label="D1 contrast oracle drill">
+            {lab.contrastCases.map((item, idx) => {
+              const result = evalResult.contrastResults[idx];
+              const selectId = `${lab.id}-contrast-${item.id}`;
+              const selected = contrastAnswers[item.id] ?? "";
+
+              return (
+                <div
+                  key={item.id}
+                  data-testid={`a11y-lab-contrast-${item.id}`}
+                  className="rounded-xl border border-glass-border bg-void-900/60 p-3.5"
+                >
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-ink-primary">
+                      {item.label}
+                    </span>
+                    <span className="font-mono text-xs text-ink-secondary">
+                      text {item.textHex} · bg {item.elementBgCss} over{" "}
+                      {item.ancestorBgHex} (α={item.fillAlpha})
+                    </span>
+                  </div>
+
+                  <div className="mb-3 grid gap-2 sm:grid-cols-2">
+                    <div className="rounded-lg border border-glass-border bg-void-950/75 px-3 py-2 text-xs">
+                      <span className="block font-mono text-ink-muted">
+                        Naive Checker (D1 Bug)
+                      </span>
+                      <span className="font-mono font-semibold text-amber-glow">
+                        {item.naiveRatio.toFixed(2)}:1 (
+                        {result?.naivePassesAa ? "Says PASS" : "Says FAIL"})
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-glass-border bg-void-950/75 px-3 py-2 text-xs">
+                      <span className="block font-mono text-ink-muted">
+                        Ancestor-Composited Oracle
+                      </span>
+                      <span className="font-mono font-semibold text-cyan-glow">
+                        {result?.compositeRatio.toFixed(2)}:1 (
+                        {result?.actualPassesAa ? "True PASS" : "True FAIL"})
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={selectId}
+                      className="block text-xs font-medium text-ink-primary"
+                    >
+                      Real WCAG 2.2 AA Verdict (after ancestor compositing)
+                    </label>
+                    <select
+                      id={selectId}
+                      value={selected}
+                      onChange={(event) => {
+                        const val = event.target.value;
+                        setContrastAnswers((prev) => ({
+                          ...prev,
+                          [item.id]:
+                            val === "pass" || val === "fail" ? val : undefined,
+                        }));
+                      }}
+                      className="min-h-11 w-full rounded-lg border border-glass-border bg-void-950/90 px-3 py-2 text-xs text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                    >
+                      <option value="">Select real AA verdict…</option>
+                      <option value="pass">Passes WCAG 2.2 AA (&gt;= 4.5:1)</option>
+                      <option value="fail">Fails WCAG 2.2 AA (&lt; 4.5:1)</option>
+                    </select>
+                  </div>
+
+                  {result?.answered && (
+                    <div
+                      className={`mt-2.5 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
+                        result.correct
+                          ? "border-emerald-glow/45 bg-emerald-glow/10 text-emerald-glow"
+                          : "border-rose-glow/45 bg-rose-glow/10 text-rose-glow"
+                      }`}
+                    >
+                      {result.correct ? (
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <XCircle
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div>
+                        <span className="font-semibold">
+                          {result.correct ? "Correct: " : "Incorrect: "}
+                        </span>
+                        <span className="text-ink-secondary">
+                          {result.isD1Defect
+                            ? `D1 mismatch caught — naive checker reported ${item.naiveRatio.toFixed(2)}:1, but compositing over ${item.ancestorBgHex} yields ${result.compositeRatio.toFixed(2)}:1.`
+                            : `Compositing over ${item.ancestorBgHex} yields ${result.compositeRatio.toFixed(2)}:1.`}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {activePanel === "triage" && (
+          <div className="space-y-3" aria-label="Axe and walker triage drill">
+            {lab.triageItems.map((item, idx) => {
+              const result = evalResult.triageResults[idx];
+              const selectId = `${lab.id}-triage-${item.id}`;
+              const selected = triageAnswers[item.id] ?? "";
+
+              return (
+                <div
+                  key={item.id}
+                  data-testid={`a11y-lab-triage-${item.id}`}
+                  className="rounded-xl border border-glass-border bg-void-900/60 p-3.5"
+                >
+                  <div className="mb-2.5 flex flex-wrap items-start justify-between gap-2">
+                    <p className="text-xs font-medium leading-relaxed text-ink-primary sm:text-sm">
+                      {item.finding}
+                    </p>
+                    <span className="shrink-0 rounded-full border border-glass-border bg-void-950/80 px-2.5 py-0.5 font-mono text-xs text-cyan-glow">
+                      {item.source}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={selectId}
+                      className="block text-xs font-medium text-ink-primary"
+                    >
+                      Stage 4 Gate Triage Verdict
+                    </label>
+                    <select
+                      id={selectId}
+                      value={selected}
+                      onChange={(event) => {
+                        const val = event.target.value;
+                        setTriageAnswers((prev) => ({
+                          ...prev,
+                          [item.id]:
+                            val === "blocker" ||
+                            val === "fix-next" ||
+                            val === "needs-human"
+                              ? val
+                              : undefined,
+                        }));
+                      }}
+                      className="min-h-11 w-full rounded-lg border border-glass-border bg-void-950/90 px-3 py-2 text-xs text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow"
+                    >
+                      <option value="">Select triage verdict…</option>
+                      <option value="blocker">
+                        Blocker — merge-blocking WCAG 2.2 AA failure
+                      </option>
+                      <option value="fix-next">
+                        Fix Next — non-blocking / advisory polish
+                      </option>
+                      <option value="needs-human">
+                        Needs Human — requires human judgment
+                      </option>
+                    </select>
+                  </div>
+
+                  {result?.answered && (
+                    <div
+                      className={`mt-2.5 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
+                        result.correct
+                          ? "border-emerald-glow/45 bg-emerald-glow/10 text-emerald-glow"
+                          : "border-rose-glow/45 bg-rose-glow/10 text-rose-glow"
+                      }`}
+                    >
+                      {result.correct ? (
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <XCircle
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div>
+                        <span className="font-semibold">
+                          {result.correct ? "Correct: " : "Incorrect: "}
+                        </span>
+                        <span className="text-ink-secondary">
+                          {item.rationale}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-glass-border pt-3 text-xs">
+        <span className="text-ink-secondary">
+          Pass requires 100% across Tree vs Pixels, D1 Contrast Oracle, and
+          Gate Triage.
+        </span>
+        <span
+          data-testid="a11y-lab-complete"
+          className={`inline-flex items-center gap-1.5 font-mono font-semibold ${
+            evalResult.passed || isCompleted
+              ? "text-emerald-glow"
+              : "text-ink-muted"
+          }`}
+        >
+          {evalResult.passed || isCompleted ? (
+            <>
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              All 3 panels verified · Progress saved
+            </>
+          ) : (
+            "Verify all 3 panels to complete lab"
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function InteractiveMicroLab({
   lab,
   learningDepthMode,
@@ -2262,6 +2775,14 @@ export function InteractiveMicroLab({
       )}
       {lab.kind === "image-brief-lab" && (
         <ImageBriefLabView
+          lab={lab}
+          learningDepthMode={learningDepthMode}
+          isCompleted={isCompleted}
+          onMarkComplete={onMarkComplete}
+        />
+      )}
+      {lab.kind === "a11y-oracle-lab" && (
+        <A11yOracleLabView
           lab={lab}
           learningDepthMode={learningDepthMode}
           isCompleted={isCompleted}

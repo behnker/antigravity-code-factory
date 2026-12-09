@@ -335,7 +335,7 @@ export function SdlcReferenceShowcase({
               </div>
 
               {matchedArtifact ? (
-                <pre className="max-h-56 max-w-full overflow-auto rounded-lg border border-glass-border bg-void-950 p-3 font-mono text-xs leading-relaxed text-ink-secondary">
+                <pre tabIndex={0} aria-label="SDLC stage command or artifact snippet" className="max-h-56 max-w-full overflow-auto rounded-lg border border-glass-border bg-void-950 p-3 font-mono text-xs leading-relaxed text-ink-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow">
                   <code>{artifactPreview}</code>
                 </pre>
               ) : (

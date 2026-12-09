@@ -310,7 +310,7 @@ export function RepoResourceExplorer({
                   </div>
                 </div>
 
-                <pre className="max-h-80 max-w-full flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-glass-border bg-void-950 p-3.5 font-mono text-xs leading-relaxed text-ink-secondary">
+                <pre tabIndex={0} aria-label="Selected repository resource source" className="max-h-80 max-w-full flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-glass-border bg-void-950 p-3.5 font-mono text-xs leading-relaxed text-ink-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow">
                   <code>{activeResource.content}</code>
                 </pre>
 

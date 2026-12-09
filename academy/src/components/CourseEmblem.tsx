@@ -31,7 +31,8 @@ type CanonicalCourseKey =
   | "vibe-website-factory"
   | "mission-control-and-ci"
   | "design-contracts"
-  | "creative-direction";
+  | "creative-direction"
+  | "accessible-by-default";
 
 const COURSE_KEYS_BY_NUMBER: readonly CanonicalCourseKey[] = [
   "zero-to-one-foundations",
@@ -163,6 +164,16 @@ const COURSE_THEMES: Record<CanonicalCourseKey, CourseVisualTheme> = {
       "border-violet-glow/45 bg-gradient-to-br from-violet-glow/18 via-rose-glow/12 to-amber-glow/14",
     iconColorClass: "text-violet-glow",
     themeLabel: "Creative Direction · Violet & Amber",
+  },
+  "accessible-by-default": {
+    borderClass: "border-emerald-glow/45 hover:border-cyan-glow/85",
+    activeBorderClass: "border-2 border-emerald-glow",
+    topBarClass: "bg-gradient-to-r from-emerald-glow via-cyan-glow to-emerald-glow",
+    badgeClass: "border-emerald-glow/45 bg-emerald-glow/15 text-emerald-glow",
+    emblemContainerClass:
+      "border-emerald-glow/45 bg-gradient-to-br from-emerald-glow/18 via-cyan-glow/12 to-emerald-glow/12",
+    iconColorClass: "text-emerald-glow",
+    themeLabel: "Accessible by Default · Emerald & Cyan",
   },
 };
 
@@ -875,6 +886,68 @@ function EmblemArtwork({
             strokeWidth="1.7"
             strokeLinecap="round"
             strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case "accessible-by-default":
+      // Course 13 (Emerald / Cyan): Accessibility tree node ring + focus-visible reticle + AA check shield
+      return (
+        <svg
+          viewBox="0 0 32 32"
+          className={svgClass}
+          fill="none"
+          aria-hidden="true"
+        >
+          {/* Outer focus-visible ring */}
+          <rect
+            x="3.5"
+            y="3.5"
+            width="25"
+            height="25"
+            rx="7"
+            stroke="var(--color-cyan-glow)"
+            strokeWidth="1.6"
+            strokeDasharray="3 2.5"
+          />
+          {/* Semantic tree nodes */}
+          <circle
+            cx="16"
+            cy="9"
+            r="2.4"
+            fill="var(--color-emerald-glow)"
+          />
+          <path
+            d="M16 11.4V15.5M16 15.5L9.5 21M16 15.5L22.5 21"
+            stroke="var(--color-emerald-glow)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="9.5"
+            cy="22"
+            r="2.2"
+            fill="var(--color-emerald-glow)"
+            fillOpacity="0.25"
+            stroke="var(--color-emerald-glow)"
+            strokeWidth="1.7"
+          />
+          <circle
+            cx="22.5"
+            cy="22"
+            r="2.2"
+            fill="var(--color-cyan-glow)"
+            fillOpacity="0.25"
+            stroke="var(--color-cyan-glow)"
+            strokeWidth="1.7"
+          />
+          {/* Center AA pass dot */}
+          <circle
+            cx="16"
+            cy="15.5"
+            r="2"
+            fill="var(--color-ink-primary)"
           />
         </svg>
       );

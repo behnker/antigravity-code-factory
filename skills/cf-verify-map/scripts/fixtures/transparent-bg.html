@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transparent Background Contrast Fixture</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: system-ui, sans-serif;
+      font-size: 16px;
+      margin: 24px;
+    }
+    .transparent-box {
+      background-color: transparent;
+      padding: 16px;
+    }
+    #d1-false-pass-target {
+      background-color: rgba(0, 0, 0, 0);
+      color: #d1d5db;
+    }
+    #d1-false-fail-target {
+      background-color: rgba(0, 0, 0, 0);
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Transparent Background D1 Test</h1>
+    <div class="transparent-box">
+      <p id="d1-false-pass-target">Light gray text on transparent over white fails composite contrast.</p>
+      <p id="d1-false-fail-target">Dark ink text on transparent over white passes composite contrast.</p>
+    </div>
+  </main>
+</body>
+</html>

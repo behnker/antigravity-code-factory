@@ -1,6 +1,14 @@
 {
   "algorithm": "sha256-tree-v1",
   "entries": {
+    "a11y-debugging-ref": {
+      "license": "Apache-2.0",
+      "sha256": "65ce9b92c7af576ce67722e1701fcbf0aba5a7fc8befdd46fa1a2d1b03dd63bf",
+      "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceCommit": "dff6128",
+      "sourcePath": "skills/a11y-debugging/SKILL.md",
+      "vendoredAs": "skills/cf-qa-review/references/a11y-debugging.md"
+    },
     "agent-dx-cli-scale": {
       "license": "MIT",
       "sha256": "9eb1e65aa9234c94e4145179e8892029ab1fd2602393b37ac9a0ed89a8449d17",

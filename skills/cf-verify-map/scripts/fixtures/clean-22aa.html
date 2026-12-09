@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clean WCAG 2.2 AA Fixture</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-family: system-ui, sans-serif;
+      font-size: 16px;
+      margin: 24px;
+    }
+    button,
+    input {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border: 2px solid #0f172a;
+      background-color: #ffffff;
+      color: #0f172a;
+      transition: background-color 150ms ease;
+    }
+    button {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      input {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Clean WCAG 2.2 AA Page</h1>
+    <p>All controls meet target size, focus visibility, contrast, and label requirements.</p>
+    <form>
+      <label for="email-field">Email address</label>
+      <input id="email-field" type="email" />
+      <button id="submit-btn" type="submit">Submit</button>
+    </form>
+  </main>
+</body>
+</html>
